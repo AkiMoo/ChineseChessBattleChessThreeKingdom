@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>文档索引</title>
+<style>
+:root {
+  --bg: #faf9f6;
+  --fg: #2c2a26;
+  --muted: #6b665e;
+  --border: #e0ddd5;
+  --accent: #a8763e;
+  --code-bg: #f2f0eb;
+  --table-head: #f0ede6;
+  --quote-bg: #f6f3ec;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: -apple-system, "PingFang SC", "Hiragino Sans GB",
+               "Microsoft YaHei", "Helvetica Neue", sans-serif;
+  font-size: 16px;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* 正文容器 */
+.container {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 56px 32px 120px;
+}
+
+/* 标题 */
+h1 {
+  font-size: 2.1em;
+  font-weight: 700;
+  margin: 0 0 0.6em;
+  padding-bottom: 0.4em;
+  border-bottom: 3px solid var(--accent);
+  letter-spacing: -0.01em;
+}
+
+h2 {
+  font-size: 1.55em;
+  font-weight: 700;
+  margin: 2.2em 0 0.7em;
+  padding-left: 0.55em;
+  border-left: 5px solid var(--accent);
+  letter-spacing: -0.01em;
+}
+
+h3 {
+  font-size: 1.2em;
+  font-weight: 600;
+  margin: 1.8em 0 0.6em;
+  color: #3d3a34;
+}
+
+h4 {
+  font-size: 1.05em;
+  font-weight: 600;
+  margin: 1.4em 0 0.5em;
+  color: var(--muted);
+}
+
+/* 段落与列表 */
+p { margin: 0.9em 0; }
+
+ul, ol { margin: 0.9em 0; padding-left: 1.6em; }
+li { margin: 0.35em 0; }
+li > ul, li > ol { margin: 0.3em 0; }
+
+/* 引用块 */
+blockquote {
+  margin: 1.2em 0;
+  padding: 0.85em 1.2em;
+  background: var(--quote-bg);
+  border-left: 4px solid var(--accent);
+  border-radius: 0 6px 6px 0;
+  color: #4a463f;
+}
+blockquote p { margin: 0.35em 0; }
+
+/* 行内代码 */
+code {
+  font-family: "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  font-size: 0.87em;
+  background: var(--code-bg);
+  padding: 0.15em 0.42em;
+  border-radius: 4px;
+  color: #8a4b2a;
+  border: 1px solid var(--border);
+}
+
+/* 代码块 */
+pre {
+  margin: 1.2em 0;
+  padding: 18px 20px;
+  background: #f7f5f0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow-x: auto;
+  line-height: 1.5;
+}
+pre code {
+  background: none;
+  border: none;
+  padding: 0;
+  color: #3a3730;
+  font-size: 13px;
+  white-space: pre;
+}
+
+/* 表格 */
+table {
+  width: 100%;
+  margin: 1.3em 0;
+  border-collapse: collapse;
+  font-size: 0.94em;
+  background: #fff;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+}
+thead { background: var(--table-head); }
+th {
+  text-align: left;
+  font-weight: 600;
+  padding: 11px 14px;
+  border-bottom: 2px solid var(--border);
+  white-space: nowrap;
+}
+td {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:hover { background: #fbfaf7; }
+
+/* 分隔线 */
+hr {
+  margin: 2.5em 0;
+  border: none;
+  height: 1px;
+  background: var(--border);
+}
+
+/* 链接 */
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+/* 顶部返回栏 */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: rgba(250, 249, 246, 0.92);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border);
+  padding: 10px 32px;
+  font-size: 0.86em;
+  color: var(--muted);
+}
+
+/* 窄屏 */
+@media (max-width: 720px) {
+  .container { padding: 32px 18px 80px; }
+  body { font-size: 15px; }
+  pre { font-size: 12px; }
+  table { font-size: 0.85em; }
+}
+</style>
+</head>
+<body>
+<div class="topbar">文档索引</div>
+<div class="container">
+<h1>文档索引</h1>
+<ul>
+<li><a href="框架设计说明.html">框架设计说明</a></li>
+</ul>
+</div>
+</body>
+</html>

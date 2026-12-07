@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>火纹式战棋 · 运行时接线实施报告</title>
+<style>
+:root {
+  --bg: #faf9f6;
+  --fg: #2c2a26;
+  --muted: #6b665e;
+  --border: #e0ddd5;
+  --accent: #a8763e;
+  --code-bg: #f2f0eb;
+  --table-head: #f0ede6;
+  --quote-bg: #f6f3ec;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: -apple-system, "PingFang SC", "Hiragino Sans GB",
+               "Microsoft YaHei", "Helvetica Neue", sans-serif;
+  font-size: 16px;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* 正文容器 */
+.container {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 56px 32px 120px;
+}
+
+/* 标题 */
+h1 {
+  font-size: 2.1em;
+  font-weight: 700;
+  margin: 0 0 0.6em;
+  padding-bottom: 0.4em;
+  border-bottom: 3px solid var(--accent);
+  letter-spacing: -0.01em;
+}
+
+h2 {
+  font-size: 1.55em;
+  font-weight: 700;
+  margin: 2.2em 0 0.7em;
+  padding-left: 0.55em;
+  border-left: 5px solid var(--accent);
+  letter-spacing: -0.01em;
+}
+
+h3 {
+  font-size: 1.2em;
+  font-weight: 600;
+  margin: 1.8em 0 0.6em;
+  color: #3d3a34;
+}
+
+h4 {
+  font-size: 1.05em;
+  font-weight: 600;
+  margin: 1.4em 0 0.5em;
+  color: var(--muted);
+}
+
+/* 段落与列表 */
+p { margin: 0.9em 0; }
+
+ul, ol { margin: 0.9em 0; padding-left: 1.6em; }
+li { margin: 0.35em 0; }
+li > ul, li > ol { margin: 0.3em 0; }
+
+/* 引用块 */
+blockquote {
+  margin: 1.2em 0;
+  padding: 0.85em 1.2em;
+  background: var(--quote-bg);
+  border-left: 4px solid var(--accent);
+  border-radius: 0 6px 6px 0;
+  color: #4a463f;
+}
+blockquote p { margin: 0.35em 0; }
+
+/* 行内代码 */
+code {
+  font-family: "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  font-size: 0.87em;
+  background: var(--code-bg);
+  padding: 0.15em 0.42em;
+  border-radius: 4px;
+  color: #8a4b2a;
+  border: 1px solid var(--border);
+}
+
+/* 代码块 */
+pre {
+  margin: 1.2em 0;
+  padding: 18px 20px;
+  background: #f7f5f0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow-x: auto;
+  line-height: 1.5;
+}
+pre code {
+  background: none;
+  border: none;
+  padding: 0;
+  color: #3a3730;
+  font-size: 13px;
+  white-space: pre;
+}
+
+/* 表格 */
+table {
+  width: 100%;
+  margin: 1.3em 0;
+  border-collapse: collapse;
+  font-size: 0.94em;
+  background: #fff;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+}
+thead { background: var(--table-head); }
+th {
+  text-align: left;
+  font-weight: 600;
+  padding: 11px 14px;
+  border-bottom: 2px solid var(--border);
+  white-space: nowrap;
+}
+td {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:hover { background: #fbfaf7; }
+
+/* 分隔线 */
+hr {
+  margin: 2.5em 0;
+  border: none;
+  height: 1px;
+  background: var(--border);
+}
+
+/* 链接 */
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+/* 顶部返回栏 */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: rgba(250, 249, 246, 0.92);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border);
+  padding: 10px 32px;
+  font-size: 0.86em;
+  color: var(--muted);
+}
+
+/* 窄屏 */
+@media (max-width: 720px) {
+  .container { padding: 32px 18px 80px; }
+  body { font-size: 15px; }
+  pre { font-size: 12px; }
+  table { font-size: 0.85em; }
+}
+</style>
+</head>
+<body>
+<div class="topbar"><a href="index.html">📖 文档索引</a> <span style="opacity:.35">·</span> <a href="基础功能补齐实施报告.html">基础功能补齐实施报告</a> <span style="opacity:.35">·</span> <a href="士-主教走法与近卫机制.html">士-主教走法与近卫机制</a> <span style="opacity:.35">·</span> <a href="战棋化实施报告.html">战棋化实施报告</a> <span style="opacity:.35">·</span> <a href="战棋化设计文档-v2-火纹式.html">战棋化设计文档-v2-火纹式</a> <span style="opacity:.35">·</span> <a href="战棋化设计文档.html">战棋化设计文档</a> <span style="opacity:.35">·</span> <a href="框架设计说明.html">框架设计说明</a> <span style="opacity:.35">·</span> <a href="火纹式接线实施报告.html">火纹式接线实施报告</a></div>
+<div class="container">
+<h1 id="_1">火纹式战棋 · 运行时接线实施报告</h1>
+<blockquote>
+<p>状态：已完成，486 项离线测试全部通过
+日期：2026-12-01</p>
+</blockquote>
+<hr />
+<h2 id="_2">一、本次解决的核心问题</h2>
+<p>此前状态：<strong>引擎零件全部造好并通过测试，但运行时主链一个接口都没接过去</strong>。
+<code>GameManager</code> 仍用旧的 <code>actionPoints</code> 行动点池，<code>TurnManager</code>/<code>BattleSetup</code>/<code>VictoryCondition</code>
+只被 <code>SimTest</code> 引用，跑游戏时地形、回合制、胜利条件<strong>全部不生效</strong>。</p>
+<p>本次完成 <strong>P0 系统切换 + P1 功能落地</strong>。</p>
+<hr />
+<h2 id="_3">二、改动清单</h2>
+<h3 id="1-gamemanagercs">1. <code>GameManager.cs</code> — 全面重写（核心）</h3>
+<p><strong>删除的旧模型</strong>：
+- 全局行动点池 <code>actionPoints</code>（改为只读派生属性，返回"待行动单位数"）
+- "连续动同一子递增消耗"逻辑
+- 硬编码 <code>SetupAsymmetricStart()</code> 布敌</p>
+<p><strong>接入的新模型</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>成员</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Battle</code></td>
+<td><code>BattleSetup</code> 实例（地图+棋盘+回合+胜利条件）</td>
+</tr>
+<tr>
+<td><code>Board</code> / <code>Map</code> / <code>Turn</code></td>
+<td>快捷访问派生属性</td>
+</tr>
+<tr>
+<td><code>PlayerMoveTo(coord)</code></td>
+<td>火纹式<strong>移动</strong>（不结算伤害）</td>
+</tr>
+<tr>
+<td><code>PlayerAttack(coord)</code></td>
+<td>火纹式<strong>攻击</strong>（原地/移动后，不移动）</td>
+</tr>
+<tr>
+<td><code>PlayerWait()</code></td>
+<td>待机指令</td>
+</tr>
+<tr>
+<td><code>pendingActor</code></td>
+<td>移动后等待"攻击/待机"的单位</td>
+</tr>
+<tr>
+<td><code>CanPieceMove/CanPieceAttack</code></td>
+<td>单位可行动性查询</td>
+</tr>
+<tr>
+<td><code>CheckVictory()</code></td>
+<td>改为调用 <code>VictoryCondition</code> 多目标判定</td>
+</tr>
+<tr>
+<td><code>AITurn()</code></td>
+<td>改为逐单位"移动+攻击"两段流程</td>
+</tr>
+</tbody>
+</table>
+<p><strong>开局流程重写</strong>：</p>
+<pre><code>StartLevel()
+  → 读 RunState.CurrentLevel（为空则造兜底全草地关卡）
+  → new BattleSetup(level)          // 构建地图+棋盘
+  → Battle.DeployEnemies()          // 读关卡配置布敌
+  → DeployPlayerSide()              // 读布阵/角色池布我
+  → Battle.Begin()                  // TurnManager 初始化
+</code></pre>
+<p><strong>伤害结算新增地形修正</strong>：</p>
+<pre><code class="language-csharp">int rawDamage = GetEffectiveAttack(attacker);
+var terrain = Map.GetTerrainDef(victim.coord);
+if (terrain.evadeBonus &gt; 0 &amp;&amp; Random.Range(0,100) &lt; terrain.evadeBonus) return; // 回避
+int damage = Mathf.Max(1, rawDamage - terrain.defenseBonus);                    // 减伤
+</code></pre>
+<p><strong>攻击力汇总接入士近卫</strong>：</p>
+<pre><code class="language-csharp">atk = ShiGuardBonus.EffectiveAttack(piece, Map, Board, atk);
+</code></pre>
+<p><strong>AI 回合改为逐单位两段决策</strong>：</p>
+<pre><code>while (未结束 &amp;&amp; 敌方阶段)
+    unit = Turn.GetNextPendingUnit(Board)
+    plan = SimpleAI.DecideUnit(unit, Map, Board)
+    执行 plan.moveTo / plan.attackAt
+    Turn.MarkActed(unit)   // 无条件标记，防止死循环
+</code></pre>
+<hr />
+<h3 id="2-simpleaics">2. <code>SimpleAI.cs</code> — 重写为火纹式两段决策</h3>
+<p>新增 <code>UnitPlan</code> 类与 <code>DecideUnit(unit, map, board)</code>：</p>
+<pre><code class="language-csharp">public class UnitPlan {
+    public bool HasMove;   public Coord moveTo;
+    public bool HasAttack; public Coord attackAt;
+    public float score;
+}
+</code></pre>
+<p>评估维度：
+- <strong>攻击收益</strong>：击杀全额（×2.2）、磨血打折、残血补刀加分、按地形回避折算命中率
+- <strong>位置评估</strong>：地形防御加成（×1.2）、回避加成、中央控制、推进
+- <strong>威胁评估</strong>：<code>ThreatAt</code> 临时移动单位到落点（考虑遮挡）后，统计敌方火力覆盖</p>
+<p>候选落点 = 原地 + 所有 <code>MovementCalculator.GetMoveTargets</code> 结果。</p>
+<hr />
+<h3 id="3-boardrenderercs">3. <code>BoardRenderer.cs</code> — 地形渲染 + 双色高亮 + 已行动变灰</h3>
+<table>
+<thead>
+<tr>
+<th>功能</th>
+<th>实现</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>地形上色</strong></td>
+<td><code>TerrainColor(c,r)</code> 读 <code>BattleMap</code>，7 种地形各配色（森林绿/山地棕/河流蓝/城墙黑/据点橙）</td>
+</tr>
+<tr>
+<td><strong>移动范围高亮</strong></td>
+<td><code>GameManager.GetMoveTargets</code> → 绿色</td>
+</tr>
+<tr>
+<td><strong>攻击范围高亮</strong></td>
+<td><code>GameManager.GetAttackTargets</code> → 红色</td>
+</tr>
+<tr>
+<td><strong>已行动变灰</strong></td>
+<td><code>UpdatePieceVisual</code> 读 <code>Turn.GetState(p) == Acted</code> → 与灰色混合</td>
+</tr>
+<tr>
+<td><strong>点击分流</strong></td>
+<td>选中 → 攻击优先 → 移动 → 取消</td>
+</tr>
+</tbody>
+</table>
+<p>渲染顺序：地形底色 → 攻击红 → 移动绿（绿覆盖红，保证可移动格优先显示）。</p>
+<hr />
+<h3 id="4-attackcalculatorcs">4. <code>AttackCalculator.cs</code> — 新增坐标版查询</h3>
+<pre><code class="language-csharp">public static List&lt;Coord&gt; GetAttackableEnemyCoords(piece, from, map, board)
+</code></pre>
+<p>供 <code>GameManager</code> 与 UI 高亮使用（原 <code>GetAttackableEnemies</code> 返回棋子对象，保留）。</p>
+<hr />
+<h3 id="5-gameuics">5. <code>GameUI.cs</code> — 信息面板更新</h3>
+<table>
+<thead>
+<tr>
+<th>项目</th>
+<th>变更</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>行动点 → 待行动单位</td>
+<td><code>行动点 2/2</code> → <code>待行动单位 2</code></td>
+</tr>
+<tr>
+<td>棋子列表</td>
+<td>加 <code>[已行动]</code> / <code>[待行动]</code> 状态标记</td>
+</tr>
+<tr>
+<td>底部提示</td>
+<td>加胜利条件（<code>VictoryDescription()</code>），说明"绿格移动 / 红格攻击"</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="47-486">三、测试覆盖（新增 47 项，总计 486 项）</h2>
+<table>
+<thead>
+<tr>
+<th>测试</th>
+<th>覆盖内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>TestFireEmblemTurnFlow</code></td>
+<td>移动/行动两段状态机、阶段切换、回合递增、<code>hasActed</code> 同步</td>
+</tr>
+<tr>
+<td><code>TestTerrainDefenseInCombat</code></td>
+<td>草地/森林/山地减伤（5/4/3）、伤害下限 1</td>
+</tr>
+<tr>
+<td><code>TestAIUnitPlanning</code></td>
+<td>移动+攻击规划、无敌人时仅移动、地形偏好、无路可走返回 null</td>
+</tr>
+<tr>
+<td><code>TestBattleSetupIntegration</code></td>
+<td>关卡→战场全链路、部署、胜利判定、便捷查询</td>
+</tr>
+<tr>
+<td><code>TestAIDecide</code>（改写）</td>
+<td>火纹式 <code>DecideUnit</code> 替代旧 <code>Decide</code></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="_4">四、兼容性处理</h2>
+<table>
+<thead>
+<tr>
+<th>旧接口</th>
+<th>处理</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>gm.actionPoints</code></td>
+<td>保留为只读派生属性（= 待行动单位数）</td>
+</tr>
+<tr>
+<td><code>gm.AddBonusActionPoints()</code></td>
+<td>保留为 no-op（打日志）</td>
+</tr>
+<tr>
+<td><code>SimpleAI.Decide()</code></td>
+<td>保留但返回 false（旧象棋接口）</td>
+</tr>
+<tr>
+<td><code>MoveValidator</code></td>
+<td>保留（<code>MoveExtendEffect</code> 仍在用）</td>
+</tr>
+<tr>
+<td><code>ExecuteMoveForTest</code></td>
+<td>新增 internal 包装，供旧测试</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>注意：<code>MoveValidator</code> 与新 <code>MovementCalculator</code> <strong>并存</strong>。
+前者是旧象棋"一步走法"，后者是火纹式"移动力+地形"。
+后续可逐步淘汰 <code>MoveValidator</code>。</p>
+</blockquote>
+<hr />
+<h2 id="_5">五、仍未完成</h2>
+<table>
+<thead>
+<tr>
+<th>项目</th>
+<th>状态</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>动画</td>
+<td>未开始</td>
+<td>棋子仍是瞬移，无补间</td>
+</tr>
+<tr>
+<td>音效</td>
+<td>未开始</td>
+<td>无 <code>AudioSource</code></td>
+</tr>
+<tr>
+<td>存档</td>
+<td>未开始</td>
+<td>无持久化</td>
+</tr>
+<tr>
+<td>技能系统整合</td>
+<td>部分</td>
+<td>主君光环/羁绊已接入攻击力，但未接入移动力/射程</td>
+</tr>
+<tr>
+<td><code>MoveValidator</code> 淘汰</td>
+<td>待办</td>
+<td>与新移动系统并存</td>
+</tr>
+<tr>
+<td>回合结束自动推进</td>
+<td>已实现</td>
+<td>全员 Acted 后自动 <code>EndPlayerPhase</code></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="_6">六、验证方式</h2>
+<pre><code class="language-bash">cd SimTest &amp;&amp; dotnet build &amp;&amp; dotnet run
+# 预期：结果：通过 486 / 失败 0
+</code></pre>
+<p>Unity 侧：<code>read_lints</code> 无诊断错误。运行场景后：
+- 棋盘显示地形配色
+- 点选单位显示绿（移动）/红（攻击）范围
+- 移动后单位变灰（若已待机）
+- 左侧栏显示"待行动单位 N"与单位状态标记</p>
+</div>
+</body>
+</html>

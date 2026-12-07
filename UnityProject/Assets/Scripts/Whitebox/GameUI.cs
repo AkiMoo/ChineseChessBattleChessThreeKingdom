@@ -1,0 +1,886 @@
+using System.Collections.Generic;
+using System.Text;
+using UnityEngine;
+using UnityEngine.UIElements;
+using WuxiaChess.Whitebox.UI;
+
+namespace WuxiaChess.Whitebox
+{
+    /// <summary>
+    /// 战斗 HUD（UI Toolkit 实现）。
+    ///
+    /// 相比旧 uGUI 版本的核心改进：
+    ///   1. 三栏用 Flexbox 百分比布局 —— 不再有"写死 320px 宽度比侧栏还宽"导致的溢出
+    ///   2. 文字默认 white-space: normal —— 自动换行，不再横穿屏幕
+    ///   3. 中文字体统一由 UIFonts 注入 —— 不再显示方框
+    ///   4. 棋子列表用结构化子元素逐行渲染 —— 不再靠 "\n" 拼接富文本
+    ///
+    /// 对外接口（事件订阅、GetComponent&lt;GameManager&gt;）与旧版保持一致。
+    /// </summary>
+    [RequireComponent(typeof(GameManager))]
+    public class GameUI : MonoBehaviour
+    {
+        // ===== UI 元素引用 =====
+        VisualElement root;
+
+        Label lblTurn, lblPhase, lblActionPoints;
+        Label lblChapter;
+        Label lblQiBlood, lblEnemyBlood;
+        Label lblLordAura;
+
+        VisualElement playerPieceList, enemyPieceList;
+        Label lblDetail;
+
+        Label hintText;
+        Button endTurnBtn, skillBtn, waitBtn;
+
+        // 羁绊窗口
+        VisualElement synergyOverlay;
+        VisualElement synergyList;
+
+        bool built;
+
+        void Awake()
+        {
+            // UIDocument 的 rootVisualElement 在 Awake 时可能尚未创建，
+            // 因此用延迟构建（协程重试）确保拿到有效根节点。
+            UIRoot.BuildWhenReady(this, 10, rootVe =>
+            {
+                root = rootVe;
+                BuildUI(root);
+                built = true;
+                // 首次填充数据（此时棋盘可能还没初始化，UpdateUI 内部有守卫）
+                UpdateUI();
+            });
+        }
+
+        void OnEnable()
+        {
+            var gm = GetComponent<GameManager>();
+            if (gm == null) return;
+            gm.OnTurnChanged += UpdateUI;
+            gm.OnActionPointsChanged += UpdateUI;
+            gm.OnGameEnd += ShowResult;
+            gm.OnBoardChanged += OnBoardChangedHandler;
+
+            // GameObject 被 GameFlowController 重新激活时，UIDocument 可能重建了
+            // rootVisualElement，导致之前构建的 UI 树丢失。这里检测并重建。
+            if (built)
+            {
+                var doc = GetComponent<UnityEngine.UIElements.UIDocument>();
+                var current = doc != null ? doc.rootVisualElement : null;
+                if (current == null || current.childCount == 0)
+                {
+                    built = false;
+                    root = null;
+                    Awake();
+                }
+            }
+        }
+
+        /// <summary>HUD 是否已经真正建好（有可见内容）。</summary>
+        public bool IsBuilt => built && root != null && root.childCount > 0;
+
+        /// <summary>
+        /// 强制重建整个 HUD。
+        /// 由流程层的看门狗调用：若 UIDocument 的根节点被清空（内容丢失），
+        /// 直接重建一次，避免玩家看到"界面突然空了"。
+        /// </summary>
+        public void ForceRebuild()
+        {
+            built = false;
+            root = null;
+            Awake();
+        }
+
+        /// <summary>棋盘重建（开局/换关）后：重新适配相机并刷新数据。</summary>
+        void OnBoardChangedHandler()
+        {
+            FitCamera();
+            UpdateUI();
+        }
+
+        void OnDisable()
+        {
+            var gm = GetComponent<GameManager>();
+            if (gm == null) return;
+            gm.OnTurnChanged -= UpdateUI;
+            gm.OnActionPointsChanged -= UpdateUI;
+            gm.OnGameEnd -= ShowResult;
+            gm.OnBoardChanged -= OnBoardChangedHandler;
+        }
+
+        int fitCols, fitRows;
+
+        /// <summary>
+        /// 棋盘尺寸真的变化（换关/重建）时才重算相机。
+        /// OnBoardChanged 每次吃子都会触发，若无条件重算等于每次吃子都动一次相机，
+        /// 白白增加黑屏风险。
+        /// </summary>
+        void FitCamera()
+        {
+            var gm = GetComponent<GameManager>();
+            if (gm == null || gm.Board == null) return;
+
+            if (gm.Board.Cols == fitCols && gm.Board.Rows == fitRows && fitCols > 0) return;
+            fitCols = gm.Board.Cols;
+            fitRows = gm.Board.Rows;
+
+            var fitter = Camera.main != null ? Camera.main.GetComponent<BoardCameraFitter>() : null;
+            if (fitter != null) fitter.Fit();
+        }
+
+        // ===== 构建 UI =====
+
+        void BuildUI(VisualElement rootVe)
+        {
+            root = rootVe;
+
+            // 三栏容器
+            var hud = new VisualElement();
+            hud.Stretch();
+            hud.style.flexDirection = FlexDirection.Row;
+            root.Add(hud);
+
+            hud.Add(BuildLeftPanel());
+            hud.Add(BuildCenterPanel());
+            hud.Add(BuildRightPanel());
+
+            // 底部提示条（挂在根上，横跨中央区域）
+            hintText = UIStyles.MakeText("", 16);
+            hintText.style.position = Position.Absolute;
+            hintText.style.left = Length.Percent(19);
+            hintText.style.right = Length.Percent(22);
+            hintText.style.bottom = 14;
+            hintText.style.height = 48;
+            hintText.style.paddingTop = 12;
+            hintText.style.paddingLeft = 16;
+            hintText.style.paddingRight = 16;
+            hintText.style.backgroundColor = new Color(0.10f, 0.10f, 0.12f, 0.9f);
+            hintText.style.unityTextAlign = TextAnchor.MiddleCenter;
+            hintText.SetRadius(6);
+            root.Add(hintText);
+
+            // 羁绊窗口（默认隐藏，覆盖全屏）
+            BuildSynergyWindow();
+        }
+
+        // ===== 羁绊窗口 =====
+
+        void BuildSynergyWindow()
+        {
+            synergyOverlay = new VisualElement();
+            synergyOverlay.Stretch();
+            synergyOverlay.style.position = Position.Absolute;
+            synergyOverlay.style.left = 0; synergyOverlay.style.top = 0;
+            synergyOverlay.style.right = 0; synergyOverlay.style.bottom = 0;
+            synergyOverlay.style.backgroundColor = new Color(0f, 0f, 0f, 0.72f);
+            synergyOverlay.style.alignItems = Align.Center;
+            synergyOverlay.style.justifyContent = Justify.Center;
+            synergyOverlay.style.display = DisplayStyle.None;
+            // 点击遮罩空白处关闭
+            synergyOverlay.RegisterCallback<ClickEvent>(evt =>
+            {
+                if (evt.target == synergyOverlay) ToggleSynergyWindow();
+            });
+            root.Add(synergyOverlay);
+
+            var box = UIStyles.MakePanel();
+            box.style.width = Length.Percent(70);
+            box.style.maxWidth = 900;
+            box.style.maxHeight = Length.Percent(80);
+            box.style.paddingTop = 18;
+            box.style.paddingBottom = 18;
+            box.style.paddingLeft = 24;
+            box.style.paddingRight = 24;
+            synergyOverlay.Add(box);
+
+            box.Add(UIStyles.MakePageTitle("羁 绊 一 览"));
+            box.Add(UIStyles.MakeDivider());
+
+            var scroll = new ScrollView();
+            scroll.style.maxHeight = 460;
+            box.Add(scroll);
+
+            synergyList = new VisualElement();
+            synergyList.style.flexDirection = FlexDirection.Column;
+            scroll.Add(synergyList);
+
+            var closeBtn = UIStyles.MakeButton("关闭 ✕", ToggleSynergyWindow, primary: false);
+            closeBtn.style.marginTop = 12;
+            closeBtn.style.width = 160;
+            box.Add(closeBtn);
+        }
+
+        /// <summary>切换羁绊窗口显隐；打开时重建内容。</summary>
+        void ToggleSynergyWindow()
+        {
+            if (synergyOverlay == null) return;
+
+            bool showing = synergyOverlay.style.display == DisplayStyle.Flex;
+            if (showing)
+            {
+                synergyOverlay.style.display = DisplayStyle.None;
+            }
+            else
+            {
+                RefreshSynergyList();
+                synergyOverlay.style.display = DisplayStyle.Flex;
+            }
+        }
+
+        /// <summary>重建羁绊列表：显示每个羁绊的成员与激活状态。</summary>
+        void RefreshSynergyList()
+        {
+            if (synergyList == null) return;
+            synergyList.Clear();
+
+            var gm = GetComponent<GameManager>();
+            var mgr = gm != null ? gm.Synergies : null;
+
+            if (mgr == null || mgr.allSynergies == null || mgr.allSynergies.Count == 0)
+            {
+                synergyList.Add(UIStyles.MakeText("本局没有可用的羁绊。", 17, UIStyles.TextDim));
+                return;
+            }
+
+            foreach (var syn in mgr.allSynergies)
+            {
+                if (syn == null) continue;
+                synergyList.Add(BuildSynergyRow(syn, mgr.IsActive(syn)));
+            }
+        }
+
+        VisualElement BuildSynergyRow(SynergyDefinition syn, bool active)
+        {
+            var row = new VisualElement();
+            row.style.flexDirection = FlexDirection.Column;
+            row.style.marginTop = 8;
+            row.style.marginBottom = 8;
+            row.style.paddingTop = 10;
+            row.style.paddingBottom = 10;
+            row.style.paddingLeft = 14;
+            row.style.paddingRight = 14;
+            row.style.backgroundColor = active
+                ? new Color(0.22f, 0.19f, 0.10f, 0.95f)
+                : new Color(0.13f, 0.13f, 0.16f, 0.95f);
+            row.style.borderLeftWidth = 4;
+            row.style.borderLeftColor = active ? syn.highlightColor : new Color(0.35f, 0.35f, 0.4f);
+            row.SetRadius(6);
+
+            // 标题行：羁绊名 + 状态
+            var titleRow = new VisualElement();
+            titleRow.style.flexDirection = FlexDirection.Row;
+            titleRow.style.alignItems = Align.Center;
+            row.Add(titleRow);
+
+            var nameLbl = UIStyles.MakeText(syn.synergyName, 22,
+                active ? syn.highlightColor : UIStyles.TextLight);
+            nameLbl.style.unityFontStyleAndWeight = FontStyle.Bold;
+            nameLbl.style.flexGrow = 1;
+            titleRow.Add(nameLbl);
+
+            var stateLbl = UIStyles.MakeText(active ? "● 已激活" : "○ 未激活", 16,
+                active ? UIStyles.AccentGold : UIStyles.TextDim);
+            titleRow.Add(stateLbl);
+
+            // 描述
+            if (!string.IsNullOrEmpty(syn.description))
+            {
+                var descLbl = UIStyles.MakeText(syn.description, 15, UIStyles.TextDim);
+                descLbl.style.whiteSpace = WhiteSpace.Normal;
+                descLbl.style.marginTop = 4;
+                row.Add(descLbl);
+            }
+
+            // 成员
+            var names = new StringBuilder();
+            if (syn.requiredCharacters != null)
+            {
+                for (int i = 0; i < syn.requiredCharacters.Count; i++)
+                {
+                    var c = syn.requiredCharacters[i];
+                    if (c == null) continue;
+                    if (names.Length > 0) names.Append("　+　");
+                    names.Append(c.displayName);
+                }
+            }
+            var memberLbl = UIStyles.MakeText($"成员：{names}", 16, UIStyles.TextLight);
+            memberLbl.style.whiteSpace = WhiteSpace.Normal;
+            memberLbl.style.marginTop = 6;
+            row.Add(memberLbl);
+
+            // 触发条件
+            string cond = syn.requireAdjacent ? "需在羁绊盘上相邻" : "只需同在羁绊盘上";
+            if (syn.requireAdjacentToLord) cond += "，且都与主君相邻";
+            var condLbl = UIStyles.MakeText($"条件：{cond}", 15, UIStyles.TextDim);
+            condLbl.style.whiteSpace = WhiteSpace.Normal;
+            condLbl.style.marginTop = 2;
+            row.Add(condLbl);
+
+            // 效果
+            if (syn.effects != null && syn.effects.Count > 0)
+            {
+                var sb = new StringBuilder();
+                foreach (var e in syn.effects)
+                {
+                    if (e == null || string.IsNullOrEmpty(e.description)) continue;
+                    if (sb.Length > 0) sb.Append("；");
+                    sb.Append(e.description);
+                }
+                if (sb.Length > 0)
+                {
+                    var effLbl = UIStyles.MakeText($"效果：{sb}", 15,
+                        active ? UIStyles.AccentGold : UIStyles.TextDim);
+                    effLbl.style.whiteSpace = WhiteSpace.Normal;
+                    effLbl.style.marginTop = 2;
+                    row.Add(effLbl);
+                }
+            }
+
+            return row;
+        }
+
+        // ----- 左栏：回合 / 资源 / 气血 / 主君光环 -----
+
+        VisualElement BuildLeftPanel()
+        {
+            var panel = UIStyles.MakePanel();
+            panel.style.width = Length.Percent(17);
+            panel.style.minWidth = 210;
+            panel.style.maxWidth = 330;
+            panel.SetMargin(10, 0, 10, 10);
+            panel.SetPadding(12);
+            panel.style.flexDirection = FlexDirection.Column;
+            panel.style.flexShrink = 0;
+
+            // 章回（本关属于故事线的哪一段）
+            lblChapter = UIStyles.MakeText("", 15, UIStyles.AccentGold);
+            lblChapter.style.whiteSpace = WhiteSpace.Normal;
+            lblChapter.style.display = DisplayStyle.None;
+            panel.Add(lblChapter);
+            panel.Add(UIStyles.MakeDivider());
+
+            // 回合
+            panel.Add(UIStyles.MakeSectionTitle("回 合"));
+            lblTurn  = UIStyles.MakeText("", 18);
+            lblPhase = UIStyles.MakeText("", 17);
+            panel.Add(lblTurn);
+            panel.Add(lblPhase);
+
+            // 资源
+            panel.Add(UIStyles.MakeDivider());
+            panel.Add(UIStyles.MakeSectionTitle("资 源", UIStyles.AccentGold));
+            lblActionPoints = UIStyles.MakeText("", 17);
+            panel.Add(lblActionPoints);
+
+            // 气血
+            panel.Add(UIStyles.MakeDivider());
+            panel.Add(UIStyles.MakeSectionTitle("气 血", UIStyles.AccentRed));
+            lblQiBlood    = UIStyles.MakeText("", 17);
+            lblEnemyBlood = UIStyles.MakeText("", 17);
+            panel.Add(lblQiBlood);
+            panel.Add(lblEnemyBlood);
+
+            // 主君光环
+            panel.Add(UIStyles.MakeDivider());
+            panel.Add(UIStyles.MakeSectionTitle("主 君 光 环", UIStyles.AccentGold));
+            lblLordAura = UIStyles.MakeText("", 16);
+            lblLordAura.style.whiteSpace = WhiteSpace.Normal;
+            panel.Add(lblLordAura);
+
+            // 底部按钮区（弹性占位把按钮推到底）
+            panel.Add(UIStyles.MakeFlexSpacer());
+
+            skillBtn = UIStyles.MakeButton("发动技能 ✦", OnSkillClicked);
+            skillBtn.style.display = DisplayStyle.None;   // 默认隐藏
+            panel.Add(skillBtn);
+
+            waitBtn = UIStyles.MakeButton("待机 ⏸", OnWaitClicked, primary: false);
+            waitBtn.style.display = DisplayStyle.None;   // 仅在移动后可攻击/待机时出现
+            panel.Add(waitBtn);
+
+            endTurnBtn = UIStyles.MakeButton("结束回合 ▶", OnEndTurnClicked);
+            panel.Add(endTurnBtn);
+
+            // 查看羁绊（次级按钮）
+            var synergyBtn = UIStyles.MakeButton("羁绊一览 ❖", ToggleSynergyWindow, primary: false);
+            synergyBtn.style.marginTop = 6;
+            panel.Add(synergyBtn);
+
+            return panel;
+        }
+
+        // ----- 中栏：留给棋盘渲染（相机可见区域） -----
+
+        VisualElement BuildCenterPanel()
+        {
+            var center = new VisualElement();
+            center.style.flexGrow = 1;
+            center.SetMargin(10);
+            center.style.backgroundColor = new Color(0, 0, 0, 0);   // 透明，棋盘由相机渲染
+            // 让出底部提示条空间
+            center.style.marginBottom = 70;
+            return center;
+        }
+
+        // ----- 右栏：棋子列表 + 单位详情 -----
+
+        VisualElement BuildRightPanel()
+        {
+            var panel = UIStyles.MakePanel();
+            panel.style.width = Length.Percent(20);
+            panel.style.minWidth = 250;
+            panel.style.maxWidth = 390;
+            panel.SetMargin(10, 10, 10, 0);
+            panel.SetPadding(12);
+            panel.style.flexDirection = FlexDirection.Column;
+            panel.style.flexShrink = 0;
+
+            // 我方棋子
+            panel.Add(UIStyles.MakeSectionTitle("我 方 棋 子", UIStyles.AccentGold));
+            var legend = UIStyles.MakeText("· 待命   ▶ 待行动   ✓ 已行动", 13, UIStyles.TextDim);
+            panel.Add(legend);
+
+            var playerScroll = MakeScroll(150);
+            playerPieceList = new VisualElement();
+            playerPieceList.style.flexDirection = FlexDirection.Column;
+            playerScroll.Add(playerPieceList);
+            panel.Add(playerScroll);
+
+            // 敌方棋子
+            panel.Add(UIStyles.MakeSectionTitle("敌 方 棋 子", UIStyles.AccentRed));
+            var enemyScroll = MakeScroll(150);
+            enemyPieceList = new VisualElement();
+            enemyPieceList.style.flexDirection = FlexDirection.Column;
+            enemyScroll.Add(enemyPieceList);
+            panel.Add(enemyScroll);
+
+            // 单位详情
+            panel.Add(UIStyles.MakeDivider());
+            panel.Add(UIStyles.MakeSectionTitle("单 位 详 情", UIStyles.AccentGold));
+
+            var detailScroll = MakeScroll(-1);   // flex-grow 占满剩余
+            lblDetail = UIStyles.MakeText("", 15);
+            lblDetail.style.whiteSpace = WhiteSpace.Normal;
+            detailScroll.Add(lblDetail);
+            panel.Add(detailScroll);
+
+            return panel;
+        }
+
+        /// <summary>创建可滚动区域。height &lt; 0 表示弹性占满剩余空间。</summary>
+        ScrollView MakeScroll(float height)
+        {
+            var sv = new ScrollView(ScrollViewMode.Vertical);
+            if (height > 0) sv.style.height = height;
+            else sv.style.flexGrow = 1;
+            sv.style.marginTop = 4;
+            sv.horizontalScrollerVisibility = ScrollerVisibility.Hidden;
+            sv.verticalScrollerVisibility = ScrollerVisibility.Auto;
+            return sv;
+        }
+
+        // ===== 更新 =====
+
+        void UpdateUI()
+        {
+            var gm = GetComponent<GameManager>();
+            if (gm == null || root == null) return;
+
+            // 控件尚未构建完成（BuildWhenReady 仍在重试）时直接返回，
+            // 构建完成后会再调用一次 UpdateUI。
+            if (lblTurn == null || endTurnBtn == null) return;
+
+            // 左栏：章回（有故事线时才显示）
+            var chapter = RunState.Instance != null ? RunState.Instance.CurrentChapter : null;
+            if (lblChapter != null)
+            {
+                if (chapter != null)
+                {
+                    lblChapter.style.display = DisplayStyle.Flex;
+                    lblChapter.text = $"{chapter.chapterNo}·{chapter.title}\n{chapter.level.levelName}";
+                }
+                else
+                {
+                    lblChapter.style.display = DisplayStyle.None;
+                }
+            }
+
+            lblTurn.text  = $"第 {gm.turnNumber} 回合";
+            lblPhase.text = gm.phase == TurnPhase.Player ? "● 你的行动阶段" : "● 敌方行动阶段";
+            lblPhase.style.color = gm.phase == TurnPhase.Player ? UIStyles.AccentGold : UIStyles.AccentRed;
+
+            int pending = gm.actionPoints;
+            lblActionPoints.text = $"待行动单位 {pending}";
+            lblActionPoints.style.color = pending > 0 ? UIStyles.AccentGold : UIStyles.TextDim;
+
+            lblQiBlood.text = $"我方总气血 {gm.playerQiBlood}";
+            lblQiBlood.style.color = gm.playerQiBlood > gm.aiQiBlood ? UIStyles.AccentGreen
+                : (gm.playerQiBlood == gm.aiQiBlood ? UIStyles.AccentGold : UIStyles.AccentRed);
+            lblEnemyBlood.text = $"敌方总气血 {gm.aiQiBlood}";
+            lblEnemyBlood.style.color = UIStyles.AccentRed;
+
+            // 主君光环
+            if (gm.Lord != null)
+            {
+                lblLordAura.text = $"{gm.Lord.displayName}\n【{gm.Lord.auraName}】\n{gm.Lord.auraDescription}";
+            }
+            else
+            {
+                lblLordAura.text = "（无主君）";
+            }
+
+            // 右栏棋子列表
+            FillPieceList(playerPieceList, gm, Camp.Player);
+            FillPieceList(enemyPieceList, gm, Camp.AI);
+
+
+            // 底部提示
+            UpdateHint(gm);
+
+            // 按钮
+            endTurnBtn.style.display = (gm.phase == TurnPhase.Player && gm.result == GameResult.None)
+                ? DisplayStyle.Flex : DisplayStyle.None;
+
+            // "待机"：仅当有已移动、待攻击/待机的单位时出现
+            if (waitBtn != null)
+                waitBtn.style.display = (gm.phase == TurnPhase.Player && gm.result == GameResult.None
+                    && gm.GetPendingActor() != null)
+                    ? DisplayStyle.Flex : DisplayStyle.None;
+
+            RefreshSkillButton(gm);
+            RefreshDetail(gm);
+        }
+
+        void UpdateHint(GameManager gm)
+        {
+            if (gm.result != GameResult.None)
+            {
+                hintText.text = gm.result == GameResult.PlayerWin
+                    ? "胜 利   " + VictoryHint(gm)
+                    : "败 北   我方棋子已全部阵亡";
+                hintText.style.color = gm.result == GameResult.PlayerWin
+                    ? UIStyles.AccentGreen : UIStyles.AccentRed;
+                return;
+            }
+
+            hintText.style.color = UIStyles.TextLight;
+
+            if (gm.phase == TurnPhase.Player)
+            {
+                // 正在查看敌方单位：优先提示它的威胁范围
+                var inspected = gm.GetInspected();
+                if (inspected != null)
+                {
+                    int moves = gm.GetMoveTargets(inspected).Count;
+                    int hits = gm.GetAttackTargets(inspected).Count;
+                    hintText.text = $"【查看敌方】「{inspected.displayName}」可移动 {moves} 格　·　能打到我方 {hits} 个"
+                                  + "　│　再点它或点空地取消";
+                    hintText.style.color = UIStyles.AccentBlue;
+                    return;
+                }
+
+                var pending = gm.GetPendingActor();
+                if (pending != null)
+                {
+                    int n = gm.GetAttackTargets(pending).Count;
+                    if (n > 0)
+                    {
+                        hintText.text = $"「{pending.displayName}」已移动　→　点【红框】敌人攻击，或点「待机　⏸」结束　│　可攻击目标 {n} 个";
+                        hintText.style.color = UIStyles.AccentGold;
+                    }
+                    else
+                    {
+                        hintText.text = $"「{pending.displayName}」已移动，无可攻击目标 → 点「待机　⏸」结束";
+                        hintText.style.color = UIStyles.TextDim;
+                    }
+                }
+                else
+                {
+                    var sel = gm.GetSelected();
+                    string moveHint = sel == null ? "" : $"　已选「{sel.displayName}」";
+                    hintText.text = $"点击棋子选中 → 点绿格移动 → 点红框敌人攻击（或待机）{moveHint}　│　目标：{VictoryHint(gm)}";
+                }
+            }
+            else
+            {
+                hintText.text = "对手正在行动……";
+                hintText.style.color = UIStyles.TextDim;
+            }
+        }
+
+        /// <summary>
+        /// 渲染棋子列表：每个棋子一个横向行元素，不再用 "\n" 拼接长富文本。
+        /// 这样即使名字很长也会自然换行，且行与行之间不会互相重叠。
+        /// </summary>
+        void FillPieceList(VisualElement container, GameManager gm, Camp camp)
+        {
+            if (container == null) return;
+            container.Clear();
+
+            // 棋盘可能尚未初始化（Awake 阶段首次刷新时），此时显示占位文字而非崩溃
+            if (gm == null || gm.Board == null)
+            {
+                container.Add(UIStyles.MakeText("（载入中…）", 15, UIStyles.TextDim));
+                return;
+            }
+
+            var pieces = gm.Board.GetCamp(camp);
+            if (pieces.Count == 0)
+            {
+                container.Add(UIStyles.MakeText("（无）", 15, UIStyles.TextDim));
+                return;
+            }
+
+            foreach (var p in pieces)
+            {
+                int atk = gm.GetEffectiveAttack(p);
+
+                Color hpColor = p.currentHealth >= p.maxHealth ? UIStyles.AccentGreen
+                    : (p.currentHealth > 1 ? UIStyles.AccentGold : UIStyles.AccentRed);
+
+                string mark = "·";
+                Color markColor = new Color(0.4f, 0.4f, 0.4f);
+                if (gm.Turn != null)
+                {
+                    var st = gm.Turn.GetState(p);
+                    if (st == UnitState.Acted) { mark = "✓"; markColor = UIStyles.TextDim; }
+                    else if (st == UnitState.Moved) { mark = "▶"; markColor = UIStyles.AccentGold; }
+                }
+
+                var row = new VisualElement();
+                row.style.flexDirection = FlexDirection.Row;
+                row.style.marginBottom = 2;
+
+                var markLbl = UIStyles.MakeText(mark, 15, markColor);
+                markLbl.style.width = 18;
+                markLbl.style.flexShrink = 0;
+                row.Add(markLbl);
+
+                var nameLbl = UIStyles.MakeText(p.displayName, 16);
+                nameLbl.style.flexGrow = 1;
+                nameLbl.style.flexShrink = 1;
+                row.Add(nameLbl);
+
+                var statLbl = UIStyles.MakeText($"{atk}  {p.currentHealth}/{p.maxHealth}", 15, hpColor);
+                statLbl.style.flexShrink = 0;
+                row.Add(statLbl);
+
+                container.Add(row);
+            }
+        }
+
+        /// <summary>刷新"单位详情 / 战斗预览"面板。</summary>
+        void RefreshDetail(GameManager gm)
+        {
+            if (lblDetail == null) return;
+
+            if (gm.Board == null)
+            {
+                lblDetail.text = "载入中…";
+                lblDetail.style.color = UIStyles.TextDim;
+                return;
+            }
+
+            var sel = gm.GetSelected();
+            if (sel == null)
+            {
+                var inspected = gm.GetInspected();
+                if (inspected != null)
+                {
+                    FillEnemyDetail(gm, inspected);
+                    return;
+                }
+
+                lblDetail.text = "选中一个单位查看详情与战斗预览";
+                lblDetail.style.color = UIStyles.TextDim;
+                return;
+            }
+
+            lblDetail.style.color = UIStyles.TextLight;
+            var sb = new StringBuilder();
+            var def = sel.characterDef;
+
+            // ① 基础信息
+            string faction = def != null ? UIStyles.FactionName(def.faction) : "";
+            sb.AppendLine($"{sel.displayName}  {sel.archetype} {faction}");
+            sb.AppendLine($"攻 {gm.GetEffectiveAttack(sel)}　移动 {sel.EffectiveMoveRange}　血 {sel.currentHealth}/{sel.maxHealth}");
+
+            // ② 技能
+            if (def != null && !string.IsNullOrEmpty(def.skillName))
+            {
+                string type = def.skillType == SkillType.Active ? "主动" : "被动";
+                sb.AppendLine($"【{def.skillName}】({type})");
+                sb.AppendLine(def.skillDescription);
+            }
+
+            // ③ 士·近卫状态
+            if (sel.archetype == PieceArchetype.Shi && gm.Battle != null)
+            {
+                bool guard = gm.Battle.IsShiGuardActive(sel);
+                sb.AppendLine(guard ? "◆ 近卫激活：与主将同斜线（移+1 攻+1）" : "◇ 近卫未激活");
+            }
+
+            // ④ 地形
+            if (gm.Map != null)
+            {
+                var t = gm.Map.GetTerrainDef(sel.coord);
+                sb.AppendLine($"地形 {t.type}　防{t.defenseBonus} 闪{t.evadeBonus}% 耗{t.moveCost}");
+            }
+
+            // ⑤ 战斗预览
+            var targets = gm.GetAttackTargets(sel);
+            if (targets.Count > 0)
+            {
+                sb.AppendLine("— 战斗预览 —");
+                int shown = 0;
+                foreach (var c in targets)
+                {
+                    if (shown++ >= 3) { sb.AppendLine("…"); break; }
+
+                    var victim = gm.Board.GetAt(c);
+                    if (victim == null) continue;
+
+                    var vTerrain = gm.Map != null ? gm.Map.GetTerrainDef(victim.coord) : null;
+                    int defBonus = vTerrain != null ? vTerrain.defenseBonus : 0;
+                    int evade = vTerrain != null ? vTerrain.evadeBonus : 0;
+                    int dmg = Mathf.Max(1, gm.GetEffectiveAttack(sel) - defBonus);
+                    string mark = victim.currentHealth <= dmg ? "击杀" : "磨血";
+
+                    sb.AppendLine($"→ {victim.displayName} 伤{dmg}({mark})  敌血{victim.currentHealth} 防{defBonus} 闪{evade}%");
+                }
+            }
+            else
+            {
+                sb.AppendLine("（当前无可攻击目标）");
+            }
+
+            lblDetail.text = sb.ToString();
+        }
+
+        /// <summary>
+        /// 刷新"查看敌方单位"面板：只读展示它的属性、移动范围与能打到我方谁，
+        /// 用来在敌方行动前预判威胁（不消耗行动，也不能操作它）。
+        /// </summary>
+        void FillEnemyDetail(GameManager gm, ChessPiece enemy)
+        {
+            lblDetail.style.color = UIStyles.TextLight;
+
+            var sb = new StringBuilder();
+            var def = enemy.characterDef;
+            string faction = def != null ? UIStyles.FactionName(def.faction) : "";
+
+            sb.AppendLine($"【查看敌方】{enemy.displayName}  {enemy.archetype} {faction}");
+            sb.AppendLine($"攻 {gm.GetEffectiveAttack(enemy)}　移动 {enemy.EffectiveMoveRange}　血 {enemy.currentHealth}/{enemy.maxHealth}");
+
+            if (def != null && !string.IsNullOrEmpty(def.skillName))
+                sb.AppendLine($"【{def.skillName}】{def.skillDescription}");
+
+            if (gm.Map != null)
+            {
+                var t = gm.Map.GetTerrainDef(enemy.coord);
+                sb.AppendLine($"所在 {t.type}　防{t.defenseBonus} 闪{t.evadeBonus}%");
+            }
+
+            // 移动范围
+            int moveCount = gm.GetMoveTargets(enemy).Count;
+            sb.AppendLine($"— 移动范围 — 可走到 {moveCount} 格");
+
+            // 能打到我方谁
+            var targets = gm.GetAttackTargets(enemy);
+            if (targets.Count > 0)
+            {
+                sb.AppendLine("— 可攻击我方 —");
+                int shown = 0;
+                foreach (var c in targets)
+                {
+                    if (shown++ >= 4) { sb.AppendLine("…"); break; }
+
+                    var victim = gm.Board.GetAt(c);
+                    if (victim == null) continue;
+
+                    var vTerrain = gm.Map != null ? gm.Map.GetTerrainDef(victim.coord) : null;
+                    int defBonus = vTerrain != null ? vTerrain.defenseBonus : 0;
+                    int evade = vTerrain != null ? vTerrain.evadeBonus : 0;
+                    int dmg = Mathf.Max(1, gm.GetEffectiveAttack(enemy) - defBonus);
+                    string mark = victim.currentHealth <= dmg ? "危险" : "受创";
+
+                    sb.AppendLine($"→ {victim.displayName} 伤{dmg}({mark})  我血{victim.currentHealth} 防{defBonus} 闪{evade}%");
+                }
+            }
+            else
+            {
+                sb.AppendLine("（当前打不到我方任何单位）");
+            }
+
+            lblDetail.text = sb.ToString();
+        }
+
+        /// <summary>本关胜利条件文字。</summary>
+        string VictoryHint(GameManager gm)
+        {
+            var lv = RunState.Instance != null ? RunState.Instance.CurrentLevel : null;
+            return lv == null ? "歼灭全部敌军" : lv.VictoryDescription();
+        }
+
+        void OnEndTurnClicked()
+        {
+            var gm = GetComponent<GameManager>();
+            if (gm != null && gm.phase == TurnPhase.Player)
+                gm.EndPlayerPhase();
+        }
+
+        /// <summary>点击"待机"：结束该单位本回合行动（放弃攻击）。</summary>
+        void OnWaitClicked()
+        {
+            var gm = GetComponent<GameManager>();
+            if (gm != null && gm.phase == TurnPhase.Player)
+                gm.PlayerWait();
+        }
+
+        /// <summary>点击"发动技能"：对当前选中/待行动的单位释放主动技能。</summary>
+        void OnSkillClicked()
+        {
+            var gm = GetComponent<GameManager>();
+            if (gm == null || gm.phase != TurnPhase.Player) return;
+
+            var unit = gm.GetPendingActor() ?? gm.GetSelected();
+            if (unit == null) return;
+
+            gm.ActivateSkill(unit);
+            RefreshSkillButton(gm);
+        }
+
+        /// <summary>按当前选中单位刷新技能按钮的可见性与文案。</summary>
+        void RefreshSkillButton(GameManager gm)
+        {
+            if (skillBtn == null) return;
+
+            if (gm.Board == null || gm.phase != TurnPhase.Player || gm.result != GameResult.None)
+            {
+                skillBtn.style.display = DisplayStyle.None;
+                return;
+            }
+
+            var unit = gm.GetPendingActor() ?? gm.GetSelected();
+            var def = unit != null ? unit.characterDef : null;
+
+            if (def == null || def.skillType != SkillType.Active || string.IsNullOrEmpty(def.skillName))
+            {
+                skillBtn.style.display = DisplayStyle.None;
+                return;
+            }
+
+            bool can = gm.HasActivatableSkill(unit);
+            skillBtn.style.display = DisplayStyle.Flex;
+            skillBtn.SetEnabled(can);
+            skillBtn.text = can ? $"发动「{def.skillName}」✦" : $"「{def.skillName}」(不可用)";
+        }
+
+        void ShowResult(GameResult r)
+        {
+            UpdateUI();
+        }
+    }
+}

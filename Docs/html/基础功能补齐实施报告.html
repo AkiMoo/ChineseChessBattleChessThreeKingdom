@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>基础功能补齐 · 实施报告</title>
+<style>
+:root {
+  --bg: #faf9f6;
+  --fg: #2c2a26;
+  --muted: #6b665e;
+  --border: #e0ddd5;
+  --accent: #a8763e;
+  --code-bg: #f2f0eb;
+  --table-head: #f0ede6;
+  --quote-bg: #f6f3ec;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: -apple-system, "PingFang SC", "Hiragino Sans GB",
+               "Microsoft YaHei", "Helvetica Neue", sans-serif;
+  font-size: 16px;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* 正文容器 */
+.container {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 56px 32px 120px;
+}
+
+/* 标题 */
+h1 {
+  font-size: 2.1em;
+  font-weight: 700;
+  margin: 0 0 0.6em;
+  padding-bottom: 0.4em;
+  border-bottom: 3px solid var(--accent);
+  letter-spacing: -0.01em;
+}
+
+h2 {
+  font-size: 1.55em;
+  font-weight: 700;
+  margin: 2.2em 0 0.7em;
+  padding-left: 0.55em;
+  border-left: 5px solid var(--accent);
+  letter-spacing: -0.01em;
+}
+
+h3 {
+  font-size: 1.2em;
+  font-weight: 600;
+  margin: 1.8em 0 0.6em;
+  color: #3d3a34;
+}
+
+h4 {
+  font-size: 1.05em;
+  font-weight: 600;
+  margin: 1.4em 0 0.5em;
+  color: var(--muted);
+}
+
+/* 段落与列表 */
+p { margin: 0.9em 0; }
+
+ul, ol { margin: 0.9em 0; padding-left: 1.6em; }
+li { margin: 0.35em 0; }
+li > ul, li > ol { margin: 0.3em 0; }
+
+/* 引用块 */
+blockquote {
+  margin: 1.2em 0;
+  padding: 0.85em 1.2em;
+  background: var(--quote-bg);
+  border-left: 4px solid var(--accent);
+  border-radius: 0 6px 6px 0;
+  color: #4a463f;
+}
+blockquote p { margin: 0.35em 0; }
+
+/* 行内代码 */
+code {
+  font-family: "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  font-size: 0.87em;
+  background: var(--code-bg);
+  padding: 0.15em 0.42em;
+  border-radius: 4px;
+  color: #8a4b2a;
+  border: 1px solid var(--border);
+}
+
+/* 代码块 */
+pre {
+  margin: 1.2em 0;
+  padding: 18px 20px;
+  background: #f7f5f0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow-x: auto;
+  line-height: 1.5;
+}
+pre code {
+  background: none;
+  border: none;
+  padding: 0;
+  color: #3a3730;
+  font-size: 13px;
+  white-space: pre;
+}
+
+/* 表格 */
+table {
+  width: 100%;
+  margin: 1.3em 0;
+  border-collapse: collapse;
+  font-size: 0.94em;
+  background: #fff;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+}
+thead { background: var(--table-head); }
+th {
+  text-align: left;
+  font-weight: 600;
+  padding: 11px 14px;
+  border-bottom: 2px solid var(--border);
+  white-space: nowrap;
+}
+td {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:hover { background: #fbfaf7; }
+
+/* 分隔线 */
+hr {
+  margin: 2.5em 0;
+  border: none;
+  height: 1px;
+  background: var(--border);
+}
+
+/* 链接 */
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+/* 顶部返回栏 */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: rgba(250, 249, 246, 0.92);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border);
+  padding: 10px 32px;
+  font-size: 0.86em;
+  color: var(--muted);
+}
+
+/* 窄屏 */
+@media (max-width: 720px) {
+  .container { padding: 32px 18px 80px; }
+  body { font-size: 15px; }
+  pre { font-size: 12px; }
+  table { font-size: 0.85em; }
+}
+</style>
+</head>
+<body>
+<div class="topbar"><a href="index.html">📖 文档索引</a> <span style="opacity:.35">·</span> <a href="基础功能补齐实施报告.html">基础功能补齐实施报告</a> <span style="opacity:.35">·</span> <a href="士-主教走法与近卫机制.html">士-主教走法与近卫机制</a> <span style="opacity:.35">·</span> <a href="战棋化实施报告.html">战棋化实施报告</a> <span style="opacity:.35">·</span> <a href="战棋化设计文档-v2-火纹式.html">战棋化设计文档-v2-火纹式</a> <span style="opacity:.35">·</span> <a href="战棋化设计文档.html">战棋化设计文档</a> <span style="opacity:.35">·</span> <a href="框架设计说明.html">框架设计说明</a> <span style="opacity:.35">·</span> <a href="火纹式接线实施报告.html">火纹式接线实施报告</a></div>
+<div class="container">
+<h1 id="_1">基础功能补齐 · 实施报告</h1>
+<blockquote>
+<p>状态：已完成，<strong>538 项</strong>离线测试全部通过
+日期：2026-12-01
+范围：<strong>排除</strong>动画补间、音效文件、美术素材（依赖外部资源）</p>
+</blockquote>
+<hr />
+<h2 id="_2">一、完成清单</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>项目</th>
+<th>状态</th>
+<th>关键改动</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>士·近卫<strong>移动力</strong>接线</td>
+<td>✅</td>
+<td><code>BattleSetup.GetMoveTargets</code> 走 <code>ShiGuardBonus.GetReachable</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td>羁绊移动力/走法扩展接线</td>
+<td>✅</td>
+<td>新增 <code>ModifyMoveRange</code>/<code>ModifyMoveTargets</code> 钩子</td>
+</tr>
+<tr>
+<td>3</td>
+<td>角色技能钩子接线</td>
+<td>✅</td>
+<td><code>GameManager</code> 分发 <code>OnTurnStart</code>/<code>OnMove</code>/<code>OnCapture</code>/<code>OnActivate</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td>败北流程闭环</td>
+<td>✅</td>
+<td><code>OnBattleLost</code> → 延迟 2.5s → 重试本关</td>
+</tr>
+<tr>
+<td>5</td>
+<td>行动点废弃后的迁移</td>
+<td>✅</td>
+<td>桃园/制衡改为移动力加成，实际生效</td>
+</tr>
+<tr>
+<td>6</td>
+<td>战斗预览 + 地形信息</td>
+<td>✅</td>
+<td><code>GameUI</code> 新增"单位详情"面板</td>
+</tr>
+<tr>
+<td>7</td>
+<td>死代码清理</td>
+<td>✅</td>
+<td>删 <code>movesThisTurn</code>、<code>CanAct</code>、<code>CanMove</code></td>
+</tr>
+<tr>
+<td>8</td>
+<td>存档持久化</td>
+<td>✅</td>
+<td><code>SaveSystem</code> + <code>GameDataLibrary</code> + 自动存档</td>
+</tr>
+<tr>
+<td>9</td>
+<td><strong>主动技能 UI 入口</strong></td>
+<td>✅</td>
+<td><code>GameUI</code> 新增"发动技能"按钮（接 <code>ActivateSkill</code>）</td>
+</tr>
+<tr>
+<td>10</td>
+<td><strong>关卡数据资产生成器修复</strong></td>
+<td>✅</td>
+<td>输出路径改到 <code>Resources/GameData</code>，5 关覆盖多种胜利条件</td>
+</tr>
+<tr>
+<td>11</td>
+<td><strong>非歼灭胜利条件落地</strong></td>
+<td>✅</td>
+<td>防守/占领/存活关卡配置 + 端到端测试</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="6-bug">二、修复的 6 个真实 Bug</h2>
+<h3 id="bug-1">Bug 1：玩家移动绕过加成计算（严重）</h3>
+<pre><code class="language-csharp">// 修复前 —— PlayerMoveTo 用裸 MovementCalculator
+var targets = MovementCalculator.GetMoveTargets(piece, Map, Board);
+
+// 修复后 —— 与 UI 高亮走同一套计算
+var targets = GetMoveTargets(piece);   // 含士近卫 + 羁绊 + 主君光环
+</code></pre>
+<p><strong>后果</strong>：UI 高亮显示某格可走，但点击后实际走不了（或反之）。士的近卫移动力加成、羁绊移动加成在玩家实际移动时<strong>完全不生效</strong>。</p>
+<h3 id="bug-2ai-moveinfo">Bug 2：AI 移动的 MoveInfo 坐标错误</h3>
+<pre><code class="language-csharp">// 修复前 —— Board.Move 后 coord 已变，from 与 to 相同
+Board.Move(unit, plan.moveTo);
+OnMove?.Invoke(unit, new MoveInfo(unit.coord, plan.moveTo, MoveType.Normal));
+
+// 修复后 —— 先记录原坐标
+var from = unit.coord;
+Board.Move(unit, plan.moveTo);
+var move = new MoveInfo(from, plan.moveTo, MoveType.Normal);
+</code></pre>
+<p><strong>后果</strong>：任何依赖 <code>MoveInfo</code> 起点/终点的逻辑（技能钩子、动画、回放）拿到错误数据。</p>
+<h3 id="bug-3">Bug 3：测试断言基于错误的地图尺寸</h3>
+<p><code>SampleLevels.Level1_Skirmish()</code> 是 <strong>10 列 × 8 行</strong>，我最初按 9×9 写断言，用了 <code>(8,8)</code> 这个越界坐标，导致主将部署静默失败。</p>
+<p><strong>修复</strong>：测试中显式断言 <code>boardCols == 10</code>、<code>boardRows == 8</code>，防止将来关卡改动导致测试失真。</p>
+<h3 id="bug-4">Bug 4：主动技能"接线悬空"（严重）</h3>
+<p><code>GameManager.ActivateSkill</code> / <code>HasActivatableSkill</code> 已实现，但<strong>全工程无任何调用点</strong>——没有 UI 按钮，主动技能永远无法触发。</p>
+<p><strong>修复</strong>：<code>GameUI</code> 新增"发动技能 ✦"按钮，按选中单位动态刷新：
+- 仅当单位有<strong>主动技能</strong>（<code>SkillType.Active</code>）时才显示
+- 不可用时置灰并标注"（不可用）"
+- 点击后走 <code>gm.ActivateSkill(unit)</code>，消耗该单位本回合行动机会</p>
+<h3 id="bug-5">Bug 5：关卡生成器输出路径错误（严重）</h3>
+<pre><code class="language-csharp">// 修复前 —— 写到 Resources 之外
+const string DataRoot = &quot;Assets/GameData&quot;;
+
+// 修复后 —— GameDataLibrary 用 Resources.LoadAll 回查
+const string DataRoot = &quot;Assets/Resources/GameData&quot;;
+</code></pre>
+<p><strong>后果</strong>：<code>GameDataLibrary</code> 通过 <code>Resources.LoadAll("GameData/...")</code> 按名字回查资产，而生成器写在 <code>Assets/GameData/</code>（非 Resources 下）→ <strong><code>Resources.LoadAll</code> 返回空，存档读档时所有主君/角色/关卡回查全部为 null，存档实际不可恢复</strong>。</p>
+<h3 id="bug-6">Bug 6：生成器引用已删除字段（编译错误）</h3>
+<p><code>GameDataBootstrap.cs:104</code> 仍在写 <code>e.bonusActionPoints = 1</code>，但 <code>TaoyuanEffect</code> 已改为 <code>moveRangeBonus</code> → Unity 编辑器脚本编译失败。</p>
+<p><strong>修复</strong>：改为 <code>e.moveRangeBonus = 1</code>，并同步修正制衡光环、赵云技能等 5 处过期文案（"每回合行动点+1" → "移动力 +1"）。</p>
+<hr />
+<h2 id="_3">三、各系统设计要点</h2>
+<h3 id="1">1. 移动力加成的三层叠加</h3>
+<pre><code>BattleSetup.GetMoveTargets(piece)
+  ├─ ① 士·近卫：ShiGuardBonus.GetReachable（与主将同斜线 → 移动力 +1）
+  ├─ ② 羁绊：Synergies.ApplyMoveRangeModifiers（临时提移动力重算）
+  │        + Synergies.ApplyMoveTargetModifiers（追加可达格）
+  └─ ③ 主君光环：GameManager.GetMoveTargets 外包一层 BonusMoveRange
+</code></pre>
+<p>关键约束：<strong>所有路径必须最终收敛到 <code>GameManager.GetMoveTargets</code></strong>，否则又会出现 Bug 1 那类"高亮与实际不一致"。</p>
+<p>临时提移动力时统一用「保存 → 修改 → 计算 → 还原」模式，避免污染棋子状态。</p>
+<h3 id="2">2. 技能钩子分发</h3>
+<table>
+<thead>
+<tr>
+<th>时机</th>
+<th>触发点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>OnTurnStart</code></td>
+<td><code>StartLevel</code> / <code>StartPlayerTurn</code>（遍历我方在场单位）</td>
+</tr>
+<tr>
+<td><code>OnMove</code></td>
+<td><code>PlayerMoveTo</code> / <code>AIDecideAndAct</code> 移动后</td>
+</tr>
+<tr>
+<td><code>OnCapture</code></td>
+<td><code>ExecuteAttack</code> 击杀后</td>
+</tr>
+<tr>
+<td><code>OnActivate</code></td>
+<td><code>ActivateSkill(unit)</code>（消耗该单位本回合行动机会）</td>
+</tr>
+</tbody>
+</table>
+<p><code>ActivateSkill</code> 复用 <code>CanPieceAttack</code> 作为"行动机会"判定，与火纹式模型一致（一单位一回合一次行动）。</p>
+<h3 id="3">3. 存档设计</h3>
+<pre><code>PlayerPrefs[&quot;WuxiaChess_RunSave&quot;] = JsonUtility.ToJson(RunSaveData)
+</code></pre>
+<ul>
+<li><strong>只存名字，不存引用</strong>：<code>lordName</code> / <code>characterName</code> / <code>levelName</code></li>
+<li><strong>回查靠 <code>IGameDataLibrary</code></strong>：抽成接口，<code>GameDataLibrary</code> 用 <code>Resources.LoadAll</code> 实现</li>
+<li><strong>资产缺失不崩溃</strong>：回查为 null 的条目跳过</li>
+<li><strong>自动存档点</strong>：布阵确认后、进入下一关时</li>
+</ul>
+<blockquote>
+<p>⚠️ 首次使用需把资产放入 <code>Assets/Resources/GameData/{Lords,Characters,Levels}/</code>。</p>
+</blockquote>
+<h3 id="4">4. 败北流程</h3>
+<pre><code>EndGame(AIWin)
+  → GameFlowController.OnBattleLost()
+  → Invoke(RetryLevel, 2.5s)   // 让玩家看清&quot;败北&quot;提示
+  → EnterDeploy()              // 重试本关，保留主君与角色池
+</code></pre>
+<p>选择"重试"而非"回主菜单"，因为 Roguelike 白盒阶段还没有主菜单 UI，且重试保留 build 进度更符合直觉。</p>
+<hr />
+<h2 id="538">四、测试覆盖（总计 538 项）</h2>
+<h3 id="_4">本轮新增</h3>
+<table>
+<thead>
+<tr>
+<th>测试</th>
+<th>覆盖</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>TestShiGuardMoveWiring</code></td>
+<td>近卫激活判定、移动力 3→4、被主将截断、无主将对照</td>
+</tr>
+<tr>
+<td><code>TestSynergyMoveWiring</code></td>
+<td>羁绊激活、移动力 2→3、攻击力 +1、接入 BattleSetup 后可达格增加、非成员不受影响、Clear 后失效</td>
+</tr>
+<tr>
+<td><code>TestSkillDispatch</code></td>
+<td>技能绑定、三个钩子调用计数、被动技能不可主动发动</td>
+</tr>
+<tr>
+<td><code>TestSaveRoundTrip</code></td>
+<td>序列化往返、名字回查、版本号、缺失资产返回 null</td>
+</tr>
+<tr>
+<td><code>TestVictoryDefendSurvive</code></td>
+<td>防守/存活边界（第 N 回合继续、第 N+1 回合胜）、<code>turnLimit=0</code> 保护、我方全灭优先</td>
+</tr>
+<tr>
+<td><code>TestVictoryViaBattleSetup</code></td>
+<td>端到端：关卡配置 → <code>BattleSetup.Begin</code> → <code>RefreshOutcome</code>；据点地形铺设；歼灭关回归</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_5">已有覆盖（前轮）</h3>
+<p>歼灭 / 占领 / 护送 / 斩首的基础判定、士·主教走法、近卫加成、火纹式回合流程、地形防御、AI 两段决策。</p>
+<hr />
+<h2 id="_6">五、关卡序列设计</h2>
+<p>生成器产出的 5 关，覆盖全部可用胜利条件：</p>
+<table>
+<thead>
+<tr>
+<th>关卡</th>
+<th>尺寸</th>
+<th>胜利条件</th>
+<th>地形设计</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>第一关·初阵</td>
+<td>7×8</td>
+<td>歼灭</td>
+<td>全平原（教学）</td>
+</tr>
+<tr>
+<td>第二关·隘口</td>
+<td>9×10</td>
+<td>防守 8 回合</td>
+<td>河流 + 森林掩体</td>
+</tr>
+<tr>
+<td>第三关·夺寨</td>
+<td>9×10</td>
+<td>占领据点</td>
+<td>中央据点 + 四周山地</td>
+</tr>
+<tr>
+<td>第四关·困守</td>
+<td>9×10</td>
+<td>存活 10 回合</td>
+<td>山地周旋，兵力劣势（3 名额 vs 7 敌）</td>
+</tr>
+<tr>
+<td>第五关·决战</td>
+<td>10×10</td>
+<td>歼灭</td>
+<td>城墙分割战场</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>防守/存活关自动 +2 敌人，形成压力；出生点自动避开城墙与据点。</p>
+</blockquote>
+<hr />
+<h2 id="_7">六、仍未完成</h2>
+<table>
+<thead>
+<tr>
+<th>项目</th>
+<th>状态</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>动画补间</td>
+<td>排除</td>
+<td>依赖外部资源</td>
+</tr>
+<tr>
+<td>音效</td>
+<td>排除</td>
+<td>依赖外部资源</td>
+</tr>
+<tr>
+<td>单位经验/升级</td>
+<td>未开始</td>
+<td>目前只有奖励层"升星"</td>
+</tr>
+<tr>
+<td>装备/道具</td>
+<td>未开始</td>
+<td>无 Item 定义</td>
+</tr>
+<tr>
+<td>据点回血等地形交互</td>
+<td>未开始</td>
+<td><code>TerrainDef</code> 只有消耗/防御/回避</td>
+</tr>
+<tr>
+<td>技能 CD</td>
+<td>未开始</td>
+<td>技能可重复发动，仅受"每回合一次行动"限制</td>
+</tr>
+<tr>
+<td>护送（Escort）关卡</td>
+<td>逻辑就绪</td>
+<td><code>VictoryCondition</code> 已实现并测试，但无关卡配置</td>
+</tr>
+<tr>
+<td>斩首（DefeatBoss）关卡</td>
+<td>逻辑就绪</td>
+<td>同上，需关卡配 <code>Jiang</code> 型敌人</td>
+</tr>
+<tr>
+<td>主动技能实装</td>
+<td>部分</td>
+<td>UI 入口已通，但 <code>CharacterSkill</code> 子类尚未逐个实现</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="_8">七、验证方式</h2>
+<pre><code class="language-bash">cd SimTest &amp;&amp; dotnet build &amp;&amp; dotnet run
+# 预期：结果：通过 538 / 失败 0
+</code></pre>
+<p>Unity 侧 <code>read_lints</code> 无诊断。</p>
+<h3 id="unity">首次运行 Unity 需执行</h3>
+<p>菜单 <strong>工具 → 武侠象棋 → 生成基础数据</strong>，产出到 <code>Assets/Resources/GameData/</code>。
+不执行此步则存档无法恢复（回查资产为空），但战斗逻辑仍可正常运行（走代码兜底）。</p>
+</div>
+</body>
+</html>

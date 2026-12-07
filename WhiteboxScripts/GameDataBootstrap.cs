@@ -1,0 +1,250 @@
+#if UNITY_EDITOR
+using System.Collections.Generic;
+using System.IO;
+using UnityEditor;
+using UnityEngine;
+using WuxiaChess.Whitebox;
+
+/// <summary>
+/// 一键生成基础游戏数据资源（角色/主君/关卡）。
+/// 菜单：工具/武侠象棋/生成基础数据
+/// </summary>
+public static class GameDataBootstrap
+{
+    const string DataRoot = "Assets/GameData";
+    const string CharDir = DataRoot + "/Characters";
+    const string LordDir = DataRoot + "/Lords";
+    const string LevelDir = DataRoot + "/Levels";
+    const string SynergyDir = DataRoot + "/Synergies";
+    const string EffectDir = DataRoot + "/SynergyEffects";
+    const string AuraDir = DataRoot + "/Auras";
+
+    [MenuItem("工具/武侠象棋/生成基础数据")]
+    public static void GenerateAll()
+    {
+        EnsureDir(CharDir);
+        EnsureDir(LordDir);
+        EnsureDir(LevelDir);
+        EnsureDir(SynergyDir);
+        EnsureDir(EffectDir);
+        EnsureDir(AuraDir);
+
+        // ===== 蜀 =====
+        var liubei = MakeChar("刘备", Faction.Shu, Rarity.Legend, PieceArchetype.Jiang,
+            "汉室宗亲，仁德布于四海。", "仁德", "回合开始最虚弱友军恢复气血。", SkillType.Passive);
+        var guanyu = MakeChar("关羽", Faction.Shu, Rarity.Epic, PieceArchetype.Ju,
+            "武圣关云长，义薄云天。", "武圣", "击杀敌方后，本回合攻击范围+1。", SkillType.Passive);
+        var zhangfei = MakeChar("张飞", Faction.Shu, Rarity.Epic, PieceArchetype.Ju,
+            "燕人张翼德，万夫不当之勇。", "咆哮", "与刘备相邻时攻击力翻倍。", SkillType.Passive);
+        var zhaoyun = MakeChar("赵云", Faction.Shu, Rarity.Rare, PieceArchetype.Ma,
+            "常山赵子龙，一身是胆。", "龙胆", "移动后可再行动一次（不额外消耗行动点）。", SkillType.Passive);
+        var kongming = MakeChar("孔明", Faction.Shu, Rarity.Epic, PieceArchetype.Xiang,
+            "卧龙先生，运筹帷幄。", "八阵", "每回合生成一个临时障碍格，阻挡敌方。", SkillType.Active, 1);
+
+        // ===== 吴 =====
+        var zhouyu = MakeChar("周瑜", Faction.Wu, Rarity.Epic, PieceArchetype.Pao,
+            "江东美周郎，火烧赤壁。", "火攻", "炮吃子时额外焚烧目标相邻一格。", SkillType.Passive);
+        var ganning = MakeChar("甘宁", Faction.Wu, Rarity.Rare, PieceArchetype.Ma,
+            "锦帆贼甘兴霸，百骑劫营。", "奇袭", "移动越远，攻击力越高。", SkillType.Passive);
+        var sunquan = MakeChar("孙权", Faction.Wu, Rarity.Legend, PieceArchetype.Jiang,
+            "生子当如孙仲谋。", "制衡", "每回合额外获得1行动点。", SkillType.Passive);
+
+        // ===== 魏 =====
+        var xiahou = MakeChar("夏侯惇", Faction.Wei, Rarity.Rare, PieceArchetype.Ju,
+            "独眼夏侯，拔矢啖睛。", "刚烈", "受伤后攻击力提升。", SkillType.Passive);
+        var simayi = MakeChar("司马懿", Faction.Wei, Rarity.Epic, PieceArchetype.Xiang,
+            "冢虎司马懿，隐忍待发。", "鬼谋", "可预知敌方下一步行动。", SkillType.Passive);
+        var caocao = MakeChar("曹操", Faction.Wei, Rarity.Legend, PieceArchetype.Jiang,
+            "治世之能臣，乱世之奸雄。", "奸雄", "友军击杀敌方后永久+1攻击范围。", SkillType.Passive);
+
+        // ===== 群雄 =====
+        var lvbu = MakeChar("吕布", Faction.Qun, Rarity.Legend, PieceArchetype.Ju,
+            "人中吕布，马中赤兔。", "无双", "全体攻击力+1，但每回合有概率失控。", SkillType.Passive);
+        var chengong = MakeChar("陈宫", Faction.Qun, Rarity.Rare, PieceArchetype.Pao,
+            "刚直烈性陈公台。", "谋断", "炮的攻击不受河界限制。", SkillType.Passive);
+
+        // ===== 主君光环实现 =====
+        var rendeAura = MakeEffect<RendeAura>("Aura_仁德", a =>
+        {
+            a.description = "每回合开始最虚弱友军恢复2气血";
+            a.healAmount = 2;
+        });
+        var zhihengAura = MakeEffect<ZhihengAura>("Aura_制衡", a =>
+        {
+            a.description = "每回合额外获得1行动点";
+            a.extraActionPoints = 1;
+        });
+        var jianxiongAura = MakeEffect<JianxiongAura>("Aura_奸雄", a =>
+        {
+            a.description = "友军每击杀一个敌方，本局攻击力+1（上限+5）";
+            a.attackPerKill = 1;
+            a.maxBonus = 5;
+        });
+
+        // ===== 主君 =====
+        MakeLord("刘备", Faction.Shu, "汉室宗亲，仁德布于四海。", "仁德", "回合开始最虚弱友军恢复2气血。",
+            new[] { liubei, guanyu, zhangfei }, rendeAura);
+        MakeLord("孙权", Faction.Wu, "生子当如孙仲谋。", "制衡", "每回合额外获得1行动点。",
+            new[] { zhouyu, ganning }, zhihengAura);
+        MakeLord("曹操", Faction.Wei, "治世之能臣，乱世之奸雄。", "奸雄", "友军击杀后本局攻击力+1（上限+5）。",
+            new[] { xiahou, simayi }, jianxiongAura);
+        MakeLord("吕布", Faction.Qun, "人中吕布，马中赤兔。", "无双", "全体攻击力+1（有失控风险）。",
+            new[] { chengong });
+
+        // ===== 关卡（3关串联）=====
+        MakeLevel("第一关·初阵", 7, 8, 3, false);
+        MakeLevel("第二关·鏖战", 9, 10, 4, false);
+        MakeLevel("第三关·决战", 9, 10, 6, true);
+
+        // ===== 羁绊 =====
+        var taoyuanEffect = MakeEffect<TaoyuanEffect>("Effect_桃园结义", e =>
+        {
+            e.description = "三兄弟同心：攻击+1，每回合行动点+1";
+            e.attackBonus = 1;
+            e.bonusActionPoints = 1;
+        });
+        MakeSynergy("桃园结义", "刘备、关羽、张飞连成一片，义结金兰。",
+            new[] { liubei, guanyu, zhangfei }, taoyuanEffect);
+
+        AssetDatabase.SaveAssets();
+        AssetDatabase.Refresh();
+        Debug.Log("[武侠象棋] 基础数据已生成到 Assets/GameData/");
+    }
+
+    static T MakeEffect<T>(string name, System.Action<T> configure) where T : ScriptableObject
+    {
+        // 光环类资源放到 Auras 目录，羁绊效果放到 SynergyEffects 目录
+        string dir = name.StartsWith("Aura_") ? AuraDir : EffectDir;
+        string path = $"{dir}/{name}.asset";
+        var asset = AssetDatabase.LoadAssetAtPath<T>(path);
+        bool isNew = asset == null;
+        if (isNew) asset = ScriptableObject.CreateInstance<T>();
+        configure?.Invoke(asset);
+        if (isNew) AssetDatabase.CreateAsset(asset, path);
+        else EditorUtility.SetDirty(asset);
+        return asset;
+    }
+
+    static SynergyDefinition MakeSynergy(string name, string desc,
+        CharacterDefinition[] required, params SynergyEffect[] effects)
+    {
+        string path = $"{SynergyDir}/Synergy_{name}.asset";
+        var asset = AssetDatabase.LoadAssetAtPath<SynergyDefinition>(path);
+        bool isNew = asset == null;
+        if (isNew) asset = ScriptableObject.CreateInstance<SynergyDefinition>();
+
+        asset.synergyName = name;
+        asset.description = desc;
+        asset.requiredCharacters = new List<CharacterDefinition>(required);
+        asset.requireConnected = true;
+        asset.effects = new List<SynergyEffect>(effects);
+
+        if (isNew) AssetDatabase.CreateAsset(asset, path);
+        else EditorUtility.SetDirty(asset);
+        return asset;
+    }
+
+    static CharacterDefinition MakeChar(string name, Faction f, Rarity r, PieceArchetype a,
+        string desc, string skillName, string skillDesc, SkillType st, int cost = 0)
+    {
+        string path = $"{CharDir}/Character_{name}.asset";
+        var asset = AssetDatabase.LoadAssetAtPath<CharacterDefinition>(path);
+        bool isNew = asset == null;
+        if (isNew) asset = ScriptableObject.CreateInstance<CharacterDefinition>();
+
+        asset.displayName = name;
+        asset.faction = f;
+        asset.rarity = r;
+        asset.archetype = a;
+        asset.description = desc;
+        asset.skillName = skillName;
+        asset.skillDescription = skillDesc;
+        asset.skillType = st;
+        asset.skillCost = cost;
+
+        // 气血：按稀有度（传说最耐打）
+        asset.baseHealth = r == Rarity.Legend ? 4 : (r == Rarity.Epic ? 3 : 2);
+
+        // 攻击力：按棋职定位（车炮高攻、将帅均衡、马兵低攻）
+        int atk;
+        switch (a)
+        {
+            case PieceArchetype.Ju:  atk = 3; break;   // 车：重攻击
+            case PieceArchetype.Pao: atk = 3; break;   // 炮：重攻击
+            case PieceArchetype.Ma:  atk = 2; break;   // 马：中攻击
+            case PieceArchetype.Xiang: atk = 1; break; // 象：低攻高辅
+            case PieceArchetype.Shi: atk = 1; break;   // 士：低攻
+            case PieceArchetype.Bing: atk = 2; break;  // 兵：中攻击
+            default: atk = 2; break;                   // 将：均衡
+        }
+        // 传说角色额外 +1 攻击
+        if (r == Rarity.Legend) atk += 1;
+        asset.baseAttack = atk;
+
+        if (isNew) AssetDatabase.CreateAsset(asset, path);
+        else EditorUtility.SetDirty(asset);
+        return asset;
+    }
+
+    static LordDefinition MakeLord(string name, Faction f, string desc,
+        string auraName, string auraDesc, CharacterDefinition[] starting,
+        LordAura auraLogic = null)
+    {
+        string path = $"{LordDir}/Lord_{name}.asset";
+        var asset = AssetDatabase.LoadAssetAtPath<LordDefinition>(path);
+        bool isNew = asset == null;
+        if (isNew) asset = ScriptableObject.CreateInstance<LordDefinition>();
+
+        asset.displayName = name;
+        asset.faction = f;
+        asset.description = desc;
+        asset.auraName = auraName;
+        asset.auraDescription = auraDesc;
+        asset.startingCharacters = new List<CharacterDefinition>(starting);
+        asset.auraLogic = auraLogic;
+
+        if (isNew) AssetDatabase.CreateAsset(asset, path);
+        else EditorUtility.SetDirty(asset);
+        return asset;
+    }
+
+    static LevelDefinition MakeLevel(string name, int cols, int rows, int slotLimit, bool isFinal)
+    {
+        string path = $"{LevelDir}/Level_{name.Replace("·", "_")}.asset";
+        var asset = AssetDatabase.LoadAssetAtPath<LevelDefinition>(path);
+        bool isNew = asset == null;
+        if (isNew) asset = ScriptableObject.CreateInstance<LevelDefinition>();
+
+        asset.levelName = name;
+        asset.boardCols = cols;
+        asset.boardRows = rows;
+        asset.playerSlotLimit = slotLimit;
+        asset.isFinalLevel = isFinal;
+
+        // 敌方阵容：按棋职在顶部铺开
+        asset.enemyPieces = new List<EnemyPieceSpawn>();
+        int enemyCount = slotLimit + 2;
+        int mid = cols / 2;
+        for (int i = 0; i < enemyCount; i++)
+        {
+            var arch = i % 3 == 0 ? PieceArchetype.Ju : (i % 3 == 1 ? PieceArchetype.Ma : PieceArchetype.Bing);
+            int col = Mathf.Clamp(mid - enemyCount / 2 + i, 0, cols - 1);
+            int row = (i % 3 == 0) ? 0 : 2;
+            asset.enemyPieces.Add(new EnemyPieceSpawn(arch, col, row));
+        }
+
+        if (isNew) AssetDatabase.CreateAsset(asset, path);
+        else EditorUtility.SetDirty(asset);
+        return asset;
+    }
+
+    static void EnsureDir(string path)
+    {
+        if (!Directory.Exists(path))
+        {
+            Directory.CreateDirectory(path);
+            AssetDatabase.Refresh();
+        }
+    }
+}
+#endif

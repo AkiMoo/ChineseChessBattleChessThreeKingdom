@@ -1,0 +1,58 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <AssemblyName>SimTest</AssemblyName>
+    <RootNamespace>WuxiaChess.SimTest</RootNamespace>
+    <LangVersion>9</LangVersion>
+    <!-- 屏蔽 Unity 源码里用到的 nullable 警告等噪音 -->
+    <NoWarn>CS0649;CS0414;CS0169;CS0067</NoWarn>
+  </PropertyGroup>
+
+  <!-- 把项目真实源码链接进测试项目（仅逻辑层，不含 UI/渲染） -->
+  <ItemGroup>
+    <Compile Include="../UnityProject/Assets/Scripts/Whitebox/ChessBoard.cs" />
+    <Compile Include="../UnityProject/Assets/Scripts/Whitebox/ChessPiece.cs" />
+    <Compile Include="../UnityProject/Assets/Scripts/Whitebox/MoveValidator.cs" />
+    <Compile Include="../UnityProject/Assets/Scripts/Whitebox/SimpleAI.cs" />
+    <Compile Include="../UnityProject/Assets/Scripts/Whitebox/Enums.cs" />
+    <Compile Include="../UnityProject/Assets/Scripts/Whitebox/Coord.cs" />
+
+    <Compile Include="../UnityProject/Assets/Scripts/Whitebox/Data/CharacterDefinition.cs" />
+    <Compile Include="../UnityProject/Assets/Scripts/Whitebox/Data/LordDefinition.cs" />
+    <Compile Include="../UnityProject/Assets/Scripts/Whitebox/Data/LevelDefinition.cs" />
+    <Compile Include="../UnityProject/Assets/Scripts/Whitebox/Data/Roster.cs" />
+    <Compile Include="../UnityProject/Assets/Scripts/Whitebox/Data/RunSaveData.cs" />
+    <Compile Include="../UnityProject/Assets/Scripts/Whitebox/Data/IGameDataLibrary.cs" />
+
+    <Compile Include="../UnityProject/Assets/Scripts/Whitebox/Synergy/DiamondBoard.cs" />
+    <Compile Include="../UnityProject/Assets/Scripts/Whitebox/Synergy/SynergyDefinition.cs" />
+    <Compile Include="../UnityProject/Assets/Scripts/Whitebox/Synergy/SynergyEffect.cs" />
+    <Compile Include="../UnityProject/Assets/Scripts/Whitebox/Synergy/SynergyManager.cs" />
+    <Compile Include="../UnityProject/Assets/Scripts/Whitebox/Synergy/Effects/AttackBoostEffect.cs" />
+    <Compile Include="../UnityProject/Assets/Scripts/Whitebox/Synergy/Effects/TaoyuanEffect.cs" />
+    <Compile Include="../UnityProject/Assets/Scripts/Whitebox/Synergy/Effects/MoveExtendEffect.cs" />
+
+    <Compile Include="../UnityProject/Assets/Scripts/Whitebox/Skills/LordAura.cs" />
+    <Compile Include="../UnityProject/Assets/Scripts/Whitebox/Skills/CharacterSkill.cs" />
+    <Compile Include="../UnityProject/Assets/Scripts/Whitebox/Skills/Auras/RendeAura.cs" />
+    <Compile Include="../UnityProject/Assets/Scripts/Whitebox/Skills/Auras/ZhihengAura.cs" />
+    <Compile Include="../UnityProject/Assets/Scripts/Whitebox/Skills/Auras/JianxiongAura.cs" />
+
+    <!-- 火纹式战棋：地图与地形 -->
+    <Compile Include="../UnityProject/Assets/Scripts/Whitebox/Battle/TerrainDef.cs" />
+    <Compile Include="../UnityProject/Assets/Scripts/Whitebox/Battle/BattleMap.cs" />
+    <Compile Include="../UnityProject/Assets/Scripts/Whitebox/Battle/MovePatterns.cs" />
+    <Compile Include="../UnityProject/Assets/Scripts/Whitebox/Battle/MovementCalculator.cs" />
+    <Compile Include="../UnityProject/Assets/Scripts/Whitebox/Battle/AttackCalculator.cs" />
+    <Compile Include="../UnityProject/Assets/Scripts/Whitebox/Battle/TurnManager.cs" />
+    <Compile Include="../UnityProject/Assets/Scripts/Whitebox/Battle/VictoryCondition.cs" />
+    <Compile Include="../UnityProject/Assets/Scripts/Whitebox/Battle/BattleSetup.cs" />
+    <Compile Include="../UnityProject/Assets/Scripts/Whitebox/Battle/SampleLevels.cs" />
+    <Compile Include="../UnityProject/Assets/Scripts/Whitebox/Battle/ShiGuardBonus.cs" />
+  </ItemGroup>
+
+</Project>

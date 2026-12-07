@@ -1,0 +1,53 @@
+# ===================== Unity =====================
+# 引擎缓存与自动生成目录（体积大、可重建，绝不入库）
+[Ll]ibrary/
+[Tt]emp/
+[Oo]bj/
+[Bb]in/
+[Bb]uild/
+[Bb]uilds/
+[Ll]ogs/
+[Uu]ser[Ss]ettings/
+[Mm]emoryCaptures/
+[Rr]ecordings/
+
+# Unity 自动生成的工程/解决方案文件
+*.csproj
+*.unityproj
+*.sln
+*.suo
+*.user
+*.userprefs
+*.booproj
+*.svd
+*.pidb.meta
+*.pdb.meta
+*.mdb.meta
+
+# 崩溃与诊断产物
+sysinfo.txt
+*.stackdump
+crashlytics-build.properties
+
+# IDE
+.vs/
+.idea/
+.consulo/
+.vscode/
+
+# ===================== 日志与临时产物 =====================
+*.log
+*.tmp
+*.bak
+*.orig
+*.rej
+
+# ===================== macOS =====================
+.DS_Store
+._*
+.Spotlight-V100
+.Trashes
+
+# ===================== 例外：保留入库 =====================
+# SimTest 是手写的独立仿真测试工程，不是 Unity 生成的
+!SimTest/SimTest.csproj

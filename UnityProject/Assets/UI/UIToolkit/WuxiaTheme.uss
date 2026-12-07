@@ -1,0 +1,334 @@
+/* ==========================================================================
+   武侠象棋 — UI Toolkit 主题样式表
+   替代旧 uGUI 中散落在 C# 里的硬编码颜色与像素偏移。
+   所有布局用 Flexbox，不再有"绝对像素 + 写死宽度"导致的溢出问题。
+   ========================================================================== */
+
+/* ---------- 调色板（对应旧 GameUI 的 Color 常量）---------- */
+:root {
+    --panel-bg:     rgba(26, 26, 31, 0.92);
+    --panel-border: rgba(217, 179, 77, 0.6);
+    --text-light:   rgb(242, 237, 224);
+    --text-dim:     rgb(166, 158, 148);
+    --accent-gold:  rgb(242, 199, 77);
+    --accent-red:   rgb(217, 77, 82);
+    --accent-green: rgb(123, 201, 123);
+    --accent-blue:  rgb(138, 180, 232);
+    --accent-orange:rgb(232, 164, 77);
+}
+
+/* ---------- 全局面板 ---------- */
+.panel {
+    background-color: var(--panel-bg);
+    border-left-width: 1px;
+    border-right-width: 1px;
+    border-top-width: 1px;
+    border-bottom-width: 1px;
+    border-left-color: var(--panel-border);
+    border-right-color: var(--panel-border);
+    border-top-color: var(--panel-border);
+    border-bottom-color: var(--panel-border);
+    border-top-left-radius: 6px;
+    border-top-right-radius: 6px;
+    border-bottom-left-radius: 6px;
+    border-bottom-right-radius: 6px;
+}
+
+/* 全屏遮罩背景（选主君 / 奖励 / 羁绊盘）*/
+.fullscreen-overlay {
+    position: absolute;
+    left: 0; top: 0; right: 0; bottom: 0;
+    background-color: rgba(18, 18, 24, 0.98);
+}
+
+/* ---------- 战斗 HUD 三栏布局 ---------- */
+/* 关键：左右栏用百分比宽度，中间 flex-grow 自动占满剩余空间 */
+.hud-root {
+    position: absolute;
+    left: 0; top: 0; right: 0; bottom: 0;
+    flex-direction: row;
+}
+
+.hud-left {
+    width: 17%;
+    min-width: 200px;
+    max-width: 320px;
+    margin-left: 10px;
+    margin-top: 10px;
+    margin-bottom: 10px;
+    padding: 12px;
+    flex-direction: column;
+}
+
+.hud-center {
+    flex-grow: 1;            /* 自动占满剩余宽度 —— 不再需要手算像素 */
+    margin: 10px;
+    position: relative;
+}
+
+.hud-right {
+    width: 20%;
+    min-width: 240px;
+    max-width: 380px;
+    margin-right: 10px;
+    margin-top: 10px;
+    margin-bottom: 10px;
+    padding: 12px;
+    flex-direction: column;
+}
+
+/* ---------- 文字层级 ---------- */
+.section-title {
+    font-size: 20px;
+    -unity-font-style: bold;
+    color: var(--text-light);
+    margin-bottom: 4px;
+    white-space: normal;
+}
+
+.section-title--gold { color: var(--accent-gold); }
+.section-title--red  { color: var(--accent-red); }
+
+.body-text {
+    font-size: 17px;
+    color: var(--text-light);
+    white-space: normal;     /* 自动换行 —— 替代旧的 Overflow */
+    margin-bottom: 2px;
+}
+
+.text--dim    { color: var(--text-dim); }
+.text--gold   { color: var(--accent-gold); }
+.text--red    { color: var(--accent-red); }
+.text--green  { color: var(--accent-green); }
+.text--blue   { color: var(--accent-blue); }
+.text--orange { color: var(--accent-orange); }
+
+.text--small  { font-size: 14px; }
+.text--large  { font-size: 22px; }
+
+/* 两栏之间的分隔线 */
+.divider {
+    height: 1px;
+    background-color: rgba(217, 179, 77, 0.25);
+    margin-top: 8px;
+    margin-bottom: 8px;
+}
+
+/* ---------- 按钮 ---------- */
+.btn {
+    height: 46px;
+    background-color: rgba(217, 179, 77, 0.95);
+    color: rgb(26, 20, 15);
+    -unity-font-style: bold;
+    font-size: 19px;
+    -unity-text-align: middle-center;
+    border-top-left-radius: 5px;
+    border-top-right-radius: 5px;
+    border-bottom-left-radius: 5px;
+    border-bottom-right-radius: 5px;
+    margin-top: 6px;
+}
+
+.btn:hover   { background-color: rgb(255, 242, 179); }
+.btn:active  { background-color: rgb(230, 191, 77); }
+
+.btn--danger { background-color: rgba(200, 70, 74, 0.95); color: rgb(250, 245, 240); }
+.btn--danger:hover  { background-color: rgb(225, 95, 99); }
+
+.btn--success { background-color: rgba(64, 140, 77, 0.95); color: rgb(250, 245, 240); }
+.btn--success:hover { background-color: rgb(88, 172, 102); }
+
+/* 底部提示条 */
+.hint-bar {
+    position: absolute;
+    left: 20%;
+    right: 20%;
+    bottom: 12px;
+    height: 46px;
+    padding: 6px 14px;
+    -unity-text-align: middle-center;
+    background-color: rgba(26, 26, 31, 0.9);
+    border-top-left-radius: 6px;
+    border-top-right-radius: 6px;
+    border-bottom-left-radius: 6px;
+    border-bottom-right-radius: 6px;
+    font-size: 16px;
+    color: var(--text-light);
+    white-space: normal;
+}
+
+/* ---------- 卡片（选主君 / 奖励 / 角色池）---------- */
+.card-row {
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;         /* 窄屏自动折行，不再溢出 */
+}
+
+.card {
+    width: 300px;
+    margin: 12px;
+    padding: 16px;
+    background-color: rgba(38, 38, 46, 0.96);
+    border-top-left-radius: 8px;
+    border-top-right-radius: 8px;
+    border-bottom-left-radius: 8px;
+    border-bottom-right-radius: 8px;
+    border-left-width: 1px;
+    border-right-width: 1px;
+    border-top-width: 1px;
+    border-bottom-width: 1px;
+    border-left-color: rgba(217, 179, 77, 0.4);
+    border-right-color: rgba(217, 179, 77, 0.4);
+    border-top-color: rgba(217, 179, 77, 0.4);
+    border-bottom-color: rgba(217, 179, 77, 0.4);
+    flex-direction: column;
+}
+
+.card:hover {
+    background-color: rgba(52, 52, 62, 0.98);
+    border-left-color: var(--accent-gold);
+    border-right-color: var(--accent-gold);
+    border-top-color: var(--accent-gold);
+    border-bottom-color: var(--accent-gold);
+}
+
+.card__accent-bar {
+    height: 6px;
+    margin-bottom: 10px;
+}
+
+.card__faction {
+    font-size: 16px;
+    -unity-text-align: middle-center;
+    margin-bottom: 4px;
+}
+
+.card__name {
+    font-size: 30px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+    color: rgb(250, 242, 224);
+    margin-bottom: 10px;
+    white-space: normal;
+}
+
+.card__desc {
+    font-size: 15px;
+    color: var(--text-dim);
+    white-space: normal;
+    margin-bottom: 10px;
+}
+
+.card__section {
+    font-size: 17px;
+    color: var(--accent-gold);
+    margin-top: 6px;
+    margin-bottom: 4px;
+}
+
+.card__body {
+    font-size: 15px;
+    color: rgb(217, 212, 199);
+    white-space: normal;
+}
+
+/* ---------- 菱形羁绊盘 ---------- */
+.diamond-board {
+    width: 620px;
+    height: 620px;
+    position: relative;       /* 子元素绝对定位的参照 */
+    align-self: center;
+}
+
+/* 连线：绝对定位的细长矩形，运行时设置 left/top/rotate */
+.diamond-edge {
+    position: absolute;
+    height: 8px;
+    background-color: rgba(77, 77, 97, 0.75);
+    border-top-left-radius: 4px;
+    border-top-right-radius: 4px;
+    border-bottom-left-radius: 4px;
+    border-bottom-right-radius: 4px;
+}
+
+.diamond-edge--occupied { background-color: rgba(140, 140, 166, 0.85); }
+.diamond-edge--active   { background-color: rgb(255, 209, 77); }
+.diamond-edge--hover    { background-color: rgb(115, 230, 255); }
+.diamond-edge--dim      { background-color: rgba(46, 46, 56, 0.35); }
+
+/* 格子：96×96，绝对定位在盘上 */
+.diamond-slot {
+    position: absolute;
+    width: 92px;
+    height: 92px;
+    -unity-text-align: middle-center;
+    font-size: 16px;
+    color: rgb(255, 255, 255);
+    background-color: rgba(51, 51, 66, 0.9);
+    border-top-left-radius: 10px;
+    border-top-right-radius: 10px;
+    border-bottom-left-radius: 10px;
+    border-bottom-right-radius: 10px;
+    white-space: normal;
+    padding: 4px;
+    transition-property: scale;
+    transition-duration: 0.1s;
+}
+
+.diamond-slot:hover { scale: 1.1 1.1; }
+
+.diamond-slot--center {
+    background-color: rgba(217, 166, 64, 0.9);
+    color: rgb(0, 0, 0);
+    -unity-font-style: bold;
+}
+
+/* 角色池 */
+.pool-row {
+    flex-direction: row;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.pool-card {
+    width: 110px;
+    height: 92px;
+    margin: 6px;
+    -unity-text-align: middle-center;
+    font-size: 15px;
+    color: rgb(255, 255, 255);
+    white-space: normal;
+    background-color: rgba(64, 64, 80, 0.9);
+    border-top-left-radius: 8px;
+    border-top-right-radius: 8px;
+    border-bottom-left-radius: 8px;
+    border-bottom-right-radius: 8px;
+    padding: 4px;
+}
+
+.pool-card:hover { background-color: rgba(92, 92, 112, 0.95); }
+.pool-card--selected { background-color: rgba(89, 140, 89, 0.95); }
+
+/* ---------- 通用页面标题 ---------- */
+.page-title {
+    font-size: 38px;
+    -unity-font-style: bold;
+    color: var(--accent-gold);
+    -unity-text-align: middle-center;
+    margin-top: 24px;
+    margin-bottom: 16px;
+}
+
+.page-subtitle {
+    font-size: 18px;
+    color: var(--text-dim);
+    -unity-text-align: middle-center;
+    margin-bottom: 12px;
+}
+
+/* ---------- 滚动容器 ---------- */
+.scroll-area {
+    flex-grow: 1;
+    overflow: hidden;
+}

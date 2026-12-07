@@ -1,0 +1,74 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 25885257859aa45a981fb8f957899a2f, type: 3}
+  m_Name: "Level_\u7B2C\u4E09\u5173_\u593A\u5BE8"
+  m_EditorClassIdentifier: 
+  levelName: "\u7B2C\u4E09\u5173\xB7\u593A\u5BE8"
+  description: 
+  boardCols: 13
+  boardRows: 13
+  playerSlotLimit: 4
+  terrainLayout: 2
+  terrainMap: 
+  riverRows: 
+  forestCells: []
+  mountainCells:
+  - col: 4
+    row: 4
+  - col: 8
+    row: 4
+  - col: 4
+    row: 8
+  - col: 8
+    row: 8
+  - col: 6
+    row: 3
+  - col: 6
+    row: 9
+  wallCells: []
+  victoryType: 1
+  turnLimit: 0
+  strongholds:
+  - col: 6
+    row: 6
+  escortGoal:
+    col: 0
+    row: 0
+  escortUnitId: -1
+  playerDeployRows: 
+  enemyPieces:
+  - archetype: 0
+    col: 3
+    row: 0
+    character: {fileID: 0}
+  - archetype: 1
+    col: 4
+    row: 2
+    character: {fileID: 0}
+  - archetype: 3
+    col: 5
+    row: 2
+    character: {fileID: 0}
+  - archetype: 0
+    col: 6
+    row: 0
+    character: {fileID: 0}
+  - archetype: 1
+    col: 7
+    row: 2
+    character: {fileID: 0}
+  - archetype: 3
+    col: 8
+    row: 2
+    character: {fileID: 0}
+  rewardChoices: 3
+  isFinalLevel: 0

@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>士 · 主教走法 + 专属机制「近卫」</title>
+<style>
+:root {
+  --bg: #faf9f6;
+  --fg: #2c2a26;
+  --muted: #6b665e;
+  --border: #e0ddd5;
+  --accent: #a8763e;
+  --code-bg: #f2f0eb;
+  --table-head: #f0ede6;
+  --quote-bg: #f6f3ec;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: -apple-system, "PingFang SC", "Hiragino Sans GB",
+               "Microsoft YaHei", "Helvetica Neue", sans-serif;
+  font-size: 16px;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* 正文容器 */
+.container {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 56px 32px 120px;
+}
+
+/* 标题 */
+h1 {
+  font-size: 2.1em;
+  font-weight: 700;
+  margin: 0 0 0.6em;
+  padding-bottom: 0.4em;
+  border-bottom: 3px solid var(--accent);
+  letter-spacing: -0.01em;
+}
+
+h2 {
+  font-size: 1.55em;
+  font-weight: 700;
+  margin: 2.2em 0 0.7em;
+  padding-left: 0.55em;
+  border-left: 5px solid var(--accent);
+  letter-spacing: -0.01em;
+}
+
+h3 {
+  font-size: 1.2em;
+  font-weight: 600;
+  margin: 1.8em 0 0.6em;
+  color: #3d3a34;
+}
+
+h4 {
+  font-size: 1.05em;
+  font-weight: 600;
+  margin: 1.4em 0 0.5em;
+  color: var(--muted);
+}
+
+/* 段落与列表 */
+p { margin: 0.9em 0; }
+
+ul, ol { margin: 0.9em 0; padding-left: 1.6em; }
+li { margin: 0.35em 0; }
+li > ul, li > ol { margin: 0.3em 0; }
+
+/* 引用块 */
+blockquote {
+  margin: 1.2em 0;
+  padding: 0.85em 1.2em;
+  background: var(--quote-bg);
+  border-left: 4px solid var(--accent);
+  border-radius: 0 6px 6px 0;
+  color: #4a463f;
+}
+blockquote p { margin: 0.35em 0; }
+
+/* 行内代码 */
+code {
+  font-family: "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  font-size: 0.87em;
+  background: var(--code-bg);
+  padding: 0.15em 0.42em;
+  border-radius: 4px;
+  color: #8a4b2a;
+  border: 1px solid var(--border);
+}
+
+/* 代码块 */
+pre {
+  margin: 1.2em 0;
+  padding: 18px 20px;
+  background: #f7f5f0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow-x: auto;
+  line-height: 1.5;
+}
+pre code {
+  background: none;
+  border: none;
+  padding: 0;
+  color: #3a3730;
+  font-size: 13px;
+  white-space: pre;
+}
+
+/* 表格 */
+table {
+  width: 100%;
+  margin: 1.3em 0;
+  border-collapse: collapse;
+  font-size: 0.94em;
+  background: #fff;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+}
+thead { background: var(--table-head); }
+th {
+  text-align: left;
+  font-weight: 600;
+  padding: 11px 14px;
+  border-bottom: 2px solid var(--border);
+  white-space: nowrap;
+}
+td {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:hover { background: #fbfaf7; }
+
+/* 分隔线 */
+hr {
+  margin: 2.5em 0;
+  border: none;
+  height: 1px;
+  background: var(--border);
+}
+
+/* 链接 */
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+/* 顶部返回栏 */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: rgba(250, 249, 246, 0.92);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border);
+  padding: 10px 32px;
+  font-size: 0.86em;
+  color: var(--muted);
+}
+
+/* 窄屏 */
+@media (max-width: 720px) {
+  .container { padding: 32px 18px 80px; }
+  body { font-size: 15px; }
+  pre { font-size: 12px; }
+  table { font-size: 0.85em; }
+}
+</style>
+</head>
+<body>
+<div class="topbar"><a href="index.html">📖 文档索引</a> <span style="opacity:.35">·</span> <a href="基础功能补齐实施报告.html">基础功能补齐实施报告</a> <span style="opacity:.35">·</span> <a href="士-主教走法与近卫机制.html">士-主教走法与近卫机制</a> <span style="opacity:.35">·</span> <a href="战棋化实施报告.html">战棋化实施报告</a> <span style="opacity:.35">·</span> <a href="战棋化设计文档-v2-火纹式.html">战棋化设计文档-v2-火纹式</a> <span style="opacity:.35">·</span> <a href="战棋化设计文档.html">战棋化设计文档</a> <span style="opacity:.35">·</span> <a href="框架设计说明.html">框架设计说明</a> <span style="opacity:.35">·</span> <a href="火纹式接线实施报告.html">火纹式接线实施报告</a></div>
+<div class="container">
+<h1 id="_1">士 · 主教走法 + 专属机制「近卫」</h1>
+<blockquote>
+<p>状态：已实现并通过 437 项离线测试
+相关文件：<code>Battle/MovePatterns.cs</code>、<code>Battle/MovementCalculator.cs</code>、<code>Battle/AttackCalculator.cs</code>、<code>Battle/ShiGuardBonus.cs</code></p>
+</blockquote>
+<hr />
+<h2 id="_2">一、设计动机</h2>
+<p>传统象棋的士只能"斜 1 格 + 不出九宫"，在火纹式大地图上：
+- 移动力 1 格 → 完全跟不上部队，沦为板凳棋子
+- "九宫"概念在无边界大地图上无意义</p>
+<p>因此改为<strong>国际象棋主教（Bishop）走法</strong>：</p>
+<blockquote>
+<p><strong>斜线延伸，不可越子，射程无限。</strong></p>
+</blockquote>
+<p>这样士与车形成完美对称：</p>
+<table>
+<thead>
+<tr>
+<th>棋职</th>
+<th>方向</th>
+<th>射程</th>
+<th>特性</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>车</td>
+<td>正交 4 向</td>
+<td>无限</td>
+<td>不可越子</td>
+</tr>
+<tr>
+<td><strong>士</strong></td>
+<td><strong>斜交 4 向</strong></td>
+<td><strong>无限</strong></td>
+<td><strong>不可越子</strong></td>
+</tr>
+<tr>
+<td>炮</td>
+<td>正交 4 向</td>
+<td>无限</td>
+<td>移动不隔子 / 攻击必隔一子</td>
+</tr>
+</tbody>
+</table>
+<p>士因此成为"斜线长射程护卫"，与车的正交火力形成交叉覆盖。</p>
+<hr />
+<h2 id="_3">二、走法规则</h2>
+<h3 id="_4">移动</h3>
+<ul>
+<li>四斜方向（↖↗↙↘）逐格推进</li>
+<li><strong>方向锁定，不可拐弯</strong>（与车一致）</li>
+<li>遇子止步；敌方占据格可吃，己方占据格不可进入</li>
+<li>移动力 3（四斜各 3 格，共 12 格）</li>
+<li>受地形消耗影响：森林 2、山地 3、城墙/河流不可通行</li>
+</ul>
+<h3 id="_5">攻击</h3>
+<ul>
+<li>四斜方向延伸至边界，遇子止步（该格进入范围）</li>
+<li>攻击类型：<strong>远程</strong>（可原地攻击，不需走到相邻格）</li>
+<li>射程：<strong>无限</strong>（不受移动力限制）</li>
+</ul>
+<hr />
+<h2 id="_6">三、专属机制「近卫」</h2>
+<h3 id="_7">触发条件</h3>
+<p>同时满足：
+1. 自身是<strong>士</strong>且存活
+2. 棋盘上存在<strong>己方主将</strong>（<code>PieceArchetype.Jiang</code>）
+3. 二者处于<strong>同一条斜线</strong>上
+4. 中间<strong>无任何棋子或障碍遮挡</strong></p>
+<h3 id="_8">效果</h3>
+<table>
+<thead>
+<tr>
+<th>项目</th>
+<th>加成</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>移动力</td>
+<td><strong>+1</strong></td>
+</tr>
+<tr>
+<td>攻击力</td>
+<td><strong>+1</strong></td>
+</tr>
+</tbody>
+</table>
+<h3 id="_9">设计意图</h3>
+<p>"贴身护驾，主将身旁战意更盛"——鼓励玩家把士摆在主将的斜线护卫位，
+形成有主题性的阵型博弈，而不是把士随手丢在角落。</p>
+<p>同时也制造了<strong>取舍</strong>：士贴着主将能获得强化，但主将一旦被集火，
+士的加成会同时失效。</p>
+<hr />
+<h2 id="_10">四、实现要点</h2>
+<h3 id="41">4.1 走法模式</h3>
+<pre><code class="language-csharp">// MovePatterns.cs
+public class DiagonalLinePattern : IMovePattern   // 士（主教）
+</code></pre>
+<p>在 <code>MovePatterns.Get</code> 中映射：</p>
+<pre><code class="language-csharp">case PieceArchetype.Shi: return DiagonalLine;
+</code></pre>
+<p>传统九宫士走法（<code>DiagonalPattern</code>）保留，通过 <code>MovePatterns.GetTraditionalShi()</code> 访问。</p>
+<h3 id="42">4.2 方向锁定</h3>
+<p><code>MovementCalculator</code> 新增斜向方向集：</p>
+<pre><code class="language-csharp">public static bool IsStraightLine(PieceArchetype a)
+    =&gt; a == PieceArchetype.Ju || a == PieceArchetype.Pao || a == PieceArchetype.Shi;
+
+static Coord[] StraightDirs(PieceArchetype a)
+    =&gt; a == PieceArchetype.Shi ? Dirs.Diagonal : Dirs.Orthogonal;
+</code></pre>
+<blockquote>
+<p>关键：士必须走"方向锁定"路径，否则 BFS 会允许"先斜再换方向"，破坏主教规则。</p>
+</blockquote>
+<h3 id="43">4.3 攻击范围</h3>
+<p><code>AttackCalculator</code> 新增：</p>
+<pre><code class="language-csharp">static List&lt;Coord&gt; GetBishopRange(Coord from, BattleMap map, ChessBoard board)
+</code></pre>
+<p>同时更新：
+- <code>KindOf(Shi)</code> → <code>Ranged</code>
+- <code>RangeOf(Shi)</code> → <code>0</code>（无限）</p>
+<h3 id="44">4.4 近卫加成</h3>
+<p>独立模块 <code>ShiGuardBonus</code>，纯逻辑无 Unity 依赖：</p>
+<pre><code class="language-csharp">ShiGuardBonus.IsGuardActive(shi, map, board)          // 是否激活
+ShiGuardBonus.EffectiveMoveRange(shi, map, board)     // 含加成的移动力
+ShiGuardBonus.EffectiveAttack(shi, map, board, base)  // 含加成的攻击力
+ShiGuardBonus.GetReachable(shi, map, board)           // 含加成的移动范围
+ShiGuardBonus.IsOnClearDiagonal(a, b, map, board)     // 斜线无遮挡判定
+</code></pre>
+<blockquote>
+<p>实现细节：<code>GetReachable</code> 临时提升 <code>shi.moveRange</code> 后计算，再还原，
+保证不污染棋子状态（有测试覆盖）。</p>
+</blockquote>
+<hr />
+<h2 id="38">五、测试覆盖（新增 38 项）</h2>
+<table>
+<thead>
+<tr>
+<th>测试</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>TestShiBishopPattern</code></td>
+<td>直线型归类、远程类型、射程无限、16 格攻击范围、四斜方向、不含正交</td>
+</tr>
+<tr>
+<td><code>TestShiGuardDiagonal</code></td>
+<td>斜线几何判定、激活/未激活（非斜线、无主将、敌方主将、非士棋职）</td>
+</tr>
+<tr>
+<td><code>TestShiGuardBlocked</code></td>
+<td>棋子遮挡、己方遮挡、地形遮挡、斜向相邻（无中间格）</td>
+</tr>
+<tr>
+<td><code>TestShiGuardBonuses</code></td>
+<td>移动力 3→4、可达格数 12→15、攻击力 +1、状态不被污染</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="_11">六、待接线</h2>
+<p><code>ShiGuardBonus</code> 目前是独立模块，尚未接入：
+1. <code>GameManager.GetEffectiveAttack</code> — 加入近卫攻击加成
+2. <code>BattleSetup.GetMoveTargets</code> — 士改用 <code>ShiGuardBonus.GetReachable</code>
+3. UI — 显示近卫激活状态（如金色描边）</p>
+</div>
+</body>
+</html>

@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>战棋化设计文档（方案 B：移动 + 攻击分离）</title>
+<style>
+:root {
+  --bg: #faf9f6;
+  --fg: #2c2a26;
+  --muted: #6b665e;
+  --border: #e0ddd5;
+  --accent: #a8763e;
+  --code-bg: #f2f0eb;
+  --table-head: #f0ede6;
+  --quote-bg: #f6f3ec;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: -apple-system, "PingFang SC", "Hiragino Sans GB",
+               "Microsoft YaHei", "Helvetica Neue", sans-serif;
+  font-size: 16px;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* 正文容器 */
+.container {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 56px 32px 120px;
+}
+
+/* 标题 */
+h1 {
+  font-size: 2.1em;
+  font-weight: 700;
+  margin: 0 0 0.6em;
+  padding-bottom: 0.4em;
+  border-bottom: 3px solid var(--accent);
+  letter-spacing: -0.01em;
+}
+
+h2 {
+  font-size: 1.55em;
+  font-weight: 700;
+  margin: 2.2em 0 0.7em;
+  padding-left: 0.55em;
+  border-left: 5px solid var(--accent);
+  letter-spacing: -0.01em;
+}
+
+h3 {
+  font-size: 1.2em;
+  font-weight: 600;
+  margin: 1.8em 0 0.6em;
+  color: #3d3a34;
+}
+
+h4 {
+  font-size: 1.05em;
+  font-weight: 600;
+  margin: 1.4em 0 0.5em;
+  color: var(--muted);
+}
+
+/* 段落与列表 */
+p { margin: 0.9em 0; }
+
+ul, ol { margin: 0.9em 0; padding-left: 1.6em; }
+li { margin: 0.35em 0; }
+li > ul, li > ol { margin: 0.3em 0; }
+
+/* 引用块 */
+blockquote {
+  margin: 1.2em 0;
+  padding: 0.85em 1.2em;
+  background: var(--quote-bg);
+  border-left: 4px solid var(--accent);
+  border-radius: 0 6px 6px 0;
+  color: #4a463f;
+}
+blockquote p { margin: 0.35em 0; }
+
+/* 行内代码 */
+code {
+  font-family: "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  font-size: 0.87em;
+  background: var(--code-bg);
+  padding: 0.15em 0.42em;
+  border-radius: 4px;
+  color: #8a4b2a;
+  border: 1px solid var(--border);
+}
+
+/* 代码块 */
+pre {
+  margin: 1.2em 0;
+  padding: 18px 20px;
+  background: #f7f5f0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow-x: auto;
+  line-height: 1.5;
+}
+pre code {
+  background: none;
+  border: none;
+  padding: 0;
+  color: #3a3730;
+  font-size: 13px;
+  white-space: pre;
+}
+
+/* 表格 */
+table {
+  width: 100%;
+  margin: 1.3em 0;
+  border-collapse: collapse;
+  font-size: 0.94em;
+  background: #fff;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+}
+thead { background: var(--table-head); }
+th {
+  text-align: left;
+  font-weight: 600;
+  padding: 11px 14px;
+  border-bottom: 2px solid var(--border);
+  white-space: nowrap;
+}
+td {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:hover { background: #fbfaf7; }
+
+/* 分隔线 */
+hr {
+  margin: 2.5em 0;
+  border: none;
+  height: 1px;
+  background: var(--border);
+}
+
+/* 链接 */
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+/* 顶部返回栏 */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: rgba(250, 249, 246, 0.92);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border);
+  padding: 10px 32px;
+  font-size: 0.86em;
+  color: var(--muted);
+}
+
+/* 窄屏 */
+@media (max-width: 720px) {
+  .container { padding: 32px 18px 80px; }
+  body { font-size: 15px; }
+  pre { font-size: 12px; }
+  table { font-size: 0.85em; }
+}
+</style>
+</head>
+<body>
+<div class="topbar"><a href="index.html">📖 文档索引</a> <span style="opacity:.35">·</span> <a href="基础功能补齐实施报告.html">基础功能补齐实施报告</a> <span style="opacity:.35">·</span> <a href="士-主教走法与近卫机制.html">士-主教走法与近卫机制</a> <span style="opacity:.35">·</span> <a href="战棋化实施报告.html">战棋化实施报告</a> <span style="opacity:.35">·</span> <a href="战棋化设计文档-v2-火纹式.html">战棋化设计文档-v2-火纹式</a> <span style="opacity:.35">·</span> <a href="战棋化设计文档.html">战棋化设计文档</a> <span style="opacity:.35">·</span> <a href="框架设计说明.html">框架设计说明</a> <span style="opacity:.35">·</span> <a href="火纹式接线实施报告.html">火纹式接线实施报告</a></div>
+<div class="container">
+<h1 id="b">战棋化设计文档（方案 B：移动 + 攻击分离）</h1>
+<blockquote>
+<p>版本 v1.0 ｜ 2026-11-25
+目标：把「象棋走法」保留为<strong>移动方式</strong>，把「攻击」独立成<strong>射程 + 伤害</strong>，
+从而让气血/攻击力/技能/羁绊成为真正的数值系统。</p>
+</blockquote>
+<hr />
+<h2 id="_1">一、核心规则变化</h2>
+<h3 id="_2">旧规则（当前代码）</h3>
+<pre><code>1. 选棋子 → 选目标格
+2. 若目标格是敌人 → 走过去，造成攻击力伤害
+   - 打死 → 占据该格
+   - 没打死 → 攻击者被挡回原格（僵持）
+3. 若目标格是空 → 移动过去
+</code></pre>
+<p><strong>问题</strong>：移动和攻击绑死。车/炮的"直线无限"在战棋里没有射程概念，数值无从下手。</p>
+<h3 id="b_1">新规则（方案 B）</h3>
+<pre><code>1. 选棋子 → 该棋子高亮【移动范围】（蓝）+【攻击范围】（红）
+2. 玩家选择：
+   a) 点击蓝色格 → 移动（本回合该子结束）
+   b) 点击红色格 → 攻击（本回合该子结束）
+   c) 也可&quot;先移动再攻击&quot;（若行动点允许，见 §四）
+3. 攻击 → 造成攻击力伤害，敌方气血归零则阵亡
+</code></pre>
+<p><strong>关键</strong>：移动和攻击是<strong>两个独立动作</strong>，各有独立的范围定义。</p>
+<hr />
+<h2 id="_3">二、各棋职的移动 / 攻击定义</h2>
+<table>
+<thead>
+<tr>
+<th>棋职</th>
+<th>移动范围</th>
+<th>攻击范围</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>车</strong></td>
+<td>直线 1~3 格（有阻挡）</td>
+<td>直线无限（有阻挡）</td>
+<td>走位到中距离，然后远程打击</td>
+</tr>
+<tr>
+<td><strong>炮</strong></td>
+<td>直线 1~2 格（有阻挡）</td>
+<td>直线无限，<strong>必须隔一子</strong></td>
+<td>需要"架炮"（见 §三）</td>
+</tr>
+<tr>
+<td><strong>马</strong></td>
+<td>L 型 8 点（蹩马腿）</td>
+<td>L 型 8 点（蹩马腿）</td>
+<td>移动=攻击，保持灵活</td>
+</tr>
+<tr>
+<td><strong>兵</strong></td>
+<td>前 1 格；过河后可横走</td>
+<td>前 1 格；过河后可横走</td>
+<td>近战，冲在最前</td>
+</tr>
+<tr>
+<td><strong>象</strong></td>
+<td>田字 4 点（塞象眼）</td>
+<td>田字 4 点（塞象眼）</td>
+<td>中距离，不过河</td>
+</tr>
+<tr>
+<td><strong>士</strong></td>
+<td>斜 1 格（九宫内）</td>
+<td>斜 1 格（九宫内）</td>
+<td>主君护卫</td>
+</tr>
+<tr>
+<td><strong>将</strong></td>
+<td>直 1 格（九宫内）</td>
+<td>直 1 格（九宫内）</td>
+<td>最后防线</td>
+</tr>
+</tbody>
+</table>
+<h3 id="vs">移动范围 vs 攻击范围的关键差异</h3>
+<p><strong>车</strong>：</p>
+<pre><code>移动：只能走 1~3 格（限制了&quot;到处乱窜&quot;）
+攻击：直线无限，但有阻挡（不能穿人）
+→ 车变成&quot;可走位的炮台&quot;
+</code></pre>
+<p><strong>炮</strong>：</p>
+<pre><code>移动：只能走 1~2 格（比车慢）
+攻击：直线无限，但中间必须恰好隔一个棋子（炮架）
+→ 炮变成&quot;需要队友配合的狙击手&quot;
+</code></pre>
+<p><strong>马 / 兵 / 象 / 士 / 将</strong>：</p>
+<pre><code>移动范围 == 攻击范围（保持一致，简化理解）
+→ 这几个棋职&quot;走过去就是打&quot;，接近象棋手感
+</code></pre>
+<hr />
+<h2 id="_4">三、炮的"炮架"机制详解</h2>
+<p>这是本作的<strong>差异化特色</strong>，需要单独说清楚。</p>
+<h3 id="_5">规则</h3>
+<pre><code>炮攻击目标时，炮与目标之间【必须恰好有 1 个棋子】（友方或敌方都行）
+该棋子称为&quot;炮架&quot;
+</code></pre>
+<h3 id="_6">图示</h3>
+<pre><code>✓ 可以攻击：
+   炮  ·  友军  ·  ·  敌车        ← 中间恰好 1 个棋子（友军当炮架）
+   炮  ·  ·  敌军  ·  ·  敌将     ← 中间恰好 1 个棋子（敌军当炮架）
+
+✗ 不能攻击：
+   炮  ·  ·  ·  ·  敌车           ← 中间 0 个棋子（没有炮架）
+   炮  友军  友军  ·  敌车        ← 中间 2 个棋子（炮架太多，挡住）
+</code></pre>
+<h3 id="_7">战术意义</h3>
+<pre><code>1. 友方棋子可以主动当炮架 → 团队配合
+2. 敌方棋子也能当炮架 → 敌人可能&quot;自作自受&quot;
+3. 玩家需要刻意&quot;摆位&quot;制造炮架 → 增加操作深度
+4. 破坏敌方炮架 = 保护自己的关键棋子
+</code></pre>
+<h3 id="_8">与"移动"的区别</h3>
+<pre><code>炮的移动：和车一样，直线走 1~2 格，不能穿人
+炮的攻击：直线无限，必须隔一子
+→ 炮不需要&quot;走过去&quot;，可以远程输出
+</code></pre>
+<hr />
+<h2 id="_9">四、回合与行动点</h2>
+<h3 id="_10">单棋子行动流程</h3>
+<pre><code>选中棋子 → 显示移动范围（蓝）+ 攻击范围（红）
+
+玩家选择：
+  ① 点击蓝色格 → 移动到该格
+     → 移动后，该棋子【可以再攻击一次】（若行动点足够）
+  ② 点击红色格 → 直接攻击（不移动）
+     → 攻击后，该棋子本回合结束
+</code></pre>
+<h3 id="_11">行动点消耗</h3>
+<pre><code>移动：1 点
+攻击：1 点
+连续动同一子：递增消耗（保持现有的 movesThisTurn 机制）
+  第1次动作 1 点，第2次 2 点，第3次 3 点……
+</code></pre>
+<h3 id="_12">完整回合示例</h3>
+<pre><code>玩家回合，行动点 3：
+
+方案A（走打）：
+  关羽移动 1 格（-1点，剩2）
+  关羽攻击敌兵（-2点，因为连续动同一子，第2次消耗2）→ 总消耗3，结束
+
+方案B（分散）：
+  关羽攻击敌兵（-1点，剩2）
+  张飞移动（-1点，剩1）
+  张飞攻击（-2点？行动点不够）→ 只能移动
+
+方案C（多子协同）：
+  关羽攻击（-1点，剩2）
+  张飞攻击（-1点，剩1）
+  赵云攻击（-1点，剩0）→ 三个棋子各攻击一次
+</code></pre>
+<hr />
+<h2 id="_13">五、数值设计</h2>
+<h3 id="51">5.1 棋子属性表</h3>
+<table>
+<thead>
+<tr>
+<th>棋职</th>
+<th>气血</th>
+<th>攻击力</th>
+<th>移动</th>
+<th>攻击范围</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>车</td>
+<td>3</td>
+<td>3</td>
+<td>1~3 格直线</td>
+<td>直线无限</td>
+</tr>
+<tr>
+<td>炮</td>
+<td>2</td>
+<td>3</td>
+<td>1~2 格直线</td>
+<td>直线无限（隔一子）</td>
+</tr>
+<tr>
+<td>马</td>
+<td>2</td>
+<td>2</td>
+<td>L 型</td>
+<td>L 型</td>
+</tr>
+<tr>
+<td>兵</td>
+<td>1</td>
+<td>1</td>
+<td>前 1 格</td>
+<td>前 1 格</td>
+</tr>
+<tr>
+<td>象</td>
+<td>2</td>
+<td>1</td>
+<td>田字</td>
+<td>田字</td>
+</tr>
+<tr>
+<td>士</td>
+<td>2</td>
+<td>1</td>
+<td>斜 1 格</td>
+<td>斜 1 格</td>
+</tr>
+<tr>
+<td>将</td>
+<td>4</td>
+<td>1</td>
+<td>直 1 格</td>
+<td>直 1 格</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>命名角色在此基础上有 ±1~2 的浮动（由角色定义决定）。</p>
+</blockquote>
+<h3 id="52">5.2 击杀阈值设计</h3>
+<p><strong>核心原则：保证玩家每回合至少能击杀 1 个棋子。</strong></p>
+<pre><code>玩家单子攻击力 2~3
+→ 敌方&quot;脆弱单位&quot;气血应 ≤ 3（车炮可一击必杀）
+
+玩家每回合行动点 2~3
+→ 每回合可发动 2~3 次攻击
+→ 每回合可击杀 1~2 个脆弱单位
+</code></pre>
+<h3 id="53">5.3 关卡气血预算表</h3>
+<table>
+<thead>
+<tr>
+<th>关卡</th>
+<th>棋盘</th>
+<th>敌棋子数</th>
+<th>敌方总气血</th>
+<th>敌方主将气血</th>
+<th>再生池</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>第1关</td>
+<td>7×8</td>
+<td>4</td>
+<td>8</td>
+<td>—</td>
+<td>无</td>
+</tr>
+<tr>
+<td>第2关</td>
+<td>7×8</td>
+<td>6</td>
+<td>12</td>
+<td>—</td>
+<td>无</td>
+</tr>
+<tr>
+<td>第3关</td>
+<td>9×10</td>
+<td>8</td>
+<td>20</td>
+<td>6</td>
+<td>3 个</td>
+</tr>
+<tr>
+<td>第4关</td>
+<td>9×10</td>
+<td>10</td>
+<td>28</td>
+<td>8</td>
+<td>5 个</td>
+</tr>
+<tr>
+<td>第5关</td>
+<td>9×10</td>
+<td>12</td>
+<td>36</td>
+<td>10</td>
+<td>8 个</td>
+</tr>
+</tbody>
+</table>
+<p><strong>敌方总气血 = 场上棋子气血 + 再生池预留气血</strong>（胜利需打空总和）</p>
+<h3 id="54">5.4 输出预算验证</h3>
+<pre><code>【第3关】敌方总气血 20，再生池 3 个（假设各 2 血 = 6 血）
+        → 需打空 20 点
+
+玩家：3 个棋子，平均攻 2.5，每回合 3 行动点
+     → 每回合理论输出 = 3 次攻击 × 2.5 = 7.5 点
+     → 但受走位/阻挡影响，实际约 5 点/回合
+
+理论回合数 = 20 / 5 = 4 回合
+加上再生（每 3 回合复活 1 个）→ 实际约 6~8 回合
+
+→ 判定：可接受（一关 6~8 回合，节奏适中）
+</code></pre>
+<h3 id="55">5.5 平衡护栏</h3>
+<pre><code>⚠️ 必须满足：玩家每回合输出 &gt; 敌方再生速率
+
+再生速率 = 复活棋子气血 / 复活间隔回合数
+         = 2 / 3 ≈ 0.67 血/回合
+
+玩家输出 ≈ 5 血/回合  &gt;&gt;  0.67
+
+→ 安全。玩家最终一定能赢。
+</code></pre>
+<hr />
+<h2 id="_14">六、代码改动范围</h2>
+<h3 id="61">6.1 新增文件</h3>
+<table>
+<thead>
+<tr>
+<th>文件</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>AttackRange.cs</code></td>
+<td>计算各棋职的攻击范围（独立于移动）</td>
+</tr>
+<tr>
+<td><code>RespawnPoint.cs</code></td>
+<td>再生点数据结构</td>
+</tr>
+<tr>
+<td><code>RespawnManager.cs</code></td>
+<td>再生池管理（复活计时、生成棋子）</td>
+</tr>
+</tbody>
+</table>
+<h3 id="62">6.2 修改文件</h3>
+<table>
+<thead>
+<tr>
+<th>文件</th>
+<th>改动</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>MoveValidator.cs</code></td>
+<td>拆分 <code>GetMoves</code> → <code>GetMoveRange</code> + <code>GetAttackRange</code></td>
+</tr>
+<tr>
+<td><code>GameManager.cs</code></td>
+<td>回合流程改为"移动/攻击"二选一；加再生计时；胜利条件改为总气血归零</td>
+</tr>
+<tr>
+<td><code>ChessPiece.cs</code></td>
+<td>加 <code>hasMoved</code> / <code>hasAttacked</code> 状态标记</td>
+</tr>
+<tr>
+<td><code>BoardRenderer.cs</code></td>
+<td>高亮移动范围（蓝）+ 攻击范围（红）</td>
+</tr>
+<tr>
+<td><code>SimpleAI.cs</code></td>
+<td>AI 决策支持"移动 or 攻击"</td>
+</tr>
+<tr>
+<td><code>LevelDefinition.cs</code></td>
+<td>加 <code>respawnPoolSize</code> / <code>bossHealth</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="63">6.3 兼容处理</h3>
+<pre><code>- 车/炮的&quot;攻击&quot;沿用现有 GetJuMoves/GetPaoMoves 逻辑（改为只返回敌方目标）
+- 马/兵/象/士/将 的移动与攻击范围相同，可复用同一份计算
+- 保持 MoveInfo 结构不变，通过新的 API 区分
+</code></pre>
+<hr />
+<h2 id="_15">七、实现顺序</h2>
+<pre><code>第1步：MoveValidator 拆分（移动范围 / 攻击范围）      ← 纯逻辑，可离线测试
+第2步：GameManager 回合流程改造（移动 or 攻击）        ← 核心改动
+第3步：炮的炮架机制（已在 GetPaoMoves 里，只需复用）
+第4步：车/炮的射程与移动限制
+第5步：BoardRenderer 双色范围高亮
+第6步：SimpleAI 适配
+第7步：再生系统（池 + 计时 + 生成）
+第8步：离线测试全套验证
+</code></pre>
+<hr />
+<h2 id="_16">八、待确认项</h2>
+<ol>
+<li><strong>象/士/将的九宫限制</strong>：新规则下是否保留？（建议保留，增加布局约束）</li>
+<li><strong>马/兵的移动是否也要限制距离</strong>？（建议不限制，保持象棋手感）</li>
+<li><strong>"先移动再攻击"是否允许</strong>？（建议允许，但消耗递增行动点）</li>
+<li><strong>再生点的位置</strong>：固定在 AI 底线中央，还是关卡可配置？（建议关卡可配置）</li>
+<li><strong>再生点是否可被攻击</strong>？（建议 v1 不可攻击，v2 再考虑）</li>
+</ol>
+<hr />
+<h2 id="_17">附：完整战斗示例</h2>
+<pre><code>初始局面（7×8 棋盘）：
+    0  1  2  3  4  5  6
+ 0  ·  ·  ·  ·  ·  ·  ·
+ 1  ·  ·  ·  ·  ·  ·  ·
+ 2  ·  · 炮 ·  ·  ·  ·
+ 3  ·  · 兵 · 兵 ·  ·
+ 4  ·  ·  ·  ·  ·  ·  ·
+ 5  ·  ·  ·  ·  ·  ·  ·
+ 6  ·  ·  ·  ·  ·  ·  ·
+ 7  车 马  ·  将  ·  马  车    ← 玩家
+
+玩家回合（行动点 3）：
+1. 点玩家车(0,7) → 显示：
+   移动范围（蓝）：(0,4) (0,5) (0,6)   ← 直线 3 格
+   攻击范围（红）：直线上第一个敌人 ← 目前无敌人，无红格
+2. 车移动到 (0,4)（-1点，剩2）
+3. 车再攻击：此时攻击范围内有 (0,2)的炮吗？
+   → 车在(0,4)，直线向上：(0,3)空 (0,2)炮
+   → (0,3)是空格，车可直接攻击(0,2)的炮！✓
+   → 点 (0,2) → 造成 3 伤害 → 炮血2-3=0 → 炮死 ✓（-2点，连续动，剩0）
+4. 回合结束
+
+回合结算：玩家用 1 个棋子（车）完成&quot;走位 + 击杀炮&quot;
+</code></pre>
+</div>
+</body>
+</html>

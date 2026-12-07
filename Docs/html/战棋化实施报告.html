@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>战棋化实施报告（阶段 1-8 完成）</title>
+<style>
+:root {
+  --bg: #faf9f6;
+  --fg: #2c2a26;
+  --muted: #6b665e;
+  --border: #e0ddd5;
+  --accent: #a8763e;
+  --code-bg: #f2f0eb;
+  --table-head: #f0ede6;
+  --quote-bg: #f6f3ec;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: -apple-system, "PingFang SC", "Hiragino Sans GB",
+               "Microsoft YaHei", "Helvetica Neue", sans-serif;
+  font-size: 16px;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* 正文容器 */
+.container {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 56px 32px 120px;
+}
+
+/* 标题 */
+h1 {
+  font-size: 2.1em;
+  font-weight: 700;
+  margin: 0 0 0.6em;
+  padding-bottom: 0.4em;
+  border-bottom: 3px solid var(--accent);
+  letter-spacing: -0.01em;
+}
+
+h2 {
+  font-size: 1.55em;
+  font-weight: 700;
+  margin: 2.2em 0 0.7em;
+  padding-left: 0.55em;
+  border-left: 5px solid var(--accent);
+  letter-spacing: -0.01em;
+}
+
+h3 {
+  font-size: 1.2em;
+  font-weight: 600;
+  margin: 1.8em 0 0.6em;
+  color: #3d3a34;
+}
+
+h4 {
+  font-size: 1.05em;
+  font-weight: 600;
+  margin: 1.4em 0 0.5em;
+  color: var(--muted);
+}
+
+/* 段落与列表 */
+p { margin: 0.9em 0; }
+
+ul, ol { margin: 0.9em 0; padding-left: 1.6em; }
+li { margin: 0.35em 0; }
+li > ul, li > ol { margin: 0.3em 0; }
+
+/* 引用块 */
+blockquote {
+  margin: 1.2em 0;
+  padding: 0.85em 1.2em;
+  background: var(--quote-bg);
+  border-left: 4px solid var(--accent);
+  border-radius: 0 6px 6px 0;
+  color: #4a463f;
+}
+blockquote p { margin: 0.35em 0; }
+
+/* 行内代码 */
+code {
+  font-family: "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  font-size: 0.87em;
+  background: var(--code-bg);
+  padding: 0.15em 0.42em;
+  border-radius: 4px;
+  color: #8a4b2a;
+  border: 1px solid var(--border);
+}
+
+/* 代码块 */
+pre {
+  margin: 1.2em 0;
+  padding: 18px 20px;
+  background: #f7f5f0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow-x: auto;
+  line-height: 1.5;
+}
+pre code {
+  background: none;
+  border: none;
+  padding: 0;
+  color: #3a3730;
+  font-size: 13px;
+  white-space: pre;
+}
+
+/* 表格 */
+table {
+  width: 100%;
+  margin: 1.3em 0;
+  border-collapse: collapse;
+  font-size: 0.94em;
+  background: #fff;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+}
+thead { background: var(--table-head); }
+th {
+  text-align: left;
+  font-weight: 600;
+  padding: 11px 14px;
+  border-bottom: 2px solid var(--border);
+  white-space: nowrap;
+}
+td {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:hover { background: #fbfaf7; }
+
+/* 分隔线 */
+hr {
+  margin: 2.5em 0;
+  border: none;
+  height: 1px;
+  background: var(--border);
+}
+
+/* 链接 */
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+/* 顶部返回栏 */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: rgba(250, 249, 246, 0.92);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border);
+  padding: 10px 32px;
+  font-size: 0.86em;
+  color: var(--muted);
+}
+
+/* 窄屏 */
+@media (max-width: 720px) {
+  .container { padding: 32px 18px 80px; }
+  body { font-size: 15px; }
+  pre { font-size: 12px; }
+  table { font-size: 0.85em; }
+}
+</style>
+</head>
+<body>
+<div class="topbar"><a href="index.html">📖 文档索引</a> <span style="opacity:.35">·</span> <a href="基础功能补齐实施报告.html">基础功能补齐实施报告</a> <span style="opacity:.35">·</span> <a href="士-主教走法与近卫机制.html">士-主教走法与近卫机制</a> <span style="opacity:.35">·</span> <a href="战棋化实施报告.html">战棋化实施报告</a> <span style="opacity:.35">·</span> <a href="战棋化设计文档-v2-火纹式.html">战棋化设计文档-v2-火纹式</a> <span style="opacity:.35">·</span> <a href="战棋化设计文档.html">战棋化设计文档</a> <span style="opacity:.35">·</span> <a href="框架设计说明.html">框架设计说明</a> <span style="opacity:.35">·</span> <a href="火纹式接线实施报告.html">火纹式接线实施报告</a></div>
+<div class="container">
+<h1 id="1-8">战棋化实施报告（阶段 1-8 完成）</h1>
+<blockquote>
+<p>日期：2026-11-28
+对应设计：<code>Docs/战棋化设计文档-v2-火纹式.md</code>
+验证：<code>SimTest</code> 离线测试 <strong>379 项断言全部通过</strong></p>
+</blockquote>
+<hr />
+<h2 id="_1">一、完成概览</h2>
+<table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>内容</th>
+<th>状态</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>地形与地图数据层</td>
+<td>✅ 完成</td>
+</tr>
+<tr>
+<td>2</td>
+<td>移动系统重构（走法模式+移动力+地形）</td>
+<td>✅ 完成</td>
+</tr>
+<tr>
+<td>3</td>
+<td>攻击范围系统（独立射程+炮架）</td>
+<td>✅ 完成</td>
+</tr>
+<tr>
+<td>4</td>
+<td>火纹式回合制（单位状态机）</td>
+<td>✅ 完成</td>
+</tr>
+<tr>
+<td>5</td>
+<td>多目标胜利条件</td>
+<td>✅ 完成</td>
+</tr>
+<tr>
+<td>6</td>
+<td>关卡数据扩展（地形/目标/布阵区）</td>
+<td>✅ 完成</td>
+</tr>
+<tr>
+<td>7</td>
+<td>示例关卡（4 个）</td>
+<td>✅ 完成</td>
+</tr>
+<tr>
+<td>8</td>
+<td>战场装配层（BattleSetup）</td>
+<td>✅ 完成</td>
+</tr>
+</tbody>
+</table>
+<p><strong>渲染层（BoardRenderer 地形显示）与 GameManager 流程接线尚未做</strong>，属于下一步。</p>
+<hr />
+<h2 id="_2">二、新增文件清单</h2>
+<p>位置：<code>UnityProject/Assets/Scripts/Whitebox/Battle/</code></p>
+<table>
+<thead>
+<tr>
+<th>文件</th>
+<th>职责</th>
+<th>关键 API</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>TerrainDef.cs</code></td>
+<td>地形定义（消耗/回避/防御/颜色）</td>
+<td><code>TerrainDef.Get(TerrainType)</code></td>
+</tr>
+<tr>
+<td><code>BattleMap.cs</code></td>
+<td>战场地图（尺寸+地形二维数组）</td>
+<td><code>GetTerrain</code> / <code>IsPassable</code> / <code>MoveCost</code> / <code>LoadFrom</code> / <code>ToFlat</code></td>
+</tr>
+<tr>
+<td><code>MovePatterns.cs</code></td>
+<td>单步走法几何（直线/L型/田字/斜1/前向/正交）</td>
+<td><code>IMovePattern.Extend(origin, map, board, moverCamp)</code></td>
+</tr>
+<tr>
+<td><code>MovementCalculator.cs</code></td>
+<td>移动范围（走法+移动力+地形消耗）</td>
+<td><code>GetReachable</code> / <code>GetMoveTargets</code> / <code>GetAttackTargets</code></td>
+</tr>
+<tr>
+<td><code>AttackCalculator.cs</code></td>
+<td>攻击范围（独立射程+炮架）</td>
+<td><code>GetAttackRange</code> / <code>GetAttackableEnemies</code> / <code>KindOf</code> / <code>RangeOf</code></td>
+</tr>
+<tr>
+<td><code>TurnManager.cs</code></td>
+<td>火纹式回合（单位状态机）</td>
+<td><code>MarkMoved</code> / <code>MarkActed</code> / <code>AdvancePhase</code> / <code>GetPendingUnits</code></td>
+</tr>
+<tr>
+<td><code>VictoryCondition.cs</code></td>
+<td>多目标胜利判定</td>
+<td><code>Evaluate(VictoryType, ...)</code> / <code>Describe</code></td>
+</tr>
+<tr>
+<td><code>BattleSetup.cs</code></td>
+<td>战场装配（地图+棋盘+回合+胜利）</td>
+<td><code>DeployEnemies</code> / <code>DeployPlayer</code> / <code>Begin</code> / <code>RefreshOutcome</code></td>
+</tr>
+<tr>
+<td><code>SampleLevels.cs</code></td>
+<td>4 个示例关卡工厂</td>
+<td><code>Level1_Skirmish()</code> … <code>Level4_Escort()</code> / <code>All()</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="_3">三、修改文件</h2>
+<table>
+<thead>
+<tr>
+<th>文件</th>
+<th>改动</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ChessPiece.cs</code></td>
+<td>新增 <code>moveRange</code> / <code>hasMoved</code> / <code>hasActed</code> / <code>CanAct</code> / <code>CanMove</code> / <code>EffectiveMoveRange</code></td>
+</tr>
+<tr>
+<td><code>Data/LevelDefinition.cs</code></td>
+<td>新增地形字段（<code>terrainLayout</code> / <code>terrainMap</code> / <code>riverRows</code> / <code>forestCells</code> …）、胜利条件字段、布阵区字段；新增 <code>BuildMap()</code> / <code>GetDeployRows()</code> / <code>VictoryDescription()</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>未改动</strong>（保持兼容）：<code>ChessBoard.cs</code>、<code>MoveValidator.cs</code>、<code>SynergyManager.cs</code>、<code>DiamondBoard.cs</code>、<code>LordAura.cs</code>、<code>RunState.cs</code>。</p>
+<hr />
+<h2 id="_4">四、核心设计决策</h2>
+<h3 id="41">4.1 走法模式改为"单步几何"</h3>
+<p><code>IMovePattern.Extend</code> <strong>只返回单步可达的相邻格</strong>，不返回整条射线。
+这样 BFS 才能逐格累积地形消耗与移动力。</p>
+<ul>
+<li>车/炮：四方向各 1 格（BFS 逐格推进 = 效果上的直线延伸）</li>
+<li>马/象/士：跳跃落点（一次跳跃 = 一步）</li>
+<li>兵/将：单步</li>
+</ul>
+<h3 id="42">4.2 车/炮的"不可拐弯"</h3>
+<p>BFS 天然允许拐弯（先上再右）。车/炮必须方向锁定，因此：
+- <code>IsStraightLine(archetype)</code> 判定
+- 直线型走 <code>GetReachableStraight</code>（四方向独立推进，遇子/地形止）
+- 跳跃型走 <code>GetReachableJumping</code>（普通 BFS）</p>
+<blockquote>
+<p>这是测试抓出的真实问题：初版 BFS 让车可达整张地图（80 格）。</p>
+</blockquote>
+<h3 id="43">4.3 攻击与移动分离（火纹式）</h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>移动</th>
+<th>攻击</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>限制</td>
+<td>移动力 + 地形消耗</td>
+<td>射程（车/炮无限，其余 1）</td>
+</tr>
+<tr>
+<td>炮</td>
+<td>同车（不隔子）</td>
+<td><strong>必须隔一子</strong>（炮架）</td>
+</tr>
+<tr>
+<td>可否拐弯</td>
+<td>车/炮不可</td>
+<td>车/炮不可</td>
+</tr>
+</tbody>
+</table>
+<p><code>GetAttackRange(piece, from, map, board)</code> 接受 <code>from</code> 参数，
+支持"先移动、再从新位置攻击"。</p>
+<h3 id="44">4.4 火纹式单位状态机</h3>
+<pre><code>Ready ──移动──&gt; Moved ──行动──&gt; Acted
+  └────────────行动────────────&gt; Acted
+</code></pre>
+<p>每单位每回合：1 次移动 + 1 次行动（可原地攻击）。
+<code>TurnManager.AdvancePhase</code>：玩家全体 → 敌方全体 → 回合数 +1。</p>
+<h3 id="45">4.5 关卡向后兼容</h3>
+<ul>
+<li>无 <code>terrainMap</code> / <code>terrainLayout = AllGrass</code> → 全草地</li>
+<li>无 <code>victoryType</code> → 默认 <code>Annihilate</code></li>
+<li>无 <code>playerDeployRows</code> → 默认底部两行</li>
+</ul>
+<hr />
+<h2 id="_5">五、示例关卡</h2>
+<table>
+<thead>
+<tr>
+<th>关卡</th>
+<th>尺寸</th>
+<th>地形</th>
+<th>胜利条件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 · 遭遇战</td>
+<td>10×8</td>
+<td>全草地</td>
+<td>歼灭 4 个兵</td>
+</tr>
+<tr>
+<td>2 · 隘口防守</td>
+<td>10×8</td>
+<td>中央城墙（col4/5 为通道）+ 通道前后森林</td>
+<td>防守 8 回合</td>
+</tr>
+<tr>
+<td>3 · 夺取据点</td>
+<td>12×10</td>
+<td>四角森林 + 两片山地 + 中央据点(5,4)(6,4)</td>
+<td>占领据点</td>
+</tr>
+<tr>
+<td>4 · 粮道护送</td>
+<td>12×10</td>
+<td>两侧山地伏兵带</td>
+<td>护送抵达 (5,9)</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="379">六、测试覆盖（379 项）</h2>
+<table>
+<thead>
+<tr>
+<th>组</th>
+<th>断言数</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1-7（原有）</td>
+<td>77</td>
+<td>菱形盘、羁绊、伤害、光环、走法、AI、整局</td>
+</tr>
+<tr>
+<td>8</td>
+<td>44</td>
+<td>地形定义、地图尺寸、通行、批量填充、一维读写</td>
+</tr>
+<tr>
+<td>9</td>
+<td>55</td>
+<td>移动力、直线范围、地形消耗、蹩马腿、塞象眼、兵过河、阻挡</td>
+</tr>
+<tr>
+<td>10</td>
+<td>37</td>
+<td>攻击类型、车直线射程、炮架机制、马/象/士/将范围、可攻击敌人</td>
+</tr>
+<tr>
+<td>11</td>
+<td>50</td>
+<td>单位状态、TurnManager 流程、阶段切换、阶段完成判定</td>
+</tr>
+<tr>
+<td>12</td>
+<td>27</td>
+<td>歼灭/占领/防守/护送/斩首/通用败北 + 描述文本</td>
+</tr>
+<tr>
+<td>13</td>
+<td>89</td>
+<td>关卡地图构建（3 种模式）、战场装配、示例关卡校验、完整战斗流程</td>
+</tr>
+</tbody>
+</table>
+<h3 id="bug">测试抓出的真实 Bug</h3>
+<ol>
+<li><strong>BFS 移动力失效</strong>：车可达整张地图（80 格）——因为走法模式返回整条射线，BFS 按"一步"计费。
+   → 改为单步几何模式。</li>
+<li><strong>车可拐弯</strong>：BFS 允许先上再右，破坏象棋直线规则。
+   → 直线型走方向锁定实现。</li>
+<li><strong><code>Place</code> 覆盖 id</strong>：<code>ChessBoard.Place</code> 会重写 <code>p.id = nextId++</code>，导致按 id 查找失败。
+   → 测试改为读取实际分配的 id。</li>
+</ol>
+<hr />
+<h2 id="_6">七、下一步</h2>
+<h3 id="71-6">7.1 渲染层（阶段 6 未完成部分）</h3>
+<ul>
+<li><code>BoardRenderer</code>：按 <code>BattleMap</code> 地形上色 + 图标</li>
+<li>移动范围（蓝）/ 攻击范围（红）双色高亮</li>
+<li>已行动单位变灰</li>
+</ul>
+<h3 id="72-gamemanager">7.2 GameManager 接线</h3>
+<ul>
+<li>用 <code>BattleSetup</code> 替换现有 <code>SetupAsymmetricStart</code></li>
+<li>用 <code>TurnManager</code> 替换 <code>actionPoints</code> 池</li>
+<li><code>CheckVictory</code> 改为 <code>BattleSetup.RefreshOutcome()</code></li>
+</ul>
+<h3 id="73-ai">7.3 AI 适配</h3>
+<ul>
+<li><code>SimpleAI</code> 去掉象棋硬编码（中央列=3、row 越大越优）</li>
+<li>加入地形/射程评估因子</li>
+<li>火纹式"移动+攻击"两段决策</li>
+</ul>
+<h3 id="74">7.4 待确认项（来自设计文档 §九）</h3>
+<ol>
+<li>河界概念是否彻底废弃？（当前：废弃，改为普通地形）</li>
+<li>命中/回避/暴击是否 v1 就做？（当前：v1 只做确定性伤害）</li>
+<li>单位朝向是否需要？（当前：不需要）</li>
+<li>ZOC（控制区）是否做？（当前：不做）</li>
+<li>增援机制是否做？（当前：未做）</li>
+<li>地图编辑器？（当前：用代码生成地形）</li>
+</ol>
+</div>
+</body>
+</html>

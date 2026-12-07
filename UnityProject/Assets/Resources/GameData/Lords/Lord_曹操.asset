@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 16605fc81fba3437285137458e2b7035, type: 3}
+  m_Name: "Lord_\u66F9\u64CD"
+  m_EditorClassIdentifier: 
+  displayName: "\u66F9\u64CD"
+  faction: 1
+  description: "\u6CBB\u4E16\u4E4B\u80FD\u81E3\uFF0C\u4E71\u4E16\u4E4B\u5978\u96C4\u3002"
+  auraName: "\u5978\u96C4"
+  auraDescription: "\u53CB\u519B\u51FB\u6740\u540E\u672C\u5C40\u653B\u51FB\u529B+1\uFF08\u4E0A\u9650+5\uFF09\u3002"
+  auraLogic: {fileID: 11400000, guid: c70de5e75c793447681c75e96b1191c7, type: 2}
+  startingCharacters:
+  - {fileID: 11400000, guid: 5078aa4c1562a42869149cf6333a4b58, type: 2}
+  - {fileID: 11400000, guid: fcaaaca40fc144dd1973f26c575dcbd8, type: 2}

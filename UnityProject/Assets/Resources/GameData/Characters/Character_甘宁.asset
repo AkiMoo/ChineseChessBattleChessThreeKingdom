@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4b3ce04ab83c04103aeff236d4286084, type: 3}
+  m_Name: "Character_\u7518\u5B81"
+  m_EditorClassIdentifier: 
+  displayName: "\u7518\u5B81"
+  faction: 2
+  rarity: 1
+  description: "\u9526\u5E06\u8D3C\u7518\u5174\u9738\uFF0C\u767E\u9A91\u52AB\u8425\u3002"
+  archetype: 1
+  baseHealth: 2
+  baseAttack: 2
+  skillName: "\u5947\u88AD"
+  skillDescription: "\u79FB\u52A8\u8D8A\u8FDC\uFF0C\u653B\u51FB\u529B\u8D8A\u9AD8\u3002"
+  skillType: 0
+  skillCost: 0
+  skillLogic: {fileID: 0}
+  starScale: 1.3
+  maxStar: 3

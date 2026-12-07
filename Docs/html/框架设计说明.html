@@ -1,0 +1,1102 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>武侠象棋 · 框架设计说明</title>
+<style>
+:root {
+  --bg: #faf9f6;
+  --fg: #2c2a26;
+  --muted: #6b665e;
+  --border: #e0ddd5;
+  --accent: #a8763e;
+  --code-bg: #f2f0eb;
+  --table-head: #f0ede6;
+  --quote-bg: #f6f3ec;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: -apple-system, "PingFang SC", "Hiragino Sans GB",
+               "Microsoft YaHei", "Helvetica Neue", sans-serif;
+  font-size: 16px;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* 正文容器 */
+.container {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 56px 32px 120px;
+}
+
+/* 标题 */
+h1 {
+  font-size: 2.1em;
+  font-weight: 700;
+  margin: 0 0 0.6em;
+  padding-bottom: 0.4em;
+  border-bottom: 3px solid var(--accent);
+  letter-spacing: -0.01em;
+}
+
+h2 {
+  font-size: 1.55em;
+  font-weight: 700;
+  margin: 2.2em 0 0.7em;
+  padding-left: 0.55em;
+  border-left: 5px solid var(--accent);
+  letter-spacing: -0.01em;
+}
+
+h3 {
+  font-size: 1.2em;
+  font-weight: 600;
+  margin: 1.8em 0 0.6em;
+  color: #3d3a34;
+}
+
+h4 {
+  font-size: 1.05em;
+  font-weight: 600;
+  margin: 1.4em 0 0.5em;
+  color: var(--muted);
+}
+
+/* 段落与列表 */
+p { margin: 0.9em 0; }
+
+ul, ol { margin: 0.9em 0; padding-left: 1.6em; }
+li { margin: 0.35em 0; }
+li > ul, li > ol { margin: 0.3em 0; }
+
+/* 引用块 */
+blockquote {
+  margin: 1.2em 0;
+  padding: 0.85em 1.2em;
+  background: var(--quote-bg);
+  border-left: 4px solid var(--accent);
+  border-radius: 0 6px 6px 0;
+  color: #4a463f;
+}
+blockquote p { margin: 0.35em 0; }
+
+/* 行内代码 */
+code {
+  font-family: "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  font-size: 0.87em;
+  background: var(--code-bg);
+  padding: 0.15em 0.42em;
+  border-radius: 4px;
+  color: #8a4b2a;
+  border: 1px solid var(--border);
+}
+
+/* 代码块 */
+pre {
+  margin: 1.2em 0;
+  padding: 18px 20px;
+  background: #f7f5f0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow-x: auto;
+  line-height: 1.5;
+}
+pre code {
+  background: none;
+  border: none;
+  padding: 0;
+  color: #3a3730;
+  font-size: 13px;
+  white-space: pre;
+}
+
+/* 表格 */
+table {
+  width: 100%;
+  margin: 1.3em 0;
+  border-collapse: collapse;
+  font-size: 0.94em;
+  background: #fff;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+}
+thead { background: var(--table-head); }
+th {
+  text-align: left;
+  font-weight: 600;
+  padding: 11px 14px;
+  border-bottom: 2px solid var(--border);
+  white-space: nowrap;
+}
+td {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:hover { background: #fbfaf7; }
+
+/* 分隔线 */
+hr {
+  margin: 2.5em 0;
+  border: none;
+  height: 1px;
+  background: var(--border);
+}
+
+/* 链接 */
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+/* 顶部返回栏 */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: rgba(250, 249, 246, 0.92);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border);
+  padding: 10px 32px;
+  font-size: 0.86em;
+  color: var(--muted);
+}
+
+/* 窄屏 */
+@media (max-width: 720px) {
+  .container { padding: 32px 18px 80px; }
+  body { font-size: 15px; }
+  pre { font-size: 12px; }
+  table { font-size: 0.85em; }
+}
+</style>
+</head>
+<body>
+<div class="topbar"><a href="index.html">📖 文档索引</a> <span style="opacity:.35">·</span> <a href="框架设计说明.html">框架设计说明</a></div>
+<div class="container">
+<h1 id="_1">武侠象棋 · 框架设计说明</h1>
+<blockquote>
+<p>面向：想快速理解当前代码骨架的人
+日期：2026-12-01
+状态：核心框架已跑通，538 项离线测试全绿</p>
+</blockquote>
+<hr />
+<h2 id="_2">一、这游戏是什么</h2>
+<p><strong>三国题材 + 中国象棋棋子 + 火纹式战棋 + Roguelike 构筑</strong>。</p>
+<p>一句话概括玩法：</p>
+<blockquote>
+<p>选一个主君 → 在"菱形羁绊盘"上摆放角色凑羁绊 → 进入战棋战场用象棋走法厮杀 → 赢了拿奖励、继续下一关。</p>
+</blockquote>
+<p>三个关键设计决策：</p>
+<table>
+<thead>
+<tr>
+<th>决策</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>棋子 = 角色</strong></td>
+<td>车马炮兵象士将既是"走法模板"，也承载角色身份（关羽是车、赵云是马）</td>
+</tr>
+<tr>
+<td><strong>羁绊盘 = 构筑</strong></td>
+<td>角色在菱形盘上的<strong>相邻关系</strong>决定羁绊是否激活，这是 Roguelike 的构筑维度</td>
+</tr>
+<tr>
+<td><strong>火纹式回合</strong></td>
+<td>放弃"行动点池"，改为每单位每回合"移动 1 次 + 行动 1 次"</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="_3">二、整体架构</h2>
+<h3 id="21">2.1 分层视图</h3>
+<pre><code>┌─────────────────────────────────────────────────────────────┐
+│                      流程层 (Flow)                          │
+│   GameFlowController — 选主君 → 布阵 → 战斗 → 奖励 四阶段切换  │
+└─────────────────────────────────────────────────────────────┘
+                              │
+        ┌─────────────────────┼─────────────────────┐
+        ▼                     ▼                     ▼
+┌───────────────┐   ┌─────────────────┐   ┌─────────────────┐
+│  RunState     │   │  GameManager    │   │   GameUI        │
+│  本局状态      │   │  战斗总指挥      │   │   界面显示       │
+│  主君/角色池   │   │  输入/结算/胜负  │   │   左栏/右栏/提示  │
+│  关卡进度      │   │                 │   │   技能按钮       │
+│  存档          │   │                 │   │                 │
+└───────────────┘   └─────────────────┘   └─────────────────┘
+        │                     │                     │
+        │                     ▼                     │
+        │           ┌─────────────────┐             │
+        │           │  BattleSetup    │             │
+        │           │  单场战斗运行时  │             │
+        │           └─────────────────┘             │
+        │                     │                     │
+        ▼                     ▼                     ▼
+┌─────────────────────────────────────────────────────────────┐
+│                     纯逻辑层 (Pure Logic)                    │
+│                                                             │
+│  ChessBoard  BattleMap  TurnManager  MovementCalculator     │
+│  AttackCalculator  VictoryCondition  ShiGuardBonus          │
+│  DiamondBoard  SynergyManager  MoveValidator                │
+│                                                             │
+│         ↑ 零 Unity 依赖（除 Color），可离线单元测试 ↑          │
+└─────────────────────────────────────────────────────────────┘
+                              │
+                              ▼
+┌─────────────────────────────────────────────────────────────┐
+│                      数据层 (Data)                           │
+│  LevelDefinition  CharacterDefinition  LordDefinition        │
+│  SynergyDefinition  Roster  RunSaveData  SaveSystem          │
+└─────────────────────────────────────────────────────────────┘
+</code></pre>
+<p><strong>关键约束</strong>：纯逻辑层不依赖 UnityEngine 的运行时（只有 <code>TerrainDef</code> 用到 <code>Color</code>）。这让 538 项测试能在 <code>dotnet</code> 下秒级跑完，不用开 Unity。</p>
+<h3 id="22">2.2 游戏流程状态机</h3>
+<pre><code>        ┌──────────────┐
+        │  启动游戏     │
+        └──────┬───────┘
+               ▼
+    ┌──────────────────────┐
+    │  ① 选主君 LordSelect  │  4 个主君：刘备/孙权/曹操/吕布
+    │     决定阵营 + 初始角色 │  决定本局初始角色池
+    └──────────┬───────────┘
+               ▼
+    ┌──────────────────────┐
+    │  ② 布阵 Deploy        │  菱形羁绊盘：中心主君，周围 12 格
+    │     摆位置凑羁绊       │  相邻 = 羁绊成立
+    └──────────┬───────────┘
+               ▼   ← 自动存档点 ①
+    ┌──────────────────────┐
+    │  ③ 战斗 Battle        │  火纹式战棋，胜负条件由关卡决定
+    └──────────┬───────────┘
+               │
+        ┌──────┴───────┐
+        ▼              ▼
+   ┌─────────┐   ┌──────────┐
+   │  胜利    │   │   败北    │
+   └────┬────┘   └─────┬────┘
+        ▼              ▼
+┌──────────────┐  ┌────────────────┐
+│ ④ 奖励 Reward │  │ 延迟 2.5 秒     │
+│   三选一      │  │ → 重试本关      │
+└──────┬───────┘  │ (保留主君/角色池)│
+       │          └────────┬───────┘
+       │                   │
+       │                   └──────→ 回到 ② 布阵
+       ▼
+  ┌─────────┐
+  │ 还有下一关？│
+  └────┬────┘
+  是   │   否
+  ┌────┘    └────┐
+  ▼              ▼
+回到 ②       通关结算
+(自动存档点 ②) (回主菜单)
+</code></pre>
+<p><strong>为什么败北是"重试本关"而不是"回主菜单"</strong>：白盒阶段没有主菜单 UI，且重试保留 build 进度更符合 Roguelike 直觉。</p>
+<hr />
+<h2 id="_4">三、核心机制详解</h2>
+<h3 id="31">3.1 火纹式回合系统</h3>
+<p>放弃了"全局行动点池"，改为每个单位独立的状态机：</p>
+<pre><code>    单位状态流转（每回合重置为 Ready）
+
+         ┌─────────┐
+         │  Ready  │  可移动 + 可攻击
+         └────┬────┘
+              │ 移动
+              ▼
+         ┌─────────┐
+         │  Moved  │  不可再移动，但可攻击 / 待机
+         └────┬────┘
+              │ 攻击 或 待机
+              ▼
+         ┌─────────┐
+         │  Acted  │  本回合结束，变灰不可选
+         └─────────┘
+</code></pre>
+<p><strong>回合推进流程</strong>：</p>
+<pre><code>我方回合 ──[全部单位 Acted]──→ 敌方回合 ──[全部单位 Acted]──→ 回合数+1 ──→ 我方回合
+   ▲                                                                        │
+   └────────────────────────────────────────────────────────────────────────┘
+</code></pre>
+<p><strong>与旧模型对比</strong>：</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>旧：行动点池</th>
+<th>新：火纹式</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>资源</td>
+<td>全局 2~3 点，任意分配</td>
+<td>每单位各 1 移动 + 1 行动</td>
+</tr>
+<tr>
+<td>一回合能动几次</td>
+<td>理论上同一子能动多次</td>
+<td>每子最多一次</td>
+</tr>
+<tr>
+<td>节奏</td>
+<td>快，但难平衡</td>
+<td>稳，策略深度高</td>
+</tr>
+</tbody>
+</table>
+<h3 id="32">3.2 菱形羁绊盘（核心构筑）</h3>
+<p>这是 Roguelike 的构筑核心。13 格菱形，中心固定主君：</p>
+<pre><code>                      (0,-2)
+              (-1,-1)  (0,-1)  (1,-1)
+      (-2, 0) (-1, 0)  [主君]  (1, 0)  (2, 0)
+              (-1, 1)  (0, 1)  (1, 1)
+                      (0, 2)
+
+        第 0 圈：1 格（主君）
+        第 1 圈：4 格（上下左右，与主君相邻）
+        第 2 圈：8 格
+        ─────────────────────
+        合计：13 格
+</code></pre>
+<p><strong>羁绊判定规则</strong>：两个角色在盘上<strong>相邻</strong>（曼哈顿距离 = 1），且都是某羁绊的指定成员 → 羁绊激活。</p>
+<pre><code>     示例：桃园结义（刘备 + 关羽 + 张飞）
+
+        ┌───┐
+        │关羽│       关羽(0,1) 与 刘备(0,0) 相邻 ✓
+        ├───┤
+        │刘备│ ← 主君   张飞(-1,1) 与 关羽(0,1) 相邻 ✓
+        ├───┤
+        │张飞│       三者构成连通块 → 羁绊激活 ✓
+        └───┘
+
+     反例：把张飞放到 (2,0)
+
+        ┌───┐        ┌───┐
+        │关羽│        │刘备│ ← 主君
+        ├───┤        └───┘
+        │刘备│        ┌───┐
+        └───┘        │张飞│  张飞与谁都 不相邻 → 羁绊 不成立 ✗
+                     └───┘
+</code></pre>
+<p><strong>一个容易踩的坑</strong>：第 1 圈的 4 格彼此<strong>不相邻</strong>（都只连中心主君）。所以自动布盘必须用"链式顺序"，否则布下的角色互不连通，羁绊永远触发不了。代码里 <code>DiamondBoard.AutoFillOrder</code> 专门解决了这个问题。</p>
+<h3 id="33">3.3 伤害结算公式</h3>
+<pre><code>                    命中判定
+                        │
+        ┌───────────────┴───────────────┐
+        ▼                               ▼
+   随机数 &lt; 回避率？                  命中
+        │                               │
+        ▼                               ▼
+     「落空」                    伤害 = max(1, 攻击力 - 地形防御)
+     不造成伤害                        │
+                                      ▼
+                              目标气血 -= 伤害
+                                      │
+                            ┌─────────┴─────────┐
+                            ▼                   ▼
+                      气血 ≤ 0 → 阵亡      存活 → 继续
+                            │
+                            ▼
+                    触发吃子钩子（技能/光环）
+</code></pre>
+<p><strong>地形影响一览</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>地形</th>
+<th>移动消耗</th>
+<th>回避</th>
+<th>防御</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>草地</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>基础地形</td>
+</tr>
+<tr>
+<td>道路</td>
+<td>1</td>
+<td>-5</td>
+<td>0</td>
+<td>快速通道，但暴露</td>
+</tr>
+<tr>
+<td>森林</td>
+<td>2</td>
+<td>+15</td>
+<td>+1</td>
+<td>减速、隐蔽</td>
+</tr>
+<tr>
+<td>山地</td>
+<td>3</td>
+<td>+20</td>
+<td>+2</td>
+<td>高防、难行</td>
+</tr>
+<tr>
+<td>河流</td>
+<td>✗</td>
+<td>-</td>
+<td>-</td>
+<td>完全不可通行</td>
+</tr>
+<tr>
+<td>城墙</td>
+<td>✗</td>
+<td>-</td>
+<td>-</td>
+<td>完全阻挡</td>
+</tr>
+<tr>
+<td>据点</td>
+<td>1</td>
+<td>+10</td>
+<td>+1</td>
+<td>占领目标</td>
+</tr>
+</tbody>
+</table>
+<h3 id="34">3.4 移动范围 ≠ 攻击范围</h3>
+<p>这是火纹式战棋的<strong>核心特征</strong>，也是最容易混淆的一点。代码里是<strong>刻意分开的两套系统</strong>：</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>移动范围</th>
+<th>攻击范围</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>计算类</td>
+<td><code>MovementCalculator</code></td>
+<td><code>AttackCalculator</code></td>
+</tr>
+<tr>
+<td>受什么限制</td>
+<td><strong>移动力</strong> + <strong>地形消耗</strong></td>
+<td><strong>射程</strong>（0=无限 / 1=一格）</td>
+</tr>
+<tr>
+<td>受移动力限制吗</td>
+<td>是</td>
+<td><strong>否</strong></td>
+</tr>
+<tr>
+<td>能否拐弯</td>
+<td>直线型（车/炮/士）<strong>方向锁定</strong>；跳跃型（马/象）可换向</td>
+<td>各自独立判定</td>
+</tr>
+<tr>
+<td>UI 高亮色</td>
+<td>绿</td>
+<td>红</td>
+</tr>
+</tbody>
+</table>
+<p><strong>车最能说明问题</strong>——移动力 3，攻击射程无限：</p>
+<pre><code>    ┌─────────────────────────────────┐
+    │                                 │
+    │  车 ──→ ──→ ──→ ──→ ──→ ──→ ──→ ●   射程无限，原地就能打到
+    │  │                              │
+    │  └─ 最多走 3 格（移动力）        │
+    │     ↑                           │
+    │  两者范围完全不重叠               │
+    └─────────────────────────────────┘
+</code></pre>
+<h4 id="_5">近战 / 远程分界</h4>
+<p>```23:36:UnityProject/Assets/Scripts/Whitebox/Battle/AttackCalculator.cs
+        public static AttackKind KindOf(PieceArchetype a)
+        {
+            switch (a)
+            {
+                case PieceArchetype.Ju:    return AttackKind.Ranged;  // 车：直线远程
+                case PieceArchetype.Pao:   return AttackKind.Ranged;  // 炮：隔子远程
+                case PieceArchetype.Shi:   return AttackKind.Ranged;  // 士：斜线远程（主教）
+                case PieceArchetype.Ma:    return AttackKind.Melee;   // 马：跳跃近战
+                case PieceArchetype.Xiang: return AttackKind.Melee;
+                case PieceArchetype.Jiang: return AttackKind.Melee;
+                case PieceArchetype.Bing:  return AttackKind.Melee;</p>
+<pre><code>
+| 棋职 | 移动力 | 攻击射程 | 类型 |
+|---|---|---|---|
+| 车 | 3 | ∞ | **远程** |
+| 炮 | 2 | ∞（需炮架） | **远程** |
+| 士 | 3 | ∞（斜线） | **远程** |
+| 马 | 2 | 1 格 | 近战 |
+| 象 | 2 | 1 格 | 近战 |
+| 将 | 1 | 1 格 | 近战 |
+| 兵 | 1 | 1 格 | 近战 |
+
+**近战单位**（马/象/将/兵）射程只有 1 格，必须先移动贴到敌人身边才能打。对它们而言，**移动范围实质上就是攻击范围的上限**：
+
+</code></pre>
+<pre><code>马：移动力 2
+
+    移动范围（绿）              攻击范围（红，需先贴上去）
+    ┌───────────┐              ┌───────────┐
+    │  ▣ ▢ ▣    │              │           │
+    │ ▢ 马 ▢    │      →       │  马 ▣     │  ← 走 1 格后才能
+    │  ▣ ▢ ▣    │              │           │     打到相邻敌人
+    └───────────┘              └───────────┘
+</code></pre>
+<pre><code>
+#### 一个易混点
+
+`MovementCalculator` 内部其实把&quot;走到敌人身上&quot;也算作一种可达（`isCapture = true`），再靠两个方法分流：
+
+```146:161:UnityProject/Assets/Scripts/Whitebox/Battle/MovementCalculator.cs
+        /// &lt;summary&gt;只取可移动到的空格。&lt;/summary&gt;
+        public static List&lt;Coord&gt; GetMoveTargets(ChessPiece piece, BattleMap map, ChessBoard board)
+        {
+            var list = new List&lt;Coord&gt;();
+            foreach (var s in GetReachable(piece, map, board))
+                if (!s.isCapture) list.Add(s.coord);
+            return list;
+        }
+
+        /// &lt;summary&gt;只取可攻击的敌方目标格。&lt;/summary&gt;
+        public static List&lt;Coord&gt; GetAttackTargets(ChessPiece piece, BattleMap map, ChessBoard board)
+        {
+            var list = new List&lt;Coord&gt;();
+            foreach (var s in GetReachable(piece, map, board))
+                if (s.isCapture) list.Add(s.coord);
+            return list;
+        }
+</code></pre>
+<p>⚠️ <strong>注意命名陷阱</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>MovementCalculator.GetAttackTargets</code></td>
+<td><strong>移动过去贴脸</strong>能打到的敌人</td>
+</tr>
+<tr>
+<td><code>AttackCalculator.GetAttackRange</code></td>
+<td><strong>站在原地</strong>就能打到的敌人（远程射击）</td>
+</tr>
+</tbody>
+</table>
+<p>名字很像，语义完全不同。对近战单位两者结果一致；对车/炮/士则天差地别。</p>
+<h4 id="_6">火纹原作是怎么设计的？</h4>
+<p><strong>结论：核心思路一致，但火纹更严格。</strong></p>
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>火纹原作</th>
+<th>本项目</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>移动与攻击分离</td>
+<td>✅ 是（<code>Move</code> / <code>Attack</code> 两个独立指令）</td>
+<td>✅ 是</td>
+</tr>
+<tr>
+<td>移动力 vs 射程</td>
+<td>✅ 两个独立数值</td>
+<td>✅ 两个独立数值</td>
+</tr>
+<tr>
+<td><strong>移动后能否攻击</strong></td>
+<td>✅ <strong>可以</strong>（这是火纹的标志性设计）</td>
+<td>✅ 可以（<code>Moved</code> 状态仍可攻击）</td>
+</tr>
+<tr>
+<td>攻击后能否再移动</td>
+<td>❌ 不能</td>
+<td>❌ 不能</td>
+</tr>
+<tr>
+<td>射程 1 = 近战 / ≥2 = 远程</td>
+<td>✅ 是</td>
+<td>✅ 是</td>
+</tr>
+<tr>
+<td>地形影响移动消耗</td>
+<td>✅ 是（不同兵种消耗表不同）</td>
+<td>⚠️ 是（但所有兵种共用一张表）</td>
+</tr>
+<tr>
+<td>地形影响回避/防御</td>
+<td>✅ 是</td>
+<td>✅ 是</td>
+</tr>
+</tbody>
+</table>
+<p><strong>火纹的具体机制</strong>（以《烈火之剑》《圣战之系谱》为例）：</p>
+<pre><code>    火纹单位的一个回合
+
+    ┌─────────┐
+    │  待机    │  可移动 + 可攻击
+    └────┬────┘
+         │
+         ├──── 移动 ──→ 可选：攻击 / 待机 / 使用道具
+         │                └→ 攻击后 强制结束
+         │
+         └──── 直接攻击（原地）──→ 强制结束
+</code></pre>
+<p><strong>关键差异：火纹的射程是"以最终落点为中心"计算的</strong></p>
+<pre><code>    ┌───────────────────────────────────────┐
+    │  火纹：先移动，再从落点算射程            │
+    │                                       │
+    │   ① 起始位置                           │
+    │      弓手 ┄┄→ 移动 4 格                │
+    │                    ↓                  │
+    │   ② 落点位置                           │
+    │              弓手 ─┬─ 射程 2 ── ● 敌   │
+    │                    └─ 能打到！          │
+    └───────────────────────────────────────┘
+
+    本项目：同样是&quot;从落点算射程&quot;
+    AttackCalculator.GetAttackRange(piece, from, ...)   ← from 就是落点
+</code></pre>
+<p>这点本项目是<strong>对齐</strong>的——<code>GetAttackRange</code> 的第一个参数 <code>from</code> 注释明确写着"攻击发起位置（可能是移动后的位置）"。</p>
+<p><strong>本项目与火纹的主要差异</strong>：</p>
+<ol>
+<li><strong>兵种地形消耗表</strong>：火纹里骑士、飞行、步兵各有不同的消耗表（飞行单位无视地形）。本项目所有兵种共用 <code>TerrainDef</code> 一张表。</li>
+<li><strong>反击机制</strong>：火纹有"被攻击方若射程够则反击"。本项目<strong>没有反击</strong>——攻击是单向的。</li>
+<li><strong>武器三角 / 克制</strong>：火纹有剑&gt;斧&gt;枪&gt;剑的三角克制。本项目没有，改用羁绊与主君光环作为 build 维度。</li>
+<li><strong>射程数值</strong>：火纹射程通常是 1~2 格（弓手 2，投掷武器 1~2）。本项目的车/炮/士射程<strong>无限</strong>，这是为了保留中国象棋"车横冲直撞"的手感。</li>
+</ol>
+<blockquote>
+<p>所以准确说法是：<strong>本项目采用了火纹的"移动/攻击分离"框架，但把射程数值换成了中国象棋的几何规则</strong>。</p>
+</blockquote>
+<h3 id="35">3.5 加成叠加体系</h3>
+<p>这是最容易出 Bug 的地方——<strong>同一个移动力数值，有 4 个来源要叠加</strong>：</p>
+<pre><code>                        GetMoveTargets(棋子)
+                                │
+        ┌───────────────────────┼───────────────────────┐
+        ▼                       ▼                       ▼
+  ① 士·近卫              ② 羁绊移动             ③ 主君光环
+  与主将同斜线？          ModifyMoveRange         BonusMoveRange
+  → 移动力 +1            ModifyMoveTargets       (仅我方)
+        │                       │                       │
+        └───────────────────────┴───────────────────────┘
+                                │
+                                ▼
+                    最终可达格集合（UI 绿格高亮）
+
+        ⚠ 铁律：所有移动路径必须收敛到同一个入口，
+          否则会出现「UI 显示能走、点下去走不了」
+</code></pre>
+<p><strong>同样的叠加也存在于攻击力</strong>：</p>
+<pre><code>攻击力 = 基础值
+       + 士·近卫加成（与主将同斜线 +1）
+       + 羁绊加成（桃园结义 +1）
+       + 主君光环（吕布&quot;无双&quot;全体 +1）
+       + 曹操&quot;奸雄&quot;累计加成（每次击杀 +1，上限 +5）
+</code></pre>
+<h3 id="36">3.6 技能与光环的钩子体系</h3>
+<p>三类可插拔的效果，通过生命周期钩子接入战斗：</p>
+<pre><code>┌─────────────────────────────────────────────────────────────┐
+│  CharacterSkill（角色技能）                                  │
+│    继承 ScriptableObject，挂在 CharacterDefinition 上        │
+│                                                             │
+│    OnTurnStart(self, gm)          每回合开始                 │
+│    OnMove(self, move, gm)         移动后                    │
+│    OnCapture(self, victim, gm)    吃子后                    │
+│    OnActivate(self, gm)           主动技能（点按钮触发）      │
+│    CanActivate(self, gm)          主动技能可用性判断          │
+└─────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────┐
+│  LordAura（主君光环，场外被动）                               │
+│                                                             │
+│    OnLevelStart(gm)               每关开始                   │
+│    OnPlayerTurnStart(gm)          我方回合开始                │
+│    OnAllyCapture(killer, victim)  友军击杀时                 │
+│    BonusAttack(gm)                全局攻击修正                │
+│    BonusMoveRange(gm)             全局移动力修正              │
+└─────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────┐
+│  SynergyEffect（羁绊效果，可挂多个）                          │
+│                                                             │
+│    OnActivate(members, gm)        羁绊激活时                 │
+│    OnDeactivate(members, gm)      羁绊失效时                 │
+│    OnTurnStart(members, gm)       激活状态下每回合            │
+│    ModifyAttack(member, atk)      攻击力修正                 │
+│    ModifyMoveRange(member, r)     移动力修正                 │
+│    ModifyMoveTargets(...)         可达格追加/过滤             │
+└─────────────────────────────────────────────────────────────┘
+</code></pre>
+<p><strong>触发时序图（一个完整回合）</strong>：</p>
+<pre><code>我方回合开始
+    │
+    ├─→ 主君光环 OnPlayerTurnStart
+    ├─→ 羁绊 TickTurnStart
+    └─→ 角色技能 OnTurnStart（遍历我方在场单位）
+         │
+         ▼
+    玩家操作循环
+         │
+         ├─ 移动 → 角色技能 OnMove
+         │        └→ 触发羁绊/光环重算移动范围
+         │
+         ├─ 攻击 → 伤害结算
+         │        └→ 若击杀 → 角色技能 OnCapture
+         │                    └→ 主君光环 OnAllyCapture
+         │
+         └─ 发动技能 → 角色技能 OnActivate
+                       └→ 消耗该单位本回合行动机会
+
+    全部单位 Acted → 敌方回合（AI 逐个决策）
+</code></pre>
+<hr />
+<h2 id="ai">四、AI 决策</h2>
+<p><code>SimpleAI.DecideUnit</code> 采用<strong>两段式决策</strong>（先算最优落点，再算最优攻击）：</p>
+<pre><code>                    DecideUnit(unit, map, board)
+                              │
+                              ▼
+                  ┌───────────────────────┐
+                  │ 1. 枚举所有可达格      │
+                  │    + 原地不动          │
+                  └───────────┬───────────┘
+                              ▼
+                  ┌───────────────────────┐
+                  │ 2. 对每个落点评分      │
+                  │                       │
+                  │  攻击收益：            │
+                  │   · 能击杀     +100   │
+                  │   · 磨血       +伤害×2 │
+                  │   · 补刀残血   额外+  │
+                  │                       │
+                  │  位置收益：            │
+                  │   · 地形防御    +防御×3│
+                  │   · 靠近中心    +居中 │
+                  │   · 推进度      +前进 │
+                  │                       │
+                  │  威胁评估：            │
+                  │   · 落点被多少敌人打  │
+                  │   · 减去 被威胁×5     │
+                  └───────────┬───────────┘
+                              ▼
+                  ┌───────────────────────┐
+                  │ 3. 选最高分落点        │
+                  │    返回 MovePlan       │
+                  │    { HasMove, HasAttack│
+                  │      moveTo, attackAt }│
+                  └───────────────────────┘
+</code></pre>
+<p><strong>边界情况</strong>：单位无路可走（被城墙围死）时返回 <code>null</code>。调用方 <code>AITurn</code> 会无条件 <code>MarkActed</code>，<strong>不会死循环</strong>。</p>
+<hr />
+<h2 id="_7">五、存档系统</h2>
+<pre><code>     RunState（本局状态）
+         │
+         │ SaveGame() / AutoSave()
+         ▼
+   ┌──────────────────────────┐
+   │  RunSaveData（可序列化）  │
+   │   ├─ lordName      (字符串)│  ← 只存名字，不存引用
+   │   ├─ 角色池条目（名字+星级）│
+   │   ├─ 菱形盘摆位（坐标+名字）│
+   │   ├─ currentLevelIndex    │
+   │   └─ version = 1          │
+   └────────────┬─────────────┘
+                ▼
+        JsonUtility.ToJson
+                ▼
+   PlayerPrefs[&quot;WuxiaChess_RunSave&quot;]
+                │
+                │ LoadGame()
+                ▼
+   ┌──────────────────────────┐
+   │  IGameDataLibrary        │  ← 抽成接口，便于离线测试
+   │   按名字回查资产           │
+   └────────────┬─────────────┘
+                ▼
+   GameDataLibrary（Resources.LoadAll 实现）
+</code></pre>
+<p><strong>设计要点</strong>：</p>
+<ul>
+<li><strong>只存名字，不存引用</strong>：ScriptableObject 引用无法跨序列化，改为存名字、读档时回查。</li>
+<li><strong>回查失败不崩溃</strong>：资产缺失的条目直接跳过，战斗逻辑走代码兜底。</li>
+<li><strong>自动存档点</strong>：布阵确认后、进入下一关时。</li>
+</ul>
+<blockquote>
+<p>⚠️ 首次运行 Unity 需执行菜单 <strong>工具 → 武侠象棋 → 生成基础数据</strong>，资产产出到 <code>Assets/Resources/GameData/</code>。
+必须放在 <code>Resources</code> 下，否则 <code>Resources.LoadAll</code> 读不到，存档无法恢复。</p>
+</blockquote>
+<hr />
+<h2 id="_8">六、关卡设计</h2>
+<p>当前生成器产出 <strong>5 关</strong>，覆盖全部可用胜利条件：</p>
+<pre><code>┌──────────────┬────────┬──────────────┬────────────────────┐
+│ 关卡          │ 尺寸    │ 胜利条件      │ 地形设计            │
+├──────────────┼────────┼──────────────┼────────────────────┤
+│ 第一关·初阵   │ 7×8    │ 歼灭          │ 全平原（教学关）     │
+│ 第二关·隘口   │ 9×10   │ 防守 8 回合   │ 河流 + 森林掩体      │
+│ 第三关·夺寨   │ 9×10   │ 占领据点      │ 中央据点 + 四周山地  │
+│ 第四关·困守   │ 9×10   │ 存活 10 回合  │ 山地周旋，兵力劣势   │
+│ 第五关·决战   │ 10×10  │ 歼灭          │ 城墙分割战场         │
+└──────────────┴────────┴──────────────┴────────────────────┘
+</code></pre>
+<p><strong>胜利条件类型</strong>（<code>VictoryCondition</code>）：</p>
+<pre><code>     VictoryType
+         │
+         ├─ Annihilate   歼灭全部敌人
+         ├─ Seize        占领据点（我方单位站上据点格）
+         ├─ Defend       防守 N 回合（第 N+1 回合开始判胜）
+         ├─ Survive      存活 N 回合
+         ├─ Escort       护送指定单位到目标格
+         └─ DefeatBoss   击杀敌方主将（无主将则退化为歼灭）
+
+     ⚠ 通用败北条件：我方全灭（优先于所有胜利判定）
+</code></pre>
+<p>防守/存活关会自动 <strong>+2 敌人</strong>形成压力；出生点自动避开城墙与据点。</p>
+<hr />
+<h2 id="_9">七、界面布局</h2>
+<pre><code>┌───────────────────────────────────────────────────────────────────────┐
+│                                                                       │
+│  ┌──────────────┐                              ┌──────────────────┐   │
+│  │ 回 合         │                              │ 我 方 棋 子       │   │
+│  │ 第 3 回合     │                              │ • 关羽  攻6 血5/5 │   │
+│  │ ● 你的行动阶段 │                              │ • 张飞  攻5 血4/5 │   │
+│  │              │                              │   [待行动]        │   │
+│  │ 资 源         │                              │ • 赵云  攻4 血5/5 │   │
+│  │ 待行动单位 2   │                              │   [已行动]        │   │
+│  │              │        战 棋 棋 盘            │                  │   │
+│  │ 气 血         │                              │ 敌 方 棋 子       │   │
+│  │ 我方 12/15    │     ▢ ▢ ▢ ▢ ▢ ▢ ▢           │ • 敌兵  攻3 血2/3 │   │
+│  │ 敌方 8/14     │     ▢ ▢ ▣ ▢ ▢ ▢ ▢           │ • 敌车  攻5 血4/4 │   │
+│  │              │     ▢ ▢ ▢ ▣ ▢ ▢ ▢           │                  │   │
+│  │ 主 君 光 环   │     ▢ ▢ ▢ ▢ ▢ ▢ ▢           │                  │   │
+│  │ 制衡：全军+1  │                              │                  │   │
+│  │              │     ▣ = 可移动（绿）          │                  │   │
+│  │ 单位详情      │     ▢ = 可攻击（红）          │                  │   │
+│  │ 关羽 · 武圣   │                              │                  │   │
+│  │ 地形：森林    │                              │                  │   │
+│  │ 防御+1 回避15%│                              │                  │   │
+│  │              │                              │                  │   │
+│  │ [发动技能 ✦]  │  ┌─────────────────────────┐  │                  │   │
+│  │ [结束回合 ▶]  │  │ 点击棋子选中 → 点绿格移动 │  │                  │   │
+│  └──────────────┘  │ → 点红格攻击（或待机）     │  └──────────────────┘   │
+│                    │ 目标：防守 8 回合           │                      │
+│                    └─────────────────────────┘                      │
+└───────────────────────────────────────────────────────────────────────┘
+
+  左栏：回合 / 资源 / 气血 / 主君光环 / 单位详情 / 按钮
+  中栏：棋盘（双色高亮：绿=移动范围，红=攻击范围，灰=已行动）
+  右栏：双方棋子列表（含 [已行动]/[待行动] 状态标记）
+  底部：操作指引 + 当前关卡的胜利条件
+</code></pre>
+<hr />
+<h2 id="_10">八、代码地图</h2>
+<pre><code>UnityProject/Assets/Scripts/Whitebox/
+│
+├── GameManager.cs              ★ 战斗总指挥（输入、结算、胜负、钩子分发）
+├── GameUI.cs                   ★ 界面构建与刷新（含技能按钮）
+├── BoardRenderer.cs              棋盘渲染（地形配色 + 双色高亮 + 变灰）
+├── SimpleAI.cs                 ★ AI 两段式决策
+├── ChessBoard.cs                 棋盘（坐标 → 棋子）
+├── ChessPiece.cs                 棋子（属性、状态镜像字段）
+├── Coord.cs                      坐标（值类型）
+├── Enums.cs                      枚举（棋子原型/阵营/势力/稀有度/奖励类型）
+├── MoveValidator.cs              旧走法校验（与新系统并存，待淘汰）
+│
+├── Battle/                     ── 单场战斗 ──
+│   ├── BattleSetup.cs          ★ 战斗运行时（地图+棋盘+回合+胜负）
+│   ├── BattleMap.cs              战场地图（地形布局）
+│   ├── TurnManager.cs          ★ 火纹式回合（单位状态机）
+│   ├── MovementCalculator.cs     移动范围计算
+│   ├── AttackCalculator.cs       攻击范围计算
+│   ├── MovePatterns.cs           走法模板（车马炮兵象士将）
+│   ├── TerrainDef.cs             地形定义表
+│   ├── VictoryCondition.cs       胜负条件判定（6 种）
+│   ├── ShiGuardBonus.cs          士·近卫专属机制
+│   └── SampleLevels.cs           代码兜底的示例关卡
+│
+├── Data/                       ── 数据与存档 ──
+│   ├── LevelDefinition.cs        关卡配置（尺寸/地形/胜利条件/敌阵）
+│   ├── CharacterDefinition.cs    角色定义
+│   ├── LordDefinition.cs         主君定义
+│   ├── Roster.cs                 角色池（含升星）
+│   ├── RunState.cs             ★ 本局状态（主君/角色池/关卡进度/存档）
+│   ├── RunSaveData.cs            存档数据（可序列化）
+│   ├── SaveSystem.cs             存读档（PlayerPrefs + JSON）
+│   ├── IGameDataLibrary.cs       资产回查接口（便于离线测试）
+│   └── GameDataLibrary.cs        资产回查实现（Resources.LoadAll）
+│
+├── Skills/                     ── 技能 ──
+│   ├── CharacterSkill.cs       ★ 角色技能基类（4 个钩子）
+│   ├── LordAura.cs             ★ 主君光环基类（5 个钩子）
+│   └── Auras/
+│       ├── RendeAura.cs          刘备「仁德」回合开始治疗最虚弱友军
+│       ├── ZhihengAura.cs        孙权「制衡」全军 +1 移动力
+│       └── JianxiongAura.cs      曹操「奸雄」击杀累计攻击力
+│
+├── Synergy/                    ── 羁绊 ──
+│   ├── DiamondBoard.cs         ★ 菱形盘（13 格，链式自动布盘）
+│   ├── SynergyManager.cs       ★ 羁绊检测与效果广播
+│   ├── SynergyDefinition.cs      羁绊定义（成员 + 效果列表）
+│   ├── SynergyEffect.cs        ★ 羁绊效果基类（6 个钩子）
+│   └── Effects/
+│       ├── TaoyuanEffect.cs      桃园结义：攻击+1，移动力+1
+│       ├── AttackBoostEffect.cs  攻击强化
+│       └── MoveExtendEffect.cs   走法扩展
+│
+└── UI/                         ── 流程界面 ──
+    ├── GameFlowController.cs   ★ 四阶段流程状态机
+    ├── LordSelectUI.cs           选主君界面
+    ├── DiamondBoardUI.cs         羁绊盘布阵界面
+    └── RewardPanel.cs            奖励三选一
+
+UnityProject/Assets/Editor/
+    ├── GameDataBootstrap.cs       一键生成基础数据资产
+    ├── GameFlowBootstrap.cs       流程场景搭建
+    ├── LordSelectBootstrap.cs     主君选择搭建
+    └── WhiteboxAutoSetup.cs       白盒自动配置
+
+SimTest/                          538 项离线测试（dotnet，无需 Unity）
+</code></pre>
+<p>★ = 核心文件</p>
+<hr />
+<h2 id="_11">九、当前完成度</h2>
+<h3 id="_12">已完成</h3>
+<table>
+<thead>
+<tr>
+<th>模块</th>
+<th>状态</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>火纹式回合系统</td>
+<td>✅ 单位状态机 + 阶段推进 + 自动跳转待行动单位</td>
+</tr>
+<tr>
+<td>地形系统</td>
+<td>✅ 7 种地形，影响移动消耗/防御/回避，渲染配色</td>
+</tr>
+<tr>
+<td>移动与攻击计算</td>
+<td>✅ 双色高亮、地形阻挡、士·主教走法</td>
+</tr>
+<tr>
+<td>菱形羁绊盘</td>
+<td>✅ 13 格、链式自动布盘、相邻检测</td>
+</tr>
+<tr>
+<td>羁绊系统</td>
+<td>✅ 激活/失效/每回合钩子、移动力与攻击力修正</td>
+</tr>
+<tr>
+<td>角色技能钩子</td>
+<td>✅ 4 个生命周期钩子全部接入</td>
+</tr>
+<tr>
+<td>主君光环</td>
+<td>✅ 3 个已实装（仁德/制衡/奸雄）</td>
+</tr>
+<tr>
+<td>主动技能 UI</td>
+<td>✅ 动态刷新的"发动技能"按钮</td>
+</tr>
+<tr>
+<td>AI 决策</td>
+<td>✅ 两段式，含地形偏好与威胁评估</td>
+</tr>
+<tr>
+<td>胜负条件</td>
+<td>✅ 6 种全部实现并测试</td>
+</tr>
+<tr>
+<td>存档系统</td>
+<td>✅ 自动存档 + 读档 + 资产回查</td>
+</tr>
+<tr>
+<td>关卡生成器</td>
+<td>✅ 5 关，覆盖多种胜利条件</td>
+</tr>
+<tr>
+<td>离线测试</td>
+<td>✅ 538 项全绿</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_13">尚未开始</h3>
+<table>
+<thead>
+<tr>
+<th>项目</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>动画补间</td>
+<td>目前棋子瞬移，依赖外部资源</td>
+</tr>
+<tr>
+<td>音效</td>
+<td>依赖外部资源</td>
+</tr>
+<tr>
+<td>美术素材</td>
+<td>目前是纯色方块</td>
+</tr>
+<tr>
+<td>单位经验/升级</td>
+<td>只有奖励层"升星"</td>
+</tr>
+<tr>
+<td>装备/道具</td>
+<td>无 Item 定义</td>
+</tr>
+<tr>
+<td>技能冷却</td>
+<td>技能仅受"每回合一次行动"限制</td>
+</tr>
+<tr>
+<td>据点回血等地形交互</td>
+<td><code>TerrainDef</code> 只有消耗/防御/回避</td>
+</tr>
+<tr>
+<td>主动技能具体实现</td>
+<td>UI 入口已通，但技能子类尚未逐个实现</td>
+</tr>
+<tr>
+<td>护送 / 斩首关卡</td>
+<td>逻辑就绪并已测试，但无关卡配置</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="_14">十、如何验证</h2>
+<pre><code class="language-bash">cd SimTest &amp;&amp; dotnet build &amp;&amp; dotnet run
+# 预期输出：
+#   结果：通过 538 / 失败 0
+#   全部通过 ✓
+</code></pre>
+<p>Unity 侧打开工程后，<code>read_lints</code> 应无 error/warning。</p>
+<p>首次运行需执行菜单 <strong>工具 → 武侠象棋 → 生成基础数据</strong>。</p>
+</div>
+</body>
+</html>

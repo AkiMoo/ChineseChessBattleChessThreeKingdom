@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>战棋化设计文档 v2 — 火纹式地图战棋</title>
+<style>
+:root {
+  --bg: #faf9f6;
+  --fg: #2c2a26;
+  --muted: #6b665e;
+  --border: #e0ddd5;
+  --accent: #a8763e;
+  --code-bg: #f2f0eb;
+  --table-head: #f0ede6;
+  --quote-bg: #f6f3ec;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: -apple-system, "PingFang SC", "Hiragino Sans GB",
+               "Microsoft YaHei", "Helvetica Neue", sans-serif;
+  font-size: 16px;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* 正文容器 */
+.container {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 56px 32px 120px;
+}
+
+/* 标题 */
+h1 {
+  font-size: 2.1em;
+  font-weight: 700;
+  margin: 0 0 0.6em;
+  padding-bottom: 0.4em;
+  border-bottom: 3px solid var(--accent);
+  letter-spacing: -0.01em;
+}
+
+h2 {
+  font-size: 1.55em;
+  font-weight: 700;
+  margin: 2.2em 0 0.7em;
+  padding-left: 0.55em;
+  border-left: 5px solid var(--accent);
+  letter-spacing: -0.01em;
+}
+
+h3 {
+  font-size: 1.2em;
+  font-weight: 600;
+  margin: 1.8em 0 0.6em;
+  color: #3d3a34;
+}
+
+h4 {
+  font-size: 1.05em;
+  font-weight: 600;
+  margin: 1.4em 0 0.5em;
+  color: var(--muted);
+}
+
+/* 段落与列表 */
+p { margin: 0.9em 0; }
+
+ul, ol { margin: 0.9em 0; padding-left: 1.6em; }
+li { margin: 0.35em 0; }
+li > ul, li > ol { margin: 0.3em 0; }
+
+/* 引用块 */
+blockquote {
+  margin: 1.2em 0;
+  padding: 0.85em 1.2em;
+  background: var(--quote-bg);
+  border-left: 4px solid var(--accent);
+  border-radius: 0 6px 6px 0;
+  color: #4a463f;
+}
+blockquote p { margin: 0.35em 0; }
+
+/* 行内代码 */
+code {
+  font-family: "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  font-size: 0.87em;
+  background: var(--code-bg);
+  padding: 0.15em 0.42em;
+  border-radius: 4px;
+  color: #8a4b2a;
+  border: 1px solid var(--border);
+}
+
+/* 代码块 */
+pre {
+  margin: 1.2em 0;
+  padding: 18px 20px;
+  background: #f7f5f0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow-x: auto;
+  line-height: 1.5;
+}
+pre code {
+  background: none;
+  border: none;
+  padding: 0;
+  color: #3a3730;
+  font-size: 13px;
+  white-space: pre;
+}
+
+/* 表格 */
+table {
+  width: 100%;
+  margin: 1.3em 0;
+  border-collapse: collapse;
+  font-size: 0.94em;
+  background: #fff;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+}
+thead { background: var(--table-head); }
+th {
+  text-align: left;
+  font-weight: 600;
+  padding: 11px 14px;
+  border-bottom: 2px solid var(--border);
+  white-space: nowrap;
+}
+td {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:hover { background: #fbfaf7; }
+
+/* 分隔线 */
+hr {
+  margin: 2.5em 0;
+  border: none;
+  height: 1px;
+  background: var(--border);
+}
+
+/* 链接 */
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+/* 顶部返回栏 */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: rgba(250, 249, 246, 0.92);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border);
+  padding: 10px 32px;
+  font-size: 0.86em;
+  color: var(--muted);
+}
+
+/* 窄屏 */
+@media (max-width: 720px) {
+  .container { padding: 32px 18px 80px; }
+  body { font-size: 15px; }
+  pre { font-size: 12px; }
+  table { font-size: 0.85em; }
+}
+</style>
+</head>
+<body>
+<div class="topbar"><a href="index.html">📖 文档索引</a> <span style="opacity:.35">·</span> <a href="基础功能补齐实施报告.html">基础功能补齐实施报告</a> <span style="opacity:.35">·</span> <a href="士-主教走法与近卫机制.html">士-主教走法与近卫机制</a> <span style="opacity:.35">·</span> <a href="战棋化实施报告.html">战棋化实施报告</a> <span style="opacity:.35">·</span> <a href="战棋化设计文档-v2-火纹式.html">战棋化设计文档-v2-火纹式</a> <span style="opacity:.35">·</span> <a href="战棋化设计文档.html">战棋化设计文档</a> <span style="opacity:.35">·</span> <a href="框架设计说明.html">框架设计说明</a> <span style="opacity:.35">·</span> <a href="火纹式接线实施报告.html">火纹式接线实施报告</a></div>
+<div class="container">
+<h1 id="v2">战棋化设计文档 v2 — 火纹式地图战棋</h1>
+<blockquote>
+<p>版本 v2.0 ｜ 2026-11-27
+<strong>架构定位变更</strong>：从"象棋棋盘 + 血条"升级为 <strong>火焰纹章式地图战棋</strong>。
+保留的唯一象棋元素：<strong>各职业的移动方式沿用象棋走法</strong>。
+其余（地图、地形、回合、目标）全部火纹化。</p>
+</blockquote>
+<hr />
+<h2 id="_1">一、设计定位（一句话）</h2>
+<pre><code>火纹式战棋地图 + 象棋走法的职业 + 血条伤害 + Roguelike 关卡流程
+</code></pre>
+<p><strong>核心公式</strong>：</p>
+<pre><code>移动 = 象棋走法 + 地形消耗
+攻击 = 射程判定 → 伤害结算
+回合 = 我方全体行动 → 敌方全体行动
+目标 = 关卡配置（歼灭/占领/护送/生存）
+</code></pre>
+<hr />
+<h2 id="_2">二、战场：地图与地形</h2>
+<h3 id="21">2.1 地图</h3>
+<pre><code>- 任意尺寸（如 12×10、15×12），由关卡配置
+- 格子地图，每格有地形类型
+- 坐标 (col, row)，row 0 在顶部（渲染时翻转，保持现有约定）
+</code></pre>
+<h3 id="22">2.2 地形类型</h3>
+<table>
+<thead>
+<tr>
+<th>地形</th>
+<th>移动消耗</th>
+<th>回避加成</th>
+<th>防御加成</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>草地</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>基础地形</td>
+</tr>
+<tr>
+<td>森林</td>
+<td>2</td>
+<td>+15%</td>
+<td>+1</td>
+<td>减速，隐蔽</td>
+</tr>
+<tr>
+<td>山地</td>
+<td>3</td>
+<td>+20%</td>
+<td>+2</td>
+<td>高防，难行</td>
+</tr>
+<tr>
+<td>河流</td>
+<td>不可通行</td>
+<td>—</td>
+<td>—</td>
+<td>仅特定职业可过</td>
+</tr>
+<tr>
+<td>城墙</td>
+<td>不可通行</td>
+<td>—</td>
+<td>—</td>
+<td>完全阻挡</td>
+</tr>
+<tr>
+<td>据点</td>
+<td>1</td>
+<td>+10%</td>
+<td>+1</td>
+<td>占领目标</td>
+</tr>
+<tr>
+<td>道路</td>
+<td>1</td>
+<td>-5%</td>
+<td>0</td>
+<td>快速通道</td>
+</tr>
+</tbody>
+</table>
+<p><strong>地形数据结构</strong>：</p>
+<pre><code class="language-csharp">public enum TerrainType { Grass, Forest, Mountain, River, Wall, Stronghold, Road }
+
+public class TerrainDef
+{
+    public TerrainType type;
+    public string displayName;
+    public int moveCost;        // 移动消耗（-1 = 不可通行）
+    public int evadeBonus;      // 回避加成 %
+    public int defenseBonus;    // 防御加成
+    public Color color;         // 渲染颜色
+}
+</code></pre>
+<h3 id="23">2.3 地图数据结构</h3>
+<pre><code class="language-csharp">public class BattleMap
+{
+    public int Cols, Rows;
+    TerrainType[,] terrain;
+
+    public TerrainType GetTerrain(Coord c);
+    public bool IsPassable(Coord c, PieceArchetype mover);  // 河流对特定职业开放
+}
+</code></pre>
+<hr />
+<h2 id="_3">三、职业：象棋走法 + 移动力</h2>
+<h3 id="31">3.1 核心思路</h3>
+<pre><code>每个职业有两个属性：
+  ① 走法模式（象棋原型）：直线 / L型 / 隔子 / 田字 …
+  ② 移动力（步数上限）：决定这个职业一回合能走多远
+
+两者结合 = 该职业的移动范围
+</code></pre>
+<h3 id="32">3.2 职业属性表</h3>
+<table>
+<thead>
+<tr>
+<th>职业</th>
+<th>走法模式</th>
+<th>移动力</th>
+<th>攻击范围</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>车</strong></td>
+<td>四方向直线</td>
+<td>3</td>
+<td>直线无限（有阻挡）</td>
+<td>重装突击</td>
+</tr>
+<tr>
+<td><strong>炮</strong></td>
+<td>四方向直线</td>
+<td>2</td>
+<td>直线无限，<strong>隔一子</strong></td>
+<td>远程狙击</td>
+</tr>
+<tr>
+<td><strong>马</strong></td>
+<td>L 型（蹩马腿）</td>
+<td>2</td>
+<td>L 型</td>
+<td>游击</td>
+</tr>
+<tr>
+<td><strong>兵</strong></td>
+<td>前 1 格（过河横走）</td>
+<td>1</td>
+<td>前 1 格</td>
+<td>消耗品</td>
+</tr>
+<tr>
+<td><strong>象</strong></td>
+<td>田字（塞象眼）</td>
+<td>2</td>
+<td>田字</td>
+<td>中距辅助</td>
+</tr>
+<tr>
+<td><strong>士</strong></td>
+<td>斜 1 格</td>
+<td>1</td>
+<td>斜 1 格</td>
+<td>护卫</td>
+</tr>
+<tr>
+<td><strong>将</strong></td>
+<td>直 1 格</td>
+<td>1</td>
+<td>直 1 格</td>
+<td>指挥核心</td>
+</tr>
+</tbody>
+</table>
+<h3 id="33">3.3 走法与地形的交互</h3>
+<pre><code>车：直线前进，遇地形阻挡（城墙/河流）停下；森林/山地消耗额外移动力
+   例：车移动力 3，前方是森林（消耗2）→ 走 1 格森林后剩 1 点移动力
+
+马：L 型跳跃，但&quot;蹩马腿&quot;的腿位若是城墙 → 不能跳
+
+炮：移动同车（1~2 格），攻击时中间必须隔一个棋子
+</code></pre>
+<h3 id="34">3.4 走法计算的抽象</h3>
+<p><strong>当前</strong>（象棋原型 switch）：</p>
+<pre><code class="language-csharp">switch (piece.archetype) {
+    case Ju: return GetJuMoves(...);   // 直接返回落点
+}
+</code></pre>
+<p><strong>新架构</strong>（走法模式 + 移动力）：</p>
+<pre><code class="language-csharp">// 第一步：算&quot;可达格&quot;（考虑走法模式 + 移动力 + 地形消耗）
+List&lt;Coord&gt; reachable = MovementCalculator.GetReachable(piece, map);
+
+// 第二步：从可达格算&quot;攻击范围&quot;
+List&lt;Coord&gt; attackable = AttackCalculator.GetAttackTargets(piece, map, fromCoord);
+
+// 第三步：合成合法动作
+List&lt;BattleAction&gt; actions = Combine(reachable, attackable);
+</code></pre>
+<p><strong>关键</strong>：走法模式抽象为"方向模板 + 延伸规则"：</p>
+<pre><code class="language-csharp">public interface IMovePattern
+{
+    // 返回从 origin 出发、按此模式能到达的所有格子（不含地形/移动力过滤）
+    IEnumerable&lt;Coord&gt; Extend(Coord origin, BattleMap map);
+}
+
+// 实现：
+class LinePattern : IMovePattern      // 车/炮：四方向直线延伸
+class KnightPattern : IMovePattern    // 马：L型8点 + 蹩腿判定
+class DiagonalPattern : IMovePattern  // 士：斜1
+class ElephantPattern : IMovePattern  // 象：田字 + 塞眼
+class ForwardPattern : IMovePattern   // 兵：前1 + 过河横走
+</code></pre>
+<hr />
+<h2 id="_4">四、回合制：火纹式</h2>
+<h3 id="41">4.1 回合流程</h3>
+<pre><code>【我方阶段】
+  1. 我方所有单位&quot;待命&quot;（未行动）
+  2. 玩家依次选择单位 → 移动 → 行动（攻击/待机/技能）
+  3. 每个单位行动后标记&quot;已行动&quot;
+  4. 全部单位行动完（或玩家手动结束）→ 进入敌方阶段
+
+【敌方阶段】
+  1. AI 依次让每个单位行动
+  2. 全部行动完 → 回到我方阶段，回合数 +1
+</code></pre>
+<h3 id="42">4.2 单位状态</h3>
+<pre><code class="language-csharp">public enum UnitState { Ready, Moved, Acted }
+
+// 每个单位每回合：
+//   Ready  → 可选，显示移动范围
+//   移动后 → Moved，显示攻击范围（还能行动一次）
+//   行动后 → Acted，变灰，本回合不能再动
+</code></pre>
+<h3 id="43">4.3 与旧"行动点"机制的对比</h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>旧（行动点池）</th>
+<th>新（火纹式）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>资源</td>
+<td>全局 2~3 点</td>
+<td>每单位 1 次移动 + 1 次行动</td>
+</tr>
+<tr>
+<td>玩家控制</td>
+<td>点数分配</td>
+<td>逐单位指挥</td>
+</tr>
+<tr>
+<td>节奏</td>
+<td>快（点数用完即止）</td>
+<td>慢（每个单位都要操作）</td>
+</tr>
+<tr>
+<td>策略</td>
+<td>点数优化</td>
+<td>走位 + 集火 + 保护</td>
+</tr>
+</tbody>
+</table>
+<p><strong>决定：改为火纹式。</strong> 保留 <code>actionPoints</code> 字段但废弃，或改为"每单位行动次数"。</p>
+<h3 id="44">4.4 "移动后能否攻击"</h3>
+<pre><code>火纹规则：单位可以先移动，再攻击（移动+行动各一次）
+本作：保留这个规则
+  - 移动 1 次（消耗移动力，按地形）
+  - 攻击 1 次（在攻击范围内）
+  - 顺序：可先移动再攻击，也可原地攻击
+</code></pre>
+<hr />
+<h2 id="_5">五、攻击与伤害</h2>
+<h3 id="51">5.1 攻击流程</h3>
+<pre><code>1. 选中单位 → 高亮移动范围（蓝）
+2. 移动到目标格 → 高亮攻击范围（红）
+3. 点击红格内的敌人 → 结算伤害
+4. 伤害 = 攻击力 - 目标地形防御加成
+5. 命中判定 = 基础命中 - 目标地形回避加成（可选，v2 加入）
+</code></pre>
+<h3 id="52">5.2 伤害公式</h3>
+<p><strong>v1（无命中判定，确定性）</strong>：</p>
+<pre><code>伤害 = max(1, 攻击力 - 地形防御加成)
+</code></pre>
+<p><strong>v2（加入命中/回避/暴击）</strong>：</p>
+<pre><code>命中率 = 基础命中(90) + 职业修正 - 目标回避 - 目标地形回避
+暴击率 = 职业暴击率 + 武器修正
+伤害   = max(1, 攻击力 - 目标防御 - 地形防御) × (暴击 ? 2 : 1)
+</code></pre>
+<h3 id="53">5.3 炮的隔子机制（保留为特色）</h3>
+<pre><code>炮攻击目标时，中间必须恰好隔 1 个棋子（友方或敌方）
+→ 地形不影响&quot;隔子&quot;判定（只判定棋子）
+→ 城墙/河流中的格子无法放棋子，自然不算炮架
+</code></pre>
+<hr />
+<h2 id="_6">六、关卡：多目标类型</h2>
+<h3 id="61">6.1 胜利条件类型</h3>
+<pre><code class="language-csharp">public enum VictoryType
+{
+    Annihilate,     // 歼灭全部敌人
+    Seize,          // 占领据点（我方单位站上据点格）
+    Defend,         // 防守 N 回合
+    Survive,        // 存活 N 回合
+    Escort,         // 护送目标单位到指定格
+    DefeatBoss,     // 击杀敌方主将
+}
+</code></pre>
+<h3 id="62">6.2 关卡数据结构</h3>
+<pre><code class="language-csharp">public class LevelDefinition : ScriptableObject
+{
+    // 基础
+    public string levelName;
+    public string description;
+    public int boardCols, boardRows;
+
+    // 地图（新增）
+    public TerrainType[] terrainMap;     // 一维数组，长度 = cols*rows
+    public List&lt;StrongholdPoint&gt; strongholds;   // 据点位置
+
+    // 目标（新增）
+    public VictoryType victoryType;
+    public int turnLimit;                // Defend/Survive 用
+    public Coord escortTarget;           // Escort 用
+
+    // 阵容
+    public int playerSlotLimit;
+    public List&lt;EnemyPieceSpawn&gt; enemyPieces;
+    public List&lt;Coord&gt; playerDeployZone; // 玩家布阵区（新增）
+
+    // 奖励
+    public int rewardChoices;
+    public bool isFinalLevel;
+}
+</code></pre>
+<h3 id="63">6.3 关卡示例</h3>
+<pre><code>【第1关：遭遇战】
+  地图 10×8 全草地
+  目标：歼灭全部敌人（4 个兵）
+  敌人：4 个兵，分布在北侧
+
+【第2关：隘口防守】
+  地图 10×8，中央有河流（不可通行），只有一处桥梁（道路）
+  目标：防守 8 回合
+  敌人：每 2 回合从北侧增援
+
+【第3关：夺取据点】
+  地图 12×10，四角有森林，中央有据点
+  目标：占领据点（我方单位站上去并存活 1 回合）
+  敌人：6 个棋子 + 1 个主将
+
+【第4关：护送】
+  地图 12×10，有山地和森林
+  目标：护送我方&quot;粮草车&quot;到地图南侧出口
+  敌人：伏兵从两侧出现
+</code></pre>
+<hr />
+<h2 id="_7">七、代码改动范围（重构清单）</h2>
+<h3 id="71">7.1 新增文件</h3>
+<table>
+<thead>
+<tr>
+<th>文件</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>BattleMap.cs</code></td>
+<td>地图数据（尺寸 + 地形二维数组）</td>
+</tr>
+<tr>
+<td><code>TerrainDef.cs</code></td>
+<td>地形定义（消耗/加成/颜色）</td>
+</tr>
+<tr>
+<td><code>MovementCalculator.cs</code></td>
+<td>移动范围计算（走法模式 + 移动力 + 地形）</td>
+</tr>
+<tr>
+<td><code>AttackCalculator.cs</code></td>
+<td>攻击范围计算（独立于移动）</td>
+</tr>
+<tr>
+<td><code>MovePatterns/*.cs</code></td>
+<td>各走法模式（Line/Knight/Diagonal/Elephant/Forward）</td>
+</tr>
+<tr>
+<td><code>BattleAction.cs</code></td>
+<td>动作数据结构（Move / Attack）</td>
+</tr>
+<tr>
+<td><code>VictoryCondition.cs</code></td>
+<td>胜利条件判定</td>
+</tr>
+<tr>
+<td><code>TurnManager.cs</code></td>
+<td>火纹式回合管理（单位状态机）</td>
+</tr>
+</tbody>
+</table>
+<h3 id="72">7.2 修改文件</h3>
+<table>
+<thead>
+<tr>
+<th>文件</th>
+<th>改动</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ChessBoard.cs</code></td>
+<td>升级为 <code>BattleMap</code>（加地形）；或保留 ChessBoard 作为纯棋子容器，地形独立</td>
+</tr>
+<tr>
+<td><code>ChessPiece.cs</code></td>
+<td>加 <code>moveRange</code>、<code>unitState</code>、<code>hasMoved</code>/<code>hasActed</code></td>
+</tr>
+<tr>
+<td><code>MoveValidator.cs</code></td>
+<td><strong>重构</strong>：拆为 MovementCalculator + AttackCalculator；补全象/士/将走法</td>
+</tr>
+<tr>
+<td><code>GameManager.cs</code></td>
+<td>回合流程改为火纹式；<code>SetupAsymmetricStart</code> 改为读关卡配置；CheckVictory 改为可配置目标</td>
+</tr>
+<tr>
+<td><code>BoardRenderer.cs</code></td>
+<td>地形颜色渲染；移动范围蓝 + 攻击范围红；地形图标</td>
+</tr>
+<tr>
+<td><code>SimpleAI.cs</code></td>
+<td>评估去象棋硬编码（中央列=3、row 越大越优）；加地形/射程因子</td>
+</tr>
+<tr>
+<td><code>LevelDefinition.cs</code></td>
+<td>加地形/目标/布阵区字段</td>
+</tr>
+</tbody>
+</table>
+<h3 id="73">7.3 保持不动</h3>
+<table>
+<thead>
+<tr>
+<th>文件</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>DiamondBoard.cs</code></td>
+<td>菱形羁绊盘，与战斗地图解耦，不受影响</td>
+</tr>
+<tr>
+<td><code>SynergyManager.cs</code></td>
+<td>羁绊系统，继续生效</td>
+</tr>
+<tr>
+<td><code>LordAura.cs</code> 及三个光环</td>
+<td>主君光环，继续生效</td>
+</tr>
+<tr>
+<td><code>CharacterSkill.cs</code></td>
+<td>角色技能，继续生效</td>
+</tr>
+<tr>
+<td><code>RunState.cs</code></td>
+<td>Roguelike 流程，基本不变</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="_8">八、实现顺序（分阶段，每阶段可测试）</h2>
+<h3 id="1">阶段 1：地图与地形（数据层）</h3>
+<pre><code>- BattleMap + TerrainDef
+- LevelDefinition 加地形字段
+- 离线测试：地形读取、可通行判定
+</code></pre>
+<h3 id="2">阶段 2：移动系统重构（核心）</h3>
+<pre><code>- MovementCalculator：走法模式 + 移动力 + 地形消耗
+- 补全象/士/将走法
+- 离线测试：各职业在带地形地图上的可达范围
+</code></pre>
+<h3 id="3">阶段 3：攻击系统</h3>
+<pre><code>- AttackCalculator：独立攻击范围
+- 炮的隔子机制适配
+- 离线测试：攻击范围、炮架判定
+</code></pre>
+<h3 id="4">阶段 4：回合制改造</h3>
+<pre><code>- TurnManager：火纹式单位状态机
+- GameManager 流程改造
+- 离线测试：完整回合循环
+</code></pre>
+<h3 id="5">阶段 5：胜利条件</h3>
+<pre><code>- VictoryCondition：多目标类型
+- 离线测试：各类型胜利判定
+</code></pre>
+<h3 id="6">阶段 6：渲染</h3>
+<pre><code>- 地形渲染（颜色/图标）
+- 移动/攻击范围双色高亮
+- 单位状态视觉（已行动变灰）
+</code></pre>
+<h3 id="7ai">阶段 7：AI 适配</h3>
+<pre><code>- 去硬编码，支持地形/射程
+- 火纹式&quot;移动+攻击&quot;两段决策
+</code></pre>
+<h3 id="8">阶段 8：关卡内容</h3>
+<pre><code>- 用新数据结构做 3~4 个示例关卡
+</code></pre>
+<hr />
+<h2 id="_9">九、待确认项</h2>
+<ol>
+<li><strong>河界概念是否彻底废弃？</strong>（建议：废弃，改为普通地形）</li>
+<li><strong>命中/回避/暴击是否 v1 就做？</strong>（建议：v1 只做确定性伤害，v2 再加）</li>
+<li><strong>单位朝向是否需要？</strong>（建议：不需要，简化）</li>
+<li><strong>ZOC（控制区）是否做？</strong>（建议：不做，简化）</li>
+<li><strong>增援机制是否做？</strong>（建议：阶段 8 再做）</li>
+<li><strong>地图编辑器</strong>：手动配地形数组太麻烦，是否做一个简单的编辑器工具？（建议：先用代码生成地形，后期再做编辑器）</li>
+</ol>
+<hr />
+<h2 id="_10">十、与旧系统的迁移策略</h2>
+<pre><code>1. 保留 ChessBoard 作为&quot;纯棋子容器&quot;（不含地形）
+   → 新增 BattleMap 持有地形，两者组合使用
+   → 这样 DiamondBoard 等依赖不受影响
+
+2. MoveValidator 保留旧的 GetMoves（象棋原型）作为参考
+   → 新增 MovementCalculator 走新路径
+   → 逐步迁移，不破坏现有功能
+
+3. GameManager 的 actionPoints 保留字段
+   → 新增 TurnManager 走火纹式
+   → 通过开关切换（方便对比手感）
+
+4. 关卡数据向后兼容
+   → 没有 terrainMap 的关卡默认全草地
+   → 没有 victoryType 的关卡默认 Annihilate
+</code></pre>
+<hr />
+<h2 id="_11">附：一局示例（火纹式）</h2>
+<pre><code>【第3关：夺取据点】
+地图 12×10，中央据点，四角森林
+
+════════════════════════════════
+回合 1（我方阶段）
+════════════════════════════════
+我方单位：
+  关羽（车）(2,9) 移动力3
+  张飞（马）(4,9) 移动力2
+  赵云（炮）(6,9) 移动力2
+
+玩家操作：
+  1. 选关羽 → 移动范围（蓝）：直线 3 格内
+     → 移动到 (2,6)（消耗3）
+     → 攻击范围（红）：直线无限
+     → 无敌人 → 结束关羽行动
+  2. 选张飞 → L型 2 步内 → 移动到 (3,7)
+  3. 选赵云 → 移动到 (6,7)
+  4. 结束我方阶段
+
+════════════════════════════════
+回合 1（敌方阶段）
+════════════════════════════════
+AI 单位（6 个）依次行动：
+  - 敌车推进到中央
+  - 敌马绕森林侧翼
+  - ...
+
+════════════════════════════════
+回合 2（我方阶段）
+════════════════════════════════
+玩家：
+  1. 选赵云（炮）→ 攻击范围：直线无限，需隔一子
+     → 敌车与赵云之间有我方关羽（炮架！）
+     → 点敌车 → 造成伤害 → 敌车 3-3=0 阵亡 ✓
+  2. 关羽（车）推进到据点格
+  3. 张飞护卫
+
+回合结束 → 关羽站在据点上 → 下一回合开始时判定占领 → 胜利
+</code></pre>
+</div>
+</body>
+</html>

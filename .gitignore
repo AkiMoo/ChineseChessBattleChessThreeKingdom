@@ -42,6 +42,9 @@ crashlytics-build.properties
 *.orig
 *.rej
 
+# ===================== 素材参考（不入库） =====================
+art-style-samples/
+
 # ===================== macOS =====================
 .DS_Store
 ._*

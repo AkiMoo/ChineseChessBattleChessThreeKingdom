@@ -186,7 +186,7 @@ a:hover { text-decoration: underline; }
 <blockquote>
 <p>面向：想快速理解当前代码骨架的人
 日期：2026-12-01
-状态：核心框架已跑通，538 项离线测试全绿</p>
+状态：核心框架已跑通，752 项离线测试全绿</p>
 </blockquote>
 <hr />
 <h2 id="_2">一、这游戏是什么</h2>
@@ -260,7 +260,7 @@ a:hover { text-decoration: underline; }
 │  SynergyDefinition  Roster  RunSaveData  SaveSystem          │
 └─────────────────────────────────────────────────────────────┘
 </code></pre>
-<p><strong>关键约束</strong>：纯逻辑层不依赖 UnityEngine 的运行时（只有 <code>TerrainDef</code> 用到 <code>Color</code>）。这让 538 项测试能在 <code>dotnet</code> 下秒级跑完，不用开 Unity。</p>
+<p><strong>关键约束</strong>：纯逻辑层不依赖 UnityEngine 的运行时（只有 <code>TerrainDef</code> 用到 <code>Color</code>）。这让 752 项测试能在 <code>dotnet</code> 下秒级跑完，不用开 Unity。</p>
 <h3 id="22">2.2 游戏流程状态机</h3>
 <pre><code>        ┌──────────────┐
         │  启动游戏     │
@@ -904,6 +904,10 @@ a:hover { text-decoration: underline; }
   左栏：回合 / 资源 / 气血 / 主君光环 / 单位详情 / 按钮
   中栏：棋盘（双色高亮：绿=移动范围，红=攻击范围，灰=已行动）
   右栏：双方棋子列表（含 [已行动]/[待行动] 状态标记）
+  右栏「单位详情」顶部：攻击范围图示 —— 以棋子为中心的一小块格子图（3×3 / 5×5 / 7×7）
+         · 红 ·         红 = 这一手打得到；亮红 = 那格站着敌人（能命中）
+         红 将 红       暗红 = 覆盖到了但被自己人占着；近黑 = 墙（射线在此中断）
+         · 红 ·         射线被窗口截断时，边界格朝外的边描亮色 = 还在往外延伸
   底部：操作指引 + 当前关卡的胜利条件
 </code></pre>
 <hr />
@@ -926,6 +930,7 @@ a:hover { text-decoration: underline; }
 │   ├── TurnManager.cs          ★ 火纹式回合（单位状态机）
 │   ├── MovementCalculator.cs     移动范围计算
 │   ├── AttackCalculator.cs       攻击范围计算
+│   ├── RangeDiagramModel.cs      射程图示的格子判定与取景（纯逻辑，UI 只上色）
 │   ├── MovePatterns.cs           走法模板（车马炮兵象士将）
 │   ├── TerrainDef.cs             地形定义表
 │   ├── VictoryCondition.cs       胜负条件判定（6 种）
@@ -957,12 +962,13 @@ a:hover { text-decoration: underline; }
 │   ├── SynergyDefinition.cs      羁绊定义（成员 + 效果列表）
 │   ├── SynergyEffect.cs        ★ 羁绊效果基类（6 个钩子）
 │   └── Effects/
-│       ├── TaoyuanEffect.cs      桃园结义：攻击+1，移动力+1
+│       ├── TaoyuanEffect.cs      桃园结义：攻击+1（移动力加成已去掉）
 │       ├── AttackBoostEffect.cs  攻击强化
 │       └── MoveExtendEffect.cs   走法扩展
 │
 └── UI/                         ── 流程界面 ──
     ├── GameFlowController.cs   ★ 四阶段流程状态机
+    ├── UIToolkit/RangeDiagram.cs  详情面板里的攻击范围图示（局部格子图）
     ├── LordSelectUI.cs           选主君界面
     ├── DiamondBoardUI.cs         羁绊盘布阵界面
     └── RewardPanel.cs            奖励三选一
@@ -973,7 +979,7 @@ UnityProject/Assets/Editor/
     ├── LordSelectBootstrap.cs     主君选择搭建
     └── WhiteboxAutoSetup.cs       白盒自动配置
 
-SimTest/                          538 项离线测试（dotnet，无需 Unity）
+SimTest/                          752 项离线测试（dotnet，无需 Unity）
 </code></pre>
 <p>★ = 核心文件</p>
 <hr />
@@ -1037,7 +1043,7 @@ SimTest/                          538 项离线测试（dotnet，无需 Unity）
 </tr>
 <tr>
 <td>离线测试</td>
-<td>✅ 538 项全绿</td>
+<td>✅ 752 项全绿（RuleCheck 39 项另计）</td>
 </tr>
 </tbody>
 </table>
@@ -1090,11 +1096,37 @@ SimTest/                          538 项离线测试（dotnet，无需 Unity）
 </table>
 <hr />
 <h2 id="_14">十、如何验证</h2>
-<pre><code class="language-bash">cd SimTest &amp;&amp; dotnet build &amp;&amp; dotnet run
+<h3 id="101-rulecheck">10.1 规则回归（RuleCheck）— 改规则后必须跑</h3>
+<pre><code class="language-bash">dotnet run --project SimTest/RuleCheck
 # 预期输出：
-#   结果：通过 538 / 失败 0
+#   结果：通过 39 / 失败 0
 #   全部通过 ✓
 </code></pre>
+<p>这个工程链接的是<strong>真实 <code>GameManager</code></strong>（不走替身），所以写在 <code>GameManager</code> 里的硬规则也真会被测到：
+武圣余击"原地追击 / 一手 / 不续刀"、张飞的贴身十字射界与「咆哮」、简雍「说客」减攻、
+升星数值差量与军功消耗（<code>Roster.HealthAt / AttackAt / UpgradeCost</code>）。</p>
+<h3 id="102-campaigncheck">10.2 关卡结构校验（CampaignCheck）</h3>
+<pre><code class="language-bash">dotnet run --project SimTest/CampaignCheck            # 越界 / 重叠 / 主将缺失
+dotnet run --project SimTest/CampaignCheck -- table   # 直接打印关卡总表
+</code></pre>
+<p>盘面尺寸由 <code>LevelDefinition</code> 统一夹取：<strong>列 9–16、行 10–16</strong>（<code>MinCols/MaxCols/MinRows/MaxRows</code>）。
+早期版本把列数写死为 9，故事线却按 11–16 列写坐标，结果 93 关里有 92 关的敌军/地形落到盘外被静默丢弃
+（<code>CampaignCheck</code> 报 113 处越界）。现在 4 个阵营的故事线全部通过结构校验：</p>
+<pre><code class="language-bash"># 预期输出：结果：0 个错误，2 个提醒
+# 2 条提醒是「甘露寺脱身」「麦城突围」名额 5→4 的剧情性收缩，属已知并接受
+</code></pre>
+<blockquote>
+<p><strong>待办</strong>：93 关的盘面尺寸还没逐关校准（目前是"能放下就放过"）。按取舍，关卡尺寸留到
+逐关调整时再定，不再做一次性机械缩放。</p>
+</blockquote>
+<h3 id="103-simtest">10.3 SimTest（离线回归套件）</h3>
+<pre><code class="language-bash">cd SimTest &amp;&amp; dotnet run
+# 预期输出：结果：通过 752 / 失败 0
+</code></pre>
+<p>这套断言覆盖布子/走子/攻击/地形/AI/羁绊/关卡数据/图示取景等 752 项，已经按当前规则全量重写
+（车正交 1 格、士斜 1 格+锚定、象两跳田字、炮 3 格隔子、兵十字、盘面 9–16 列等）。
+它和 10.1 的 RuleCheck 分工不同：RuleCheck 盯"规则本身"（走真实 <code>GameManager</code>），
+SimTest 盯"数值与几何"（走纯函数）。两个都绿才算改完规则。</p>
 <p>Unity 侧打开工程后，<code>read_lints</code> 应无 error/warning。</p>
 <p>首次运行需执行菜单 <strong>工具 → 武侠象棋 → 生成基础数据</strong>。</p>
 </div>

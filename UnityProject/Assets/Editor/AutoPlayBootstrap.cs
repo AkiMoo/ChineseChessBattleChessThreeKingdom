@@ -210,6 +210,11 @@ public static class AutoPlayBootstrap
         rewardGo.transform.SetParent(root.transform, false);
         rewardGo.AddComponent<RewardPanel>();
 
+        // 结局面板
+        var endingGo = new GameObject("EndingPanel");
+        endingGo.transform.SetParent(root.transform, false);
+        endingGo.AddComponent<EndingPanel>();
+
         // 战斗面板：复用场景里已有的 GameManager + GameUI
         var battleGo = new GameObject("BattlePanel");
         battleGo.transform.SetParent(root.transform, false);
@@ -229,6 +234,7 @@ public static class AutoPlayBootstrap
         flow.deployPanel = deployGo;
         flow.battlePanel = battleGo;
         flow.rewardPanel = rewardGo;
+        flow.endingPanel = endingGo;
         flow.availableLords = lords;
         flow.levelSequence = orderedLevels;
 

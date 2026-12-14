@@ -17,10 +17,10 @@ MonoBehaviour:
   rarity: 2
   description: "\u6B66\u5723\u5173\u4E91\u957F\uFF0C\u4E49\u8584\u4E91\u5929\u3002"
   archetype: 0
-  baseHealth: 3
-  baseAttack: 3
+  baseHealth: 4
+  baseAttack: 2
   skillName: "\u6B66\u5723"
-  skillDescription: "\u51FB\u6740\u654C\u65B9\u540E\uFF0C\u672C\u56DE\u5408\u653B\u51FB\u8303\u56F4+1\u3002"
+  skillDescription: "\u51FB\u6740\u654C\u65B9\u540E\uFF0C\u53EF\u518D\u653B\u51FB\u4E00\u6B21\u6B63\u4EA4\u5341\u5B57 2 \u683C\u5185\u7684\u4E00\u540D\u654C\u519B\u3002"
   skillType: 0
   skillCost: 0
   skillLogic: {fileID: 0}

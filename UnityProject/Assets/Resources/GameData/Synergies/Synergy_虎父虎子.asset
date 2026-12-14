@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 591423f1557d8442ab7a84dac1953510, type: 3}
+  m_Name: "Synergy_\u864e\u7236\u864e\u5b50"
+  m_EditorClassIdentifier:
+  synergyName: "\u864e\u7236\u864e\u5b50"
+  description: "\u77db\u8fd8\u662f\u90a3\u6746\u77db\u3002"
+  icon: {fileID: 0}
+  faction: 0
+  requiredCharacters:
+  - {fileID: 11400000, guid: 7b0fd737866df4957b5db73e493915ed, type: 2}
+  - {fileID: 11400000, guid: 63c7aa46721053d59f81fc3231113220, type: 2}
+  requireAdjacent: 1
+  requireAdjacentToLord: 0
+  effects:
+  - {fileID: 11400000, guid: 9dcfd749859e42f48e575b2b202b3916, type: 2}
+  highlightColor: {r: 0.95, g: 0.78, b: 0.3, a: 1}

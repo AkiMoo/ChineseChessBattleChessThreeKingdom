@@ -22,6 +22,32 @@ namespace WuxiaChess.Whitebox
             public bool CanUpgrade => star < def.maxStar;
             /// <summary>当前星级下的属性倍率。</summary>
             public float Scale => Mathf.Pow(def.starScale, star - 1);
+
+            /// <summary>
+            /// 升一星要花多少军功：★1→★2 要 2 点，★2→★3 要 4 点（star × 2）。
+            ///
+            /// 旧版升星是白送的奖励卡，三选一里永远是最优解（等于每关必升），
+            /// 现在有了价格，玩家才真的要在"升星 vs 招新"之间做取舍。
+            /// </summary>
+            public int UpgradeCost => star * 2;
+
+            /// <summary>该星级的实际气血（与 ChessPiece 生成时的算法**必须一致**）。</summary>
+            public static int HealthAt(CharacterDefinition def, int star)
+            {
+                if (def == null) return 1;
+                if (star <= 1) return Mathf.Max(1, def.baseHealth);
+                float scale = Mathf.Pow(def.starScale, star - 1);
+                return Mathf.Max(1, Mathf.RoundToInt(def.baseHealth * scale));
+            }
+
+            /// <summary>该星级的实际攻击（同上，与 ChessPiece 生成时一致）。</summary>
+            public static int AttackAt(CharacterDefinition def, int star)
+            {
+                if (def == null) return 1;
+                if (star <= 1) return Mathf.Max(1, def.baseAttack);
+                float scale = Mathf.Pow(def.starScale, star - 1);
+                return Mathf.Max(1, Mathf.RoundToInt(def.baseAttack * scale));
+            }
         }
 
         public List<Entry> entries = new List<Entry>();

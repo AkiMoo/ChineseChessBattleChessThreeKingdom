@@ -475,10 +475,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0e052f8ae38964312a0de2041bfefb12, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  leftMarginRatio: 0.15
-  rightMarginRatio: 0.15
+  leftMarginRatio: 0.185
+  rightMarginRatio: 0.21
   bottomMarginRatio: 0.08
   padding: 0.8
+  horizontalPadding: 0.15
+  targetCellPixels: 120
+  maxCellPixels: 240
+  wheelZoomStep: 0.85
+  allowWheelZoom: 1
+  maxZoom: 2.5
+  followSpeed: 7
+  zoomSpeed: 12
+  allowDrag: 1
+  dragThresholdPixels: 8
+  panMargin: 0
+  startOverview: 0
 --- !u!1 &2039863786
 GameObject:
   m_ObjectHideFlags: 0

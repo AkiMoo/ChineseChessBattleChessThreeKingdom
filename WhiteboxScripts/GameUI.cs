@@ -31,6 +31,14 @@ namespace WuxiaChess.Whitebox
         VisualElement playerPieceList, enemyPieceList;
         Label lblDetail;
 
+        // 战前布阵
+        VisualElement rightNormal;      // 正式回合用的右栏内容
+        VisualElement deployBox;        // 布阵阶段的右栏内容
+        VisualElement deployList;       // 待上阵托盘
+        Label lblDeployInfo;
+        Label lblDeployDetail;          // 布阵阶段的"单位详情"（右侧正式回合用的 lblDetail 此时是隐藏的）
+        Button confirmDeployBtn;
+
         Label hintText;
         Button endTurnBtn, skillBtn, waitBtn;
 
@@ -437,36 +445,138 @@ namespace WuxiaChess.Whitebox
             panel.style.flexDirection = FlexDirection.Column;
             panel.style.flexShrink = 0;
 
+            // 两块内容互斥：战前布阵显示待上阵托盘，正式回合显示棋子列表
+            deployBox = BuildDeployBox();
+            panel.Add(deployBox);
+
+            rightNormal = new VisualElement();
+            rightNormal.style.flexGrow = 1;
+            rightNormal.style.flexDirection = FlexDirection.Column;
+            panel.Add(rightNormal);
+
             // 我方棋子
-            panel.Add(UIStyles.MakeSectionTitle("我 方 棋 子", UIStyles.AccentGold));
+            rightNormal.Add(UIStyles.MakeSectionTitle("我 方 棋 子", UIStyles.AccentGold));
             var legend = UIStyles.MakeText("· 待命   ▶ 待行动   ✓ 已行动", 13, UIStyles.TextDim);
-            panel.Add(legend);
+            rightNormal.Add(legend);
 
             var playerScroll = MakeScroll(150);
             playerPieceList = new VisualElement();
             playerPieceList.style.flexDirection = FlexDirection.Column;
             playerScroll.Add(playerPieceList);
-            panel.Add(playerScroll);
+            rightNormal.Add(playerScroll);
 
             // 敌方棋子
-            panel.Add(UIStyles.MakeSectionTitle("敌 方 棋 子", UIStyles.AccentRed));
+            rightNormal.Add(UIStyles.MakeSectionTitle("敌 方 棋 子", UIStyles.AccentRed));
             var enemyScroll = MakeScroll(150);
             enemyPieceList = new VisualElement();
             enemyPieceList.style.flexDirection = FlexDirection.Column;
             enemyScroll.Add(enemyPieceList);
-            panel.Add(enemyScroll);
+            rightNormal.Add(enemyScroll);
 
             // 单位详情
-            panel.Add(UIStyles.MakeDivider());
-            panel.Add(UIStyles.MakeSectionTitle("单 位 详 情", UIStyles.AccentGold));
+            rightNormal.Add(UIStyles.MakeDivider());
+            rightNormal.Add(UIStyles.MakeSectionTitle("单 位 详 情", UIStyles.AccentGold));
 
             var detailScroll = MakeScroll(-1);   // flex-grow 占满剩余
             lblDetail = UIStyles.MakeText("", 15);
             lblDetail.style.whiteSpace = WhiteSpace.Normal;
             detailScroll.Add(lblDetail);
-            panel.Add(detailScroll);
+            rightNormal.Add(detailScroll);
 
             return panel;
+        }
+
+        /// <summary>战前布阵的右栏：待上阵托盘 + 自动布阵/全部撤回/出战。</summary>
+        VisualElement BuildDeployBox()
+        {
+            var box = new VisualElement();
+            box.style.flexGrow = 1;
+            box.style.flexDirection = FlexDirection.Column;
+            box.style.display = DisplayStyle.None;
+
+            box.Add(UIStyles.MakeSectionTitle("战 前 布 阵", UIStyles.AccentBlue));
+
+            lblDeployInfo = UIStyles.MakeText("", 14, UIStyles.TextDim);
+            lblDeployInfo.style.whiteSpace = WhiteSpace.Normal;
+            box.Add(lblDeployInfo);
+
+            box.Add(UIStyles.MakeDivider());
+            box.Add(UIStyles.MakeSectionTitle("待 上 阵", UIStyles.AccentGold));
+
+            var scroll = MakeScroll(-1);   // 占满剩余高度，按钮留在底部
+            deployList = new VisualElement();
+            deployList.style.flexDirection = FlexDirection.Column;
+            scroll.Add(deployList);
+            box.Add(scroll);
+
+            // 布阵阶段也要能看详情：点棋盘上的敌方棋子 → 职业/走法/射程（命名角色光看名字看不出棋职）
+            box.Add(UIStyles.MakeDivider());
+            box.Add(UIStyles.MakeSectionTitle("单 位 详 情", UIStyles.AccentGold));
+            var detailBox = MakeScroll(230);
+            lblDeployDetail = UIStyles.MakeText("", 14, UIStyles.TextDim);
+            lblDeployDetail.style.whiteSpace = WhiteSpace.Normal;
+            detailBox.Add(lblDeployDetail);
+            box.Add(detailBox);
+
+            box.Add(UIStyles.MakeButton("自动布阵 ⟳", () => GameManager.Instance?.AutoDeploy(), primary: false));
+            box.Add(UIStyles.MakeButton("全部撤回 ↺", () => GameManager.Instance?.RecallAll(), primary: false));
+
+            confirmDeployBtn = UIStyles.MakeButton("出 战 ✔", OnConfirmDeployClicked);
+            box.Add(confirmDeployBtn);
+
+            return box;
+        }
+
+        void OnConfirmDeployClicked()
+        {
+            var gm = GameManager.Instance;
+            if (gm == null) return;
+            if (!gm.ConfirmDeployment()) return;
+            UpdateUI();
+        }
+
+        /// <summary>刷新待上阵托盘（每个棋子一行，点一下挑中）。</summary>
+        void FillDeployList(GameManager gm)
+        {
+            if (deployList == null) return;
+            deployList.Clear();
+
+            if (gm.DeployReserve.Count == 0)
+            {
+                var done = UIStyles.MakeText("已全部上阵 → 点「出战 ✔」开始", 15, UIStyles.AccentGreen);
+                done.style.whiteSpace = WhiteSpace.Normal;
+                deployList.Add(done);
+                return;
+            }
+
+            foreach (var p in gm.DeployReserve)
+            {
+                var piece = p;
+                bool picked = gm.DeployPick == piece;
+
+                var row = new VisualElement();
+                row.style.flexDirection = FlexDirection.Row;
+                row.SetPadding(6, 6, 6, 6);
+                row.style.marginBottom = 3;
+                row.SetRadius(4);
+                row.style.backgroundColor = picked
+                    ? new Color(0.95f, 0.78f, 0.30f, 0.28f)
+                    : new Color(1f, 1f, 1f, 0.05f);
+                row.RegisterCallback<ClickEvent>(_ => gm.PickReserve(piece));
+
+                var nameLbl = UIStyles.MakeText(picked ? $"▸ {piece.displayName}" : piece.displayName, 16,
+                    picked ? UIStyles.AccentGold : UIStyles.TextLight);
+                nameLbl.style.flexGrow = 1;
+                row.Add(nameLbl);
+
+                var statLbl = UIStyles.MakeText(
+                    $"{UIStyles.ArchetypeName(piece.archetype)} 攻{piece.baseAttack} 血{piece.maxHealth}",
+                    13, UIStyles.TextDim);
+                statLbl.style.flexShrink = 0;
+                row.Add(statLbl);
+
+                deployList.Add(row);
+            }
         }
 
         /// <summary>创建可滚动区域。height &lt; 0 表示弹性占满剩余空间。</summary>
@@ -507,13 +617,31 @@ namespace WuxiaChess.Whitebox
                 }
             }
 
-            lblTurn.text  = $"第 {gm.turnNumber} 回合";
-            lblPhase.text = gm.phase == TurnPhase.Player ? "● 你的行动阶段" : "● 敌方行动阶段";
-            lblPhase.style.color = gm.phase == TurnPhase.Player ? UIStyles.AccentGold : UIStyles.AccentRed;
+            bool deploying = gm.IsDeploying;
+
+            lblTurn.text = deploying ? "战 前 准 备" : $"第 {gm.turnNumber} 回合";
+            if (deploying)
+            {
+                lblPhase.text = "● 布阵阶段";
+                lblPhase.style.color = UIStyles.AccentBlue;
+            }
+            else
+            {
+                lblPhase.text = gm.phase == TurnPhase.Player ? "● 你的行动阶段" : "● 敌方行动阶段";
+                lblPhase.style.color = gm.phase == TurnPhase.Player ? UIStyles.AccentGold : UIStyles.AccentRed;
+            }
 
             int pending = gm.actionPoints;
-            lblActionPoints.text = $"待行动单位 {pending}";
-            lblActionPoints.style.color = pending > 0 ? UIStyles.AccentGold : UIStyles.TextDim;
+            if (deploying)
+            {
+                lblActionPoints.text = $"已上阵 {gm.DeployedCount} 人";
+                lblActionPoints.style.color = UIStyles.AccentBlue;
+            }
+            else
+            {
+                lblActionPoints.text = $"待行动单位 {pending}";
+                lblActionPoints.style.color = pending > 0 ? UIStyles.AccentGold : UIStyles.TextDim;
+            }
 
             lblQiBlood.text = $"我方总气血 {gm.playerQiBlood}";
             lblQiBlood.style.color = gm.playerQiBlood > gm.aiQiBlood ? UIStyles.AccentGreen
@@ -531,9 +659,32 @@ namespace WuxiaChess.Whitebox
                 lblLordAura.text = "（无主君）";
             }
 
-            // 右栏棋子列表
-            FillPieceList(playerPieceList, gm, Camp.Player);
-            FillPieceList(enemyPieceList, gm, Camp.AI);
+            // 右栏：布阵托盘 / 棋子列表 二选一
+            if (deployBox != null)
+                deployBox.style.display = deploying ? DisplayStyle.Flex : DisplayStyle.None;
+            if (rightNormal != null)
+                rightNormal.style.display = deploying ? DisplayStyle.None : DisplayStyle.Flex;
+
+            if (deploying)
+            {
+                FillDeployList(gm);
+
+                if (lblDeployInfo != null)
+                {
+                    string limitTxt = gm.DeploySlotLimit > 0 ? gm.DeploySlotLimit.ToString() : "不限";
+                    lblDeployInfo.text = $"已上阵 {gm.DeployedCount} 人（上限 {limitTxt}）　待上阵 {gm.DeployReserve.Count} 人\n" +
+                                         "点下面挑一个棋子 → 点棋盘蓝色区放下；点已上阵的我方棋子可收回；" +
+                                         "点棋盘上任意棋子可在下方查看职业/走法/射程。";
+                }
+                if (confirmDeployBtn != null)
+                    confirmDeployBtn.SetEnabled(gm.CanConfirmDeployment);
+            }
+            else
+            {
+                // 右栏棋子列表
+                FillPieceList(playerPieceList, gm, Camp.Player);
+                FillPieceList(enemyPieceList, gm, Camp.AI);
+            }
 
 
             // 底部提示
@@ -566,6 +717,23 @@ namespace WuxiaChess.Whitebox
             }
 
             hintText.style.color = UIStyles.TextLight;
+
+            // 战前布阵
+            if (gm.IsDeploying)
+            {
+                var pick = gm.DeployPick;
+                if (pick != null)
+                {
+                    hintText.text = $"已挑中「{pick.displayName}」→ 点棋盘蓝格放置　│　再点它一次取消";
+                    hintText.style.color = UIStyles.AccentGold;
+                }
+                else
+                {
+                    hintText.text = "布阵阶段：点右侧「待上阵」挑棋子 → 点蓝格放下　│　点棋盘上的棋子可查看职业/走法/射程　│　摆好后点「出 战 ✔」";
+                    hintText.style.color = UIStyles.AccentBlue;
+                }
+                return;
+            }
 
             if (gm.phase == TurnPhase.Player)
             {
@@ -600,7 +768,8 @@ namespace WuxiaChess.Whitebox
                 {
                     var sel = gm.GetSelected();
                     string moveHint = sel == null ? "" : $"　已选「{sel.displayName}」";
-                    hintText.text = $"点击棋子选中 → 点绿格移动 → 点红框敌人攻击（或待机）{moveHint}　│　目标：{VictoryHint(gm)}";
+                    hintText.text = $"点击棋子选中 → 点绿格移动 → 点红框敌人攻击（或待机）{moveHint}"
+                                  + $"　│　目标：{VictoryHint(gm)}　│　滚轮缩放 · 按住拖动移视角 · Tab 全盘";
                 }
             }
             else
@@ -678,8 +847,20 @@ namespace WuxiaChess.Whitebox
 
             if (gm.Board == null)
             {
-                lblDetail.text = "载入中…";
-                lblDetail.style.color = UIStyles.TextDim;
+                SetDetail("载入中…", UIStyles.TextDim);
+                return;
+            }
+
+            // 布阵阶段：先看"点开的棋子"（多半是敌方角色），再看"托盘里挑中的棋子"
+            if (gm.IsDeploying)
+            {
+                var watching = gm.GetInspected();
+                if (watching != null) { FillInspectDetail(gm, watching, true); return; }
+
+                var pick = gm.DeployPick;
+                if (pick != null) { FillInspectDetail(gm, pick, false); return; }
+
+                SetDetail("布阵：点托盘挑子放下，点棋盘上的棋子查看职业/走法/射程", UIStyles.TextDim);
                 return;
             }
 
@@ -689,23 +870,22 @@ namespace WuxiaChess.Whitebox
                 var inspected = gm.GetInspected();
                 if (inspected != null)
                 {
-                    FillEnemyDetail(gm, inspected);
+                    FillInspectDetail(gm, inspected, true);
                     return;
                 }
 
-                lblDetail.text = "选中一个单位查看详情与战斗预览";
-                lblDetail.style.color = UIStyles.TextDim;
+                SetDetail("选中一个单位查看详情与战斗预览", UIStyles.TextDim);
                 return;
             }
 
-            lblDetail.style.color = UIStyles.TextLight;
             var sb = new StringBuilder();
             var def = sel.characterDef;
 
-            // ① 基础信息
+            // ① 基础信息（职业写中文：格子上的名字是角色名，看不出棋职）
             string faction = def != null ? UIStyles.FactionName(def.faction) : "";
-            sb.AppendLine($"{sel.displayName}  {sel.archetype} {faction}");
-            sb.AppendLine($"攻 {gm.GetEffectiveAttack(sel)}　移动 {sel.EffectiveMoveRange}　血 {sel.currentHealth}/{sel.maxHealth}");
+            sb.AppendLine($"{sel.displayName}　【{PieceInfo.ArchetypeName(sel.archetype)}·{PieceInfo.KindText(sel.archetype)}】　{faction}".TrimEnd());
+            sb.AppendLine($"攻 {gm.GetEffectiveAttack(sel)}　移动 {sel.EffectiveMoveRange} 格　血 {sel.currentHealth}/{sel.maxHealth}");
+            sb.AppendLine($"攻击距离 {PieceInfo.RangeText(sel.archetype)}　打得到 {gm.GetAttackRangeCells(sel).Count} 格");
 
             // ② 技能
             if (def != null && !string.IsNullOrEmpty(def.skillName))
@@ -756,39 +936,72 @@ namespace WuxiaChess.Whitebox
                 sb.AppendLine("（当前无可攻击目标）");
             }
 
-            lblDetail.text = sb.ToString();
+            SetDetail(sb.ToString(), UIStyles.TextLight);
         }
 
         /// <summary>
-        /// 刷新"查看敌方单位"面板：只读展示它的属性、移动范围与能打到我方谁，
-        /// 用来在敌方行动前预判威胁（不消耗行动，也不能操作它）。
+        /// 详情面板有两个实例：正式回合在右栏底部（lblDetail），布阵阶段在托盘下方（lblDeployDetail）。
+        /// 同一份文字两边都写，只有当前显示的那个看得见 —— 省得每个调用点都判断阶段。
         /// </summary>
-        void FillEnemyDetail(GameManager gm, ChessPiece enemy)
+        void SetDetail(string text, Color color)
         {
-            lblDetail.style.color = UIStyles.TextLight;
+            if (lblDetail != null)
+            {
+                lblDetail.text = text;
+                lblDetail.style.color = color;
+            }
+            if (lblDeployDetail != null)
+            {
+                lblDeployDetail.text = text;
+                lblDeployDetail.style.color = color;
+            }
+        }
 
+        /// <summary>
+        /// 刷新"查看单位"面板（只读）：职业、走法、攻击方式、攻击距离、范围格数。
+        /// 两个场合都靠它：
+        ///   ① 布阵时点棋盘上的敌方棋子 —— 命名角色格子上只写人名，
+        ///      不看这块根本不知道它是车还是马、能打多远；
+        ///   ② 战斗中点敌方 —— 预判它下一步能走到哪、能打到谁。
+        /// onBoard=false 用于托盘里还没上阵的棋子（没有格子，就不算格数）。
+        /// </summary>
+        void FillInspectDetail(GameManager gm, ChessPiece p, bool onBoard)
+        {
             var sb = new StringBuilder();
-            var def = enemy.characterDef;
+            var def = p.characterDef;
             string faction = def != null ? UIStyles.FactionName(def.faction) : "";
+            string tag = gm.IsDeploying ? (p.camp == Camp.Player ? "布阵·待上阵" : "布阵·查看敌方")
+                                        : (p.camp == Camp.Player ? "查看" : "查看敌方");
 
-            sb.AppendLine($"【查看敌方】{enemy.displayName}  {enemy.archetype} {faction}");
-            sb.AppendLine($"攻 {gm.GetEffectiveAttack(enemy)}　移动 {enemy.EffectiveMoveRange}　血 {enemy.currentHealth}/{enemy.maxHealth}");
+            sb.AppendLine($"【{tag}】{p.displayName}　{faction}".TrimEnd());
+            sb.AppendLine($"职业 {PieceInfo.ArchetypeName(p.archetype)}（{PieceInfo.KindText(p.archetype)}）　"
+                          + $"攻 {gm.GetEffectiveAttack(p)}　移动 {p.EffectiveMoveRange} 格　血 {p.currentHealth}/{p.maxHealth}");
+            sb.AppendLine($"走法：{PieceInfo.MoveStyle(p.archetype)}");
+            sb.AppendLine($"攻击：{PieceInfo.AttackStyle(p.archetype)}");
+            sb.AppendLine($"攻击距离 {PieceInfo.RangeText(p.archetype)}");
+
+            if (onBoard && gm.Board != null && gm.Board.IsValid(p.coord))
+            {
+                sb.AppendLine($"打得到 {gm.GetAttackRangeCells(p).Count} 格　可走到 {gm.GetMoveTargets(p).Count} 格");
+            }
 
             if (def != null && !string.IsNullOrEmpty(def.skillName))
                 sb.AppendLine($"【{def.skillName}】{def.skillDescription}");
 
-            if (gm.Map != null)
+            if (onBoard && gm.Map != null && gm.Board != null && gm.Board.IsValid(p.coord))
             {
-                var t = gm.Map.GetTerrainDef(enemy.coord);
+                var t = gm.Map.GetTerrainDef(p.coord);
                 sb.AppendLine($"所在 {t.type}　防{t.defenseBonus} 闪{t.evadeBonus}%");
             }
 
-            // 移动范围
-            int moveCount = gm.GetMoveTargets(enemy).Count;
-            sb.AppendLine($"— 移动范围 — 可走到 {moveCount} 格");
+            // 能打到我方谁（布阵阶段我方还没上人，不显示这块）
+            if (!onBoard || gm.IsDeploying)
+            {
+                SetDetail(sb.ToString(), UIStyles.TextLight);
+                return;
+            }
 
-            // 能打到我方谁
-            var targets = gm.GetAttackTargets(enemy);
+            var targets = gm.GetAttackTargets(p);
             if (targets.Count > 0)
             {
                 sb.AppendLine("— 可攻击我方 —");
@@ -803,7 +1016,7 @@ namespace WuxiaChess.Whitebox
                     var vTerrain = gm.Map != null ? gm.Map.GetTerrainDef(victim.coord) : null;
                     int defBonus = vTerrain != null ? vTerrain.defenseBonus : 0;
                     int evade = vTerrain != null ? vTerrain.evadeBonus : 0;
-                    int dmg = Mathf.Max(1, gm.GetEffectiveAttack(enemy) - defBonus);
+                    int dmg = Mathf.Max(1, gm.GetEffectiveAttack(p) - defBonus);
                     string mark = victim.currentHealth <= dmg ? "危险" : "受创";
 
                     sb.AppendLine($"→ {victim.displayName} 伤{dmg}({mark})  我血{victim.currentHealth} 防{defBonus} 闪{evade}%");
@@ -814,7 +1027,7 @@ namespace WuxiaChess.Whitebox
                 sb.AppendLine("（当前打不到我方任何单位）");
             }
 
-            lblDetail.text = sb.ToString();
+            SetDetail(sb.ToString(), UIStyles.TextLight);
         }
 
         /// <summary>本关胜利条件文字。</summary>

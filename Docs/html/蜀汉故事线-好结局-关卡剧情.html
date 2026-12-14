@@ -1,0 +1,1374 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>蜀汉故事线「好结局版」关卡剧情文档</title>
+<style>
+:root {
+  --bg: #faf9f6;
+  --fg: #2c2a26;
+  --muted: #6b665e;
+  --border: #e0ddd5;
+  --accent: #a8763e;
+  --code-bg: #f2f0eb;
+  --table-head: #f0ede6;
+  --quote-bg: #f6f3ec;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: -apple-system, "PingFang SC", "Hiragino Sans GB",
+               "Microsoft YaHei", "Helvetica Neue", sans-serif;
+  font-size: 16px;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* 正文容器 */
+.container {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 56px 32px 120px;
+}
+
+/* 标题 */
+h1 {
+  font-size: 2.1em;
+  font-weight: 700;
+  margin: 0 0 0.6em;
+  padding-bottom: 0.4em;
+  border-bottom: 3px solid var(--accent);
+  letter-spacing: -0.01em;
+}
+
+h2 {
+  font-size: 1.55em;
+  font-weight: 700;
+  margin: 2.2em 0 0.7em;
+  padding-left: 0.55em;
+  border-left: 5px solid var(--accent);
+  letter-spacing: -0.01em;
+}
+
+h3 {
+  font-size: 1.2em;
+  font-weight: 600;
+  margin: 1.8em 0 0.6em;
+  color: #3d3a34;
+}
+
+h4 {
+  font-size: 1.05em;
+  font-weight: 600;
+  margin: 1.4em 0 0.5em;
+  color: var(--muted);
+}
+
+/* 段落与列表 */
+p { margin: 0.9em 0; }
+
+ul, ol { margin: 0.9em 0; padding-left: 1.6em; }
+li { margin: 0.35em 0; }
+li > ul, li > ol { margin: 0.3em 0; }
+
+/* 引用块 */
+blockquote {
+  margin: 1.2em 0;
+  padding: 0.85em 1.2em;
+  background: var(--quote-bg);
+  border-left: 4px solid var(--accent);
+  border-radius: 0 6px 6px 0;
+  color: #4a463f;
+}
+blockquote p { margin: 0.35em 0; }
+
+/* 行内代码 */
+code {
+  font-family: "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  font-size: 0.87em;
+  background: var(--code-bg);
+  padding: 0.15em 0.42em;
+  border-radius: 4px;
+  color: #8a4b2a;
+  border: 1px solid var(--border);
+}
+
+/* 代码块 */
+pre {
+  margin: 1.2em 0;
+  padding: 18px 20px;
+  background: #f7f5f0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow-x: auto;
+  line-height: 1.5;
+}
+pre code {
+  background: none;
+  border: none;
+  padding: 0;
+  color: #3a3730;
+  font-size: 13px;
+  white-space: pre;
+}
+
+/* 表格 */
+table {
+  width: 100%;
+  margin: 1.3em 0;
+  border-collapse: collapse;
+  font-size: 0.94em;
+  background: #fff;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+}
+thead { background: var(--table-head); }
+th {
+  text-align: left;
+  font-weight: 600;
+  padding: 11px 14px;
+  border-bottom: 2px solid var(--border);
+  white-space: nowrap;
+}
+td {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:hover { background: #fbfaf7; }
+
+/* 分隔线 */
+hr {
+  margin: 2.5em 0;
+  border: none;
+  height: 1px;
+  background: var(--border);
+}
+
+/* 链接 */
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+/* 顶部返回栏 */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: rgba(250, 249, 246, 0.92);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border);
+  padding: 10px 32px;
+  font-size: 0.86em;
+  color: var(--muted);
+}
+
+/* 窄屏 */
+@media (max-width: 720px) {
+  .container { padding: 32px 18px 80px; }
+  body { font-size: 15px; }
+  pre { font-size: 12px; }
+  table { font-size: 0.85em; }
+}
+</style>
+</head>
+<body>
+<div class="topbar"><a href="index.html">📖 文档索引</a> <span style="opacity:.35">·</span> <a href="规则总纲.html">规则总纲</a> <span style="opacity:.35">·</span> <a href="角色与关卡数据总览.html">角色与关卡数据总览</a> <span style="opacity:.35">·</span> <a href="蜀汉故事线-好结局-关卡剧情.html">蜀汉故事线-好结局-关卡剧情</a></div>
+<div class="container">
+<h1 id="_1">蜀汉故事线「好结局版」关卡剧情文档</h1>
+<blockquote>
+<p>用途：交给 CodeBuddy 实现 <code>ShuCampaign.cs</code> 的 33 回关卡与剧情，以及结局面板。
+依据：毛本《三国演义》叙事顺序。前 25 回基本沿史实，第 30 回「五丈原」起分叉为 IF 线。
+核心原则：先让玩家亲身经历蜀汉的全部失去（关羽、夷陵、街亭），再把「五丈原续命」作为全篇最低点与转折点；后面三回是挣来的翻盘。</p>
+</blockquote>
+<hr />
+<h2 id="_2">一、总体结构</h2>
+<p>四幕、33 回：</p>
+<table>
+<thead>
+<tr>
+<th>幕</th>
+<th>回数</th>
+<th>年代</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>第一幕 · 逐鹿</td>
+<td>1–9</td>
+<td>184–200</td>
+<td>桃园起兵 → 徐州 → 许都 → 千里走单骑</td>
+</tr>
+<tr>
+<td>第二幕 · 立业</td>
+<td>10–22</td>
+<td>200–219</td>
+<td>依附刘表 → 三顾 → 赤壁 → 取荆益 → 汉中</td>
+</tr>
+<tr>
+<td>第三幕 · 坠落</td>
+<td>23–25</td>
+<td>219–222</td>
+<td>水淹七军 → 败走麦城 → 夷陵</td>
+</tr>
+<tr>
+<td>第四幕 · 逆转</td>
+<td>26–33</td>
+<td>225–236</td>
+<td>南中 → 北伐 → 五丈原续命 → 反攻 → 还于旧都</td>
+</tr>
+</tbody>
+</table>
+<p>结局路线：<strong>洛阳城破 → 曹叡出降 → 司马懿自尽 → 刘禅还都 → 孙权归附 → 天下一统</strong>，不另打东吴。</p>
+<hr />
+<h2 id="_3">二、全局约定</h2>
+<ul>
+<li>坐标：<code>row 0</code> 是敌方一侧，<code>row = rows-1</code> 是我方布阵区；地形/敌人都按 <code>(col, row)</code> 书写。</li>
+<li>关卡工厂：统一使用 <code>CampaignKit.Make / Set / SetRect / WallAcross / RiverAcross / RiverBand / Fortress / Stronghold / EscortGoal / Add / AddHero / Reward / Final</code>。</li>
+<li><code>DefeatBoss</code> 关卡由 <code>CampaignKit.Chapter()</code> 自动标记主将：<code>enemyLeader</code> 必须与某个 <code>AddHero</code> 的名字完全一致，否则会退化成「取最靠敌方底线的具名敌将」。</li>
+<li><code>Reward()</code> 只收真实资产；本文档第 4 节列出的新角色必须先落地成资产，否则奖励会被静默跳过。</li>
+<li>只有最后一回（洛阳）调用 <code>Final(lv)</code>；五丈原不再是最终关。</li>
+<li>章回号用「第一回 … 第三十三回」；年份沿用现有格式（如「建安十三年 208」）。</li>
+</ul>
+<hr />
+<h2 id="_4">三、章回总表</h2>
+<table>
+<thead>
+<tr>
+<th>回</th>
+<th>章回</th>
+<th>年份</th>
+<th>敌方主将</th>
+<th>胜利条件</th>
+<th>棋盘 / 上阵</th>
+<th>通关奖励</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>桃园结义</td>
+<td>中平元年 184</td>
+<td>黄巾渠帅</td>
+<td>歼灭</td>
+<td>9×10 / 3</td>
+<td>简雍、陈到</td>
+</tr>
+<tr>
+<td>2</td>
+<td>三英战吕布</td>
+<td>初平元年 190</td>
+<td>吕布</td>
+<td>歼灭</td>
+<td>13×11 / 4</td>
+<td>关羽、张飞</td>
+</tr>
+<tr>
+<td>3</td>
+<td>磐河遇子龙</td>
+<td>初平二年 191</td>
+<td>文丑</td>
+<td>斩首</td>
+<td>13×11 / 4</td>
+<td>赵云</td>
+</tr>
+<tr>
+<td>4</td>
+<td>三让徐州</td>
+<td>兴平元年 194</td>
+<td>夏侯惇</td>
+<td>防守 8 回合</td>
+<td>13×12 / 4</td>
+<td>糜竺、孙乾</td>
+</tr>
+<tr>
+<td>5</td>
+<td>徐州之变</td>
+<td>建安元年 196</td>
+<td>吕布</td>
+<td>存活 8 回合</td>
+<td>13×11 / 4</td>
+<td>糜竺、孙乾</td>
+</tr>
+<tr>
+<td>6</td>
+<td>白门楼</td>
+<td>建安三年 198</td>
+<td>吕布</td>
+<td>斩首</td>
+<td>14×12 / 4</td>
+<td>关羽、张飞</td>
+</tr>
+<tr>
+<td>7</td>
+<td>许都风云</td>
+<td>建安四年 199</td>
+<td>车胄</td>
+<td>斩首</td>
+<td>12×11 / 4</td>
+<td>关羽、张飞</td>
+</tr>
+<tr>
+<td>8</td>
+<td>土山约三事</td>
+<td>建安五年 200</td>
+<td>夏侯惇</td>
+<td>防守 8 回合</td>
+<td>13×12 / 4</td>
+<td>关羽</td>
+</tr>
+<tr>
+<td>9</td>
+<td>千里走单骑</td>
+<td>建安五年 200</td>
+<td>蔡阳</td>
+<td>斩首</td>
+<td>11×10 / 4</td>
+<td>关羽、周仓、关平</td>
+</tr>
+<tr>
+<td>10</td>
+<td>汝南游击</td>
+<td>建安五年 200</td>
+<td>曹军偏师</td>
+<td>存活 8 回合</td>
+<td>13×11 / 4</td>
+<td>赵云</td>
+</tr>
+<tr>
+<td>11</td>
+<td>跃马檀溪</td>
+<td>建安十二年 207</td>
+<td>蔡瑁</td>
+<td>存活 8 回合</td>
+<td>13×12 / 4</td>
+<td>赵云</td>
+</tr>
+<tr>
+<td>12</td>
+<td>博望坡</td>
+<td>建安十三年 208</td>
+<td>夏侯惇</td>
+<td>歼灭</td>
+<td>14×12 / 4</td>
+<td>孔明</td>
+</tr>
+<tr>
+<td>13</td>
+<td>长坂坡</td>
+<td>建安十三年 208</td>
+<td>夏侯惇</td>
+<td>护送</td>
+<td>13×12 / 4</td>
+<td>赵云、张飞</td>
+</tr>
+<tr>
+<td>14</td>
+<td>赤壁</td>
+<td>建安十三年 208</td>
+<td>曹操</td>
+<td>存活 10 回合</td>
+<td>15×13 / 5</td>
+<td>孔明、赵云</td>
+</tr>
+<tr>
+<td>15</td>
+<td>华容道</td>
+<td>建安十三年 208</td>
+<td>曹操</td>
+<td>斩首</td>
+<td>13×11 / 5</td>
+<td>关羽、赵云</td>
+</tr>
+<tr>
+<td>16</td>
+<td>战长沙</td>
+<td>建安十四年 209</td>
+<td>韩玄</td>
+<td>斩首</td>
+<td>13×12 / 5</td>
+<td>黄忠、魏延</td>
+</tr>
+<tr>
+<td>17</td>
+<td>甘露寺</td>
+<td>建安十四年 209</td>
+<td>周瑜</td>
+<td>存活 8 回合</td>
+<td>13×12 / 4</td>
+<td>马良</td>
+</tr>
+<tr>
+<td>18</td>
+<td>涪城会</td>
+<td>建安十七年 212</td>
+<td>张任</td>
+<td>歼灭</td>
+<td>14×12 / 5</td>
+<td>庞统、法正</td>
+</tr>
+<tr>
+<td>19</td>
+<td>落凤坡</td>
+<td>建安十八年 213</td>
+<td>张任</td>
+<td>斩首</td>
+<td>14×12 / 5</td>
+<td>严颜、法正</td>
+</tr>
+<tr>
+<td>20</td>
+<td>葭萌关</td>
+<td>建安十九年 214</td>
+<td>马超</td>
+<td>斩首</td>
+<td>13×12 / 5</td>
+<td>马超、马岱</td>
+</tr>
+<tr>
+<td>21</td>
+<td>定军山</td>
+<td>建安二十四年 219</td>
+<td>夏侯渊</td>
+<td>占领据点</td>
+<td>14×12 / 5</td>
+<td>黄忠、法正</td>
+</tr>
+<tr>
+<td>22</td>
+<td>汉水空营</td>
+<td>建安二十四年 219</td>
+<td>徐晃</td>
+<td>防守 8 回合</td>
+<td>14×12 / 5</td>
+<td>赵云、黄忠</td>
+</tr>
+<tr>
+<td>23</td>
+<td>水淹七军</td>
+<td>建安二十四年 219</td>
+<td>于禁</td>
+<td>斩首</td>
+<td>14×12 / 5</td>
+<td>关平、廖化</td>
+</tr>
+<tr>
+<td>24</td>
+<td>败走麦城</td>
+<td>建安二十五年 220</td>
+<td>吕蒙</td>
+<td>存活 8 回合</td>
+<td>13×12 / 4</td>
+<td>廖化</td>
+</tr>
+<tr>
+<td>25</td>
+<td>夷陵</td>
+<td>章武二年 222</td>
+<td>陆逊</td>
+<td>存活 10 回合</td>
+<td>15×13 / 5</td>
+<td>赵云</td>
+</tr>
+<tr>
+<td>26</td>
+<td>七擒孟获</td>
+<td>建兴三年 225</td>
+<td>孟获</td>
+<td>斩首</td>
+<td>14×12 / 5</td>
+<td>孟获</td>
+</tr>
+<tr>
+<td>27</td>
+<td>收姜维</td>
+<td>建兴六年 228</td>
+<td>姜维</td>
+<td>斩首</td>
+<td>13×12 / 6</td>
+<td>姜维、王平</td>
+</tr>
+<tr>
+<td>28</td>
+<td>街亭</td>
+<td>建兴六年 228</td>
+<td>张郃</td>
+<td>存活 9 回合</td>
+<td>14×12 / 6</td>
+<td>王平、姜维</td>
+</tr>
+<tr>
+<td>29</td>
+<td>陈仓</td>
+<td>建兴七年 229</td>
+<td>王双</td>
+<td>防守 8 回合</td>
+<td>15×13 / 6</td>
+<td>王平、马岱</td>
+</tr>
+<tr>
+<td>30</td>
+<td>五丈原·七星续命</td>
+<td>建兴十二年 234</td>
+<td>司马懿</td>
+<td>防守 7 回合</td>
+<td>16×14 / 6</td>
+<td>孔明、姜维</td>
+</tr>
+<tr>
+<td>31</td>
+<td>渭水破司马</td>
+<td>建兴十二年 234</td>
+<td>司马懿</td>
+<td>斩首</td>
+<td>15×13 / 6</td>
+<td>马岱、王平</td>
+</tr>
+<tr>
+<td>32</td>
+<td>长安</td>
+<td>建兴十三年 235</td>
+<td>司马昭</td>
+<td>占领据点</td>
+<td>15×14 / 6</td>
+<td>姜维、廖化</td>
+</tr>
+<tr>
+<td>33</td>
+<td>洛阳·还于旧都</td>
+<td>建兴十四年 236</td>
+<td>司马懿</td>
+<td>斩首（最终关）</td>
+<td>16×15 / 6</td>
+<td>孔明、姜维、魏延</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="_5">四、逐回关卡与剧情</h2>
+<blockquote>
+<p>每回的 <code>scene</code> 是布阵界面的战前剧情，<code>epilogue</code> 是战后收束。二者都是给玩家看的正文，可直接用作 <code>Chapter(...)</code> 的字符串参数。
+标注「沿用」的回目可直接复用现有 <code>ShuCampaign.cs</code> 的关卡配置，只改文本与编号；「新增/改写」的回目按本文档重新铺。</p>
+</blockquote>
+<h3 id="19">第一幕 · 逐鹿（1–9）</h3>
+<h4 id="184">第一回 · 桃园结义（中平元年 184）｜沿用</h4>
+<ul>
+<li><strong>关卡名</strong>：涿郡破黄巾</li>
+<li><strong>敌方主将</strong>：黄巾渠帅</li>
+<li><strong>胜利条件</strong>：<code>Annihilate</code></li>
+<li><strong>棋盘 / 上阵</strong>：9 列 × 10 行，3 人</li>
+<li><strong>地形</strong>：森林 (2,6)、(6,6)；山地 (0,3)、(8,3)</li>
+<li><strong>敌方阵容</strong>：马 (4,1)；兵 (2,2)、(6,2)、(3,3)、(4,3)、(5,3)——五兵在马前面排成半圆护阵（弧半径 2，马的蹩腿位全留空）</li>
+<li><strong>布阵</strong>：双方都贴底线列阵——黄巾占对面两排（row 0-1），我方在最底三行（row 7-9）</li>
+<li><strong>通关奖励</strong>：简雍、陈到</li>
+<li><strong>教学意图</strong>（车改为移 4 / 射 1 之后重写，三个人各教一件事）：</li>
+<li>车（关羽，移 4 / 射 1）：4 格滑行是全场最快的接近手段——黄巾全列在对面底线，
+    车两回合就能压到接触线，其余人还在半路；车的价值是"抢线"，不是"射程"。</li>
+<li>马（张飞，日字跳）：中路两列林地横在中间，绕路要多走两步，教"跳跃可以越过地形"。</li>
+<li>将（刘备，八向 1 格）：主将站中线，敌阵压上来时补最空的那个口子，教"主将也要上前"。</li>
+<li><strong>战前剧情</strong>：中平元年，张角以「苍天已死，黄天当立」起事，八州震动。刘备见榜长叹，结识关羽、张飞，桃园结义，聚乡勇五百，投幽州太守刘焉。首战涿郡，黄巾渠帅据野为营，兵多而杂。</li>
+<li><strong>战后收束</strong>：黄巾溃散，三人初立军功。乱世的第一战，兄弟并肩；从此，这支小小的乡勇有了自己的名字。</li>
+</ul>
+<h4 id="190">第二回 · 三英战吕布（初平元年 190）｜改造</h4>
+<ul>
+<li><strong>关卡名</strong>：虎牢关前</li>
+<li><strong>敌方主将</strong>：吕布</li>
+<li><strong>胜利条件</strong>：<code>DefeatBoss</code>——斩将即收兵，不必清场</li>
+<li><strong>棋盘 / 上阵</strong>：13 列 × 11 行，<strong>限定上阵 3 人</strong>（<code>ForceParty("刘备","关羽","张飞")</code>）：
+  角色池里其他人不会出现在候选里、<strong>本关不能征兵</strong>，三兄弟必上</li>
+<li><strong>地形</strong>：森林 (5,6)、(7,6)；山地 (2,5)、(10,5)</li>
+<li><strong>敌方阵容</strong>：吕布 (6,2)；兵 (5,4)、(6,4)、(7,4) 在他前面排成半圆护阵；马 (3,3)、(9,3) 分守两翼拦路——共 6 人，与第一回兵力持平（只有三兄弟，再堆八人阵就是拿人命换人头）</li>
+<li><strong>通关奖励</strong>：公孙瓒——三兄弟本来就在队里，再奖关张只会被「已拥有」过滤成空池；公孙瓒是虎牢关下并肩的诸侯，也是下一回磐河要救的人</li>
+<li><strong>战前剧情</strong>：董卓焚洛阳，迁都长安。十八路诸侯会于虎牢关下，吕布一骑当先，连斩数将，诸侯失色。张飞挺矛而出，关羽、刘备相继夹攻——此战只许三兄弟上阵，方称「三英战吕布」。</li>
+<li><strong>战后收束</strong>：吕布退走，董卓西遁。诸侯各怀异心，联盟自此星散。公孙瓒拍马赶来道谢，说磐河还有一仗要打。刘备第一次看见：天下之大，靠一腔义气走不远。</li>
+<li><strong>打法提示</strong>：吕布「方天画戟」会贯穿目标身后的同一直线敌军，别在他正前方排队；(6,4) 那枚兵既是他挡射线的盾，也是必须拆掉的门闩。</li>
+</ul>
+<h4 id="191">第三回 · 磐河遇子龙（初平二年 191）｜沿用</h4>
+<ul>
+<li><strong>关卡名</strong>：磐河救公孙</li>
+<li><strong>敌方主将</strong>：文丑</li>
+<li><strong>胜利条件</strong>：<code>DefeatBoss</code></li>
+<li><strong>棋盘 / 上阵</strong>：13 列 × 11 行，4 人</li>
+<li><strong>地形</strong>：<code>RiverAcross(lv, 5, 4, 8)</code>；森林 (1,2)–(3,3)、(9,2)–(11,3)</li>
+<li><strong>敌方阵容</strong>：文丑 (6,2)；马 (3,1)；兵 (5,1)、(7,1)；车 (9,4)</li>
+<li><strong>通关奖励</strong>：赵云</li>
+<li><strong>战前剧情</strong>：公孙瓒与袁绍争冀州，战于磐河。瓒将严纲败死，文丑直冲中军，瓒落马待毙。一少年白袍挺枪而出，救瓒于马下——常山赵子龙。</li>
+<li><strong>战后收束</strong>：赵云自此归心，与刘备相惜于患难之间。多年后回望，磐河这一枪，是蜀汉五虎将的第一声马蹄。</li>
+</ul>
+<h4 id="194">第四回 · 三让徐州（兴平元年 194）｜沿用</h4>
+<ul>
+<li><strong>关卡名</strong>：徐州拒曹</li>
+<li><strong>敌方主将</strong>：夏侯惇</li>
+<li><strong>胜利条件</strong>：<code>Defend</code>，8 回合</li>
+<li><strong>棋盘 / 上阵</strong>：13 列 × 12 行，4 人</li>
+<li><strong>地形</strong>：<code>Fortress(lv)</code></li>
+<li><strong>敌方阵容</strong>：夏侯惇 (4,1)；兵 (2,2)、(6,2)、(10,2)；马 (8,1)；炮 (5,3)</li>
+<li><strong>通关奖励</strong>：糜竺、孙乾</li>
+<li><strong>战前剧情</strong>：曹操以报父仇为名，屠戮徐州。陶谦病重，三让徐州牧印。刘备借兵往救，兵微将寡，只能据城死守，等曹操粮尽。</li>
+<li><strong>战后收束</strong>：陶谦病故，刘备领徐州。这是他第一块基业，也是第一场大祸的开端。糜竺、孙乾散尽家财相随，徐州士人第一次把「仁德」二字押在他身上。</li>
+</ul>
+<h4 id="196">第五回 · 徐州之变（建安元年 196）｜新增</h4>
+<ul>
+<li><strong>关卡名</strong>：下邳夜变</li>
+<li><strong>敌方主将</strong>：吕布</li>
+<li><strong>胜利条件</strong>：<code>Survive</code>，8 回合</li>
+<li><strong>棋盘 / 上阵</strong>：13 列 × 11 行，4 人</li>
+<li><strong>地形</strong>：<code>Fortress(lv)</code>；森林 (3,7)、(9,7)</li>
+<li><strong>敌方阵容</strong>：吕布 (6,1)；高顺 (4,2)；张辽 (8,2)；兵 (3,2)、(9,3)</li>
+<li><strong>通关奖励</strong>：糜竺、孙乾</li>
+<li><strong>战前剧情</strong>：刘备征袁术，留张飞守下邳。张飞醉酒鞭打曹豹，曹豹暗通吕布。吕布夜袭下邳，城中火起，张飞仓皇突围。</li>
+<li><strong>战后收束</strong>：刘备回军不及，只得屯驻小沛，反成吕布客将；妻小陷于城中。刚刚到手的徐州，一夜之间换了主人。</li>
+</ul>
+<h4 id="198">第六回 · 白门楼（建安三年 198）｜新增</h4>
+<ul>
+<li><strong>关卡名</strong>：下邳白门楼</li>
+<li><strong>敌方主将</strong>：吕布</li>
+<li><strong>胜利条件</strong>：<code>DefeatBoss</code></li>
+<li><strong>棋盘 / 上阵</strong>：14 列 × 12 行，4 人</li>
+<li><strong>地形</strong>：<code>Fortress(lv)</code>；城内道路 (7,3)、(7,4)</li>
+<li><strong>敌方阵容</strong>：吕布 (6,1)；高顺 (4,2)；陈宫 (8,2)；张辽 (9,2)；兵 (5,3)、(7,3)</li>
+<li><strong>通关奖励</strong>：关羽、张飞</li>
+<li><strong>战前剧情</strong>：曹操水淹下邳，吕布困守孤城，部将离心。刘备随曹军至城下，想起昔日辕门射戟、小沛寄身——这个人救过自己，也夺过自己的徐州。</li>
+<li><strong>战后收束</strong>：白门楼上，吕布乞命。刘备一句「公不见丁建阳、董卓之事乎」，吕布殒命。曹操收张辽。刘备低头不语：乱世里，仁义有时也是一把刀。</li>
+</ul>
+<h4 id="199">第七回 · 许都风云（建安四年 199）｜新增</h4>
+<ul>
+<li><strong>关卡名</strong>：徐州斩车胄</li>
+<li><strong>敌方主将</strong>：车胄</li>
+<li><strong>胜利条件</strong>：<code>DefeatBoss</code></li>
+<li><strong>棋盘 / 上阵</strong>：12 列 × 11 行，4 人</li>
+<li><strong>地形</strong>：<code>Fortress(lv)</code>；森林 (2,8)、(9,8)</li>
+<li><strong>敌方阵容</strong>：车胄 (6,1)；王忠 (4,2)；刘岱 (8,2)；兵 (5,2)、(7,3)</li>
+<li><strong>通关奖励</strong>：关羽、张飞</li>
+<li><strong>战前剧情</strong>：衣带诏下，刘备署名。曹操青梅煮酒，一句「今天下英雄，惟使君与操耳」，惊雷掩过失色。刘备借截击袁术之机脱身东走，重据徐州。</li>
+<li><strong>战后收束</strong>：关羽赚开城门，斩车胄。衣带诏事发，曹操亲征徐州。刘备第一次以「奉诏讨贼」的名义，站到了曹操的对立面。</li>
+</ul>
+<h4 id="200">第八回 · 土山约三事（建安五年 200）｜新增</h4>
+<ul>
+<li><strong>关卡名</strong>：土山护嫂</li>
+<li><strong>敌方主将</strong>：夏侯惇</li>
+<li><strong>胜利条件</strong>：<code>Defend</code>，8 回合</li>
+<li><strong>棋盘 / 上阵</strong>：13 列 × 12 行，4 人</li>
+<li><strong>地形</strong>：<code>SetRect(lv, 2, 2, 5, 5, TerrainType.Mountain)</code>；<code>SetRect(lv, 7, 7, 10, 9, TerrainType.Mountain)</code>；森林 (3,8)、(9,3)</li>
+<li><strong>敌方阵容</strong>：夏侯惇 (5,1)；许褚 (7,1)；张辽 (9,2)；兵 (4,2)、(8,2)</li>
+<li><strong>通关奖励</strong>：关羽</li>
+<li><strong>战前剧情</strong>：曹操东征，刘备败投袁绍，张飞失散。关羽护二嫂困守土山，曹操遣张辽说降。关羽约三事：降汉不降曹、保二嫂、知兄去处即辞。</li>
+<li><strong>战后收束</strong>：曹操厚待关羽，赠赤兔马。关羽心中只有大哥。这一段「降曹」，成了他一生忠义最重的注脚。</li>
+</ul>
+<h4 id="200_1">第九回 · 千里走单骑（建安五年 200）｜改写（复用古城会配置）</h4>
+<ul>
+<li><strong>关卡名</strong>：古城会</li>
+<li><strong>敌方主将</strong>：蔡阳</li>
+<li><strong>胜利条件</strong>：<code>DefeatBoss</code></li>
+<li><strong>棋盘 / 上阵</strong>：11 列 × 10 行，4 人</li>
+<li><strong>地形</strong>：<code>SetRect(lv, 4, 4, 6, 5, TerrainType.Wall)</code></li>
+<li><strong>敌方阵容</strong>：蔡阳 (5,1)；兵 (3,2)、(7,2)；马 (8,3)</li>
+<li><strong>通关奖励</strong>：关羽、周仓、关平</li>
+<li><strong>战前剧情</strong>：关羽挂印封金，护二嫂千里寻兄。过五关，斩六将。至古城，张飞疑其背义；恰蔡阳追兵至，鼓声三通，兄弟之疑只待一刀。</li>
+<li><strong>战后收束</strong>：三通鼓未绝，蔡阳头落。兄弟释疑，涕泪沾襟；周仓、关平来投。刘备一系自此复振。</li>
+</ul>
+<h3 id="1022">第二幕 · 立业（10–22）</h3>
+<h4 id="200_2">第十回 · 汝南游击（建安五年 200）｜沿用</h4>
+<ul>
+<li><strong>关卡名</strong>：汝南袭营</li>
+<li><strong>敌方主将</strong>：曹军偏师</li>
+<li><strong>胜利条件</strong>：<code>Survive</code>，8 回合</li>
+<li><strong>棋盘 / 上阵</strong>：13 列 × 11 行，4 人</li>
+<li><strong>地形</strong>：森林 (3,4)、(4,4)、(8,4)、(9,4)；山 (6,6)</li>
+<li><strong>敌方阵容</strong>：车 (3,1)；马 (9,1)；兵 (4,2)、(8,2)；炮 (6,3)</li>
+<li><strong>通关奖励</strong>：赵云</li>
+<li><strong>战前剧情</strong>：官渡相持，刘备奉袁绍之命扰曹后方，兵不满千而辗转汝南。不求有功，只求不退。</li>
+<li><strong>战后收束</strong>：粮尽而退，南下荆州依刘表。刘备四十岁，仍寄人篱下；但关羽、张飞、赵云都在，火种未灭。</li>
+</ul>
+<h4 id="207">第十一回 · 跃马檀溪（建安十二年 207）｜新增</h4>
+<ul>
+<li><strong>关卡名</strong>：檀溪脱险</li>
+<li><strong>敌方主将</strong>：蔡瑁</li>
+<li><strong>胜利条件</strong>：<code>Survive</code>，8 回合</li>
+<li><strong>棋盘 / 上阵</strong>：13 列 × 12 行，4 人</li>
+<li><strong>地形</strong>：<code>RiverAcross(lv, 6, 5, 7)</code>；森林 (3,3)、(9,3)、(4,9)、(8,9)</li>
+<li><strong>敌方阵容</strong>：蔡瑁 (5,1)；张允 (9,1)；兵 (4,2)、(8,2)；马 (6,2)</li>
+<li><strong>通关奖励</strong>：赵云</li>
+<li><strong>战前剧情</strong>：刘备依附刘表，屯兵新野。蔡瑁设宴襄阳，欲害刘备。伊籍密告，刘备单骑出走，追兵直逼檀溪。</li>
+<li><strong>战后收束</strong>：马跃檀溪，刘备脱险。水镜先生指点：卧龙凤雏，得一可安天下。刘备四十七岁，终于听见命运的另一种可能。</li>
+</ul>
+<h4 id="208">第十二回 · 博望坡（建安十三年 208）｜沿用</h4>
+<ul>
+<li><strong>关卡名</strong>：博望坡初用兵</li>
+<li><strong>敌方主将</strong>：夏侯惇</li>
+<li><strong>胜利条件</strong>：<code>Annihilate</code></li>
+<li><strong>棋盘 / 上阵</strong>：14 列 × 12 行，4 人</li>
+<li><strong>地形</strong>：<code>SetRect(lv, 2, 5, 11, 7, TerrainType.Forest)</code>；草地 (6,4)、(7,4)</li>
+<li><strong>敌方阵容</strong>：夏侯惇 (6,1)；兵 (3,2)、(9,2)；车 (5,3)；马 (10,3)</li>
+<li><strong>通关奖励</strong>：孔明</li>
+<li><strong>战前剧情</strong>：刘备三顾茅庐，孔明隆中对，出山相辅。夏侯惇引十万兵来攻。博望坡多芦苇，孔明曰可火攻；关张不服，终按其计。</li>
+<li><strong>战后收束</strong>：火光一起，曹军自相践踏。关张始拜服：军师真神人也。二十七岁的孔明，第一把火就烧进了曹操的心里。</li>
+</ul>
+<h4 id="208_1">第十三回 · 长坂坡（建安十三年 208）｜沿用</h4>
+<ul>
+<li><strong>关卡名</strong>：长坂坡救主</li>
+<li><strong>敌方主将</strong>：夏侯惇</li>
+<li><strong>胜利条件</strong>：<code>Escort</code>；<code>EscortGoal(lv, 11, 0)</code></li>
+<li><strong>棋盘 / 上阵</strong>：13 列 × 12 行，4 人</li>
+<li><strong>地形</strong>：<code>RiverAcross(lv, 6, 5, 6, 7)</code>；山 (2,3)、(3,3)、(9,3)、(10,3)</li>
+<li><strong>敌方阵容</strong>：夏侯惇 (5,2)；兵 (3,1)、(7,1)、(4,4)；马 (9,2)</li>
+<li><strong>通关奖励</strong>：赵云、张飞</li>
+<li><strong>战前剧情</strong>：曹操轻骑一日夜行三百里，追及当阳长坂。刘备弃辎重南走，甘夫人投井，糜夫人托孤；赵云独抱幼主，于百万军中七进七出。</li>
+<li><strong>战后收束</strong>：赵云血透重铠，怀抱阿斗得脱。张飞横矛当阳桥，一声断喝，曹军无人敢近。刘备摔阿斗，摔的是愧疚，也是收买人心的手段。</li>
+</ul>
+<h4 id="208_2">第十四回 · 赤壁（建安十三年 208）｜沿用</h4>
+<ul>
+<li><strong>关卡名</strong>：赤壁鏖兵</li>
+<li><strong>敌方主将</strong>：曹操</li>
+<li><strong>胜利条件</strong>：<code>Survive</code>，10 回合</li>
+<li><strong>棋盘 / 上阵</strong>：15 列 × 13 行，5 人</li>
+<li><strong>地形</strong>：<code>RiverBand(lv, 6, 7)</code>；森林 (3,2)–(4,3)、(10,2)–(11,3)</li>
+<li><strong>敌方阵容</strong>：曹操 (11,1)；夏侯惇 (4,1)；兵 (6,2)、(8,2)、(9,3)；炮 (7,4)</li>
+<li><strong>通关奖励</strong>：孔明、赵云</li>
+<li><strong>战前剧情</strong>：曹操八十万大军顺江而下，舳舻千里。周瑜、孔明定计火攻，黄盖诈降；孔明草船借箭、七星坛借东风。此战蜀军只需守住南岸，待风起。</li>
+<li><strong>战后收束</strong>：火烈风猛，樯橹灰飞烟灭。三分天下之势，自此定矣。刘备第一次有了与曹操、孙权同桌的资格。</li>
+</ul>
+<h4 id="208_3">第十五回 · 华容道（建安十三年 208）｜沿用</h4>
+<ul>
+<li><strong>关卡名</strong>：华容道</li>
+<li><strong>敌方主将</strong>：曹操</li>
+<li><strong>胜利条件</strong>：<code>DefeatBoss</code></li>
+<li><strong>棋盘 / 上阵</strong>：13 列 × 11 行，5 人</li>
+<li><strong>地形</strong>：<code>SetRect(lv, 5, 2, 7, 8, TerrainType.Forest)</code>；河 (3,5)、(4,5)；山 (9,4)</li>
+<li><strong>敌方阵容</strong>：曹操 (6,1)；车 (4,2)；马 (8,2)；兵 (5,3)、(7,4)</li>
+<li><strong>通关奖励</strong>：关羽、赵云</li>
+<li><strong>战前剧情</strong>：曹操败走华容，泥泞难行，狼狈至极。孔明算定关羽必守此道，却仍遣之——义字当头，胜负已不重要。</li>
+<li><strong>战后收束</strong>：关羽长叹一声，勒马让路。三分之局，就此留了一线。孔明要的从来不是曹操的命，是关羽的义名与孙刘联盟的平衡。</li>
+</ul>
+<h4 id="209">第十六回 · 战长沙（建安十四年 209）｜沿用</h4>
+<ul>
+<li><strong>关卡名</strong>：长沙收将</li>
+<li><strong>敌方主将</strong>：韩玄</li>
+<li><strong>胜利条件</strong>：<code>DefeatBoss</code></li>
+<li><strong>棋盘 / 上阵</strong>：13 列 × 12 行，5 人</li>
+<li><strong>地形</strong>：<code>Fortress(lv)</code></li>
+<li><strong>敌方阵容</strong>：韩玄 (6,1)；黄忠 (5,3)；车 (8,2)；兵 (4,2)、(9,3)</li>
+<li><strong>通关奖励</strong>：黄忠、魏延</li>
+<li><strong>战前剧情</strong>：刘备取荆南四郡。关羽攻长沙，与老将黄忠三战，各饶一命。韩玄疑黄忠通敌，欲斩之。</li>
+<li><strong>战后收束</strong>：魏延怒而反城，黄忠、魏延同归。蜀汉五虎之数，自此渐齐。</li>
+</ul>
+<h4 id="209_1">第十七回 · 甘露寺（建安十四年 209）｜新增</h4>
+<ul>
+<li><strong>关卡名</strong>：甘露寺脱身</li>
+<li><strong>敌方主将</strong>：周瑜</li>
+<li><strong>胜利条件</strong>：<code>Survive</code>，8 回合</li>
+<li><strong>棋盘 / 上阵</strong>：13 列 × 12 行，4 人</li>
+<li><strong>地形</strong>：<code>Fortress(lv)</code>；寺内道路 (6,3)、(6,4)</li>
+<li><strong>敌方阵容</strong>：吕蒙 (5,1)；甘宁 (8,1)；徐盛 (4,2)；丁奉 (9,2)；兵 (6,2)</li>
+<li><strong>通关奖励</strong>：马良</li>
+<li><strong>战前剧情</strong>：周瑜以招亲为名，诱刘备至南徐，欲囚之。吴国太看中刘备，假戏真做；赵云依锦囊，护主脱身。孙权追之不及，周瑜亲自领兵堵截。</li>
+<li><strong>战后收束</strong>：刘备携孙夫人回荆州。周瑜赔了夫人又折兵，箭疮迸裂。孙刘联盟表面仍在，裂缝已生。</li>
+</ul>
+<h4 id="212">第十八回 · 涪城会（建安十七年 212）｜沿用</h4>
+<ul>
+<li><strong>关卡名</strong>：涪城入蜀</li>
+<li><strong>敌方主将</strong>：张任</li>
+<li><strong>胜利条件</strong>：<code>Annihilate</code></li>
+<li><strong>棋盘 / 上阵</strong>：14 列 × 12 行，5 人</li>
+<li><strong>地形</strong>：<code>RiverAcross(lv, 5, 3, 10)</code>；<code>SetRect(lv, 5, 7, 8, 8, TerrainType.Mountain)</code></li>
+<li><strong>敌方阵容</strong>：张任 (4,1)；高沛 (9,2)；兵 (3,2)、(7,2)；车 (10,3)；马 (6,4)</li>
+<li><strong>通关奖励</strong>：庞统、法正</li>
+<li><strong>战前剧情</strong>：刘璋迎刘备入蜀以拒张鲁。庞统献策：于涪城宴上擒璋，一夕定蜀。刘备不忍，事泄，两家反目。</li>
+<li><strong>战后收束</strong>：庞统、法正同佐刘备。西川之战，自此不可收拾。刘备的「不忍」，让他多打了三年仗，也让他保住了「仁义」的招牌。</li>
+</ul>
+<h4 id="213">第十九回 · 落凤坡（建安十八年 213）｜新增</h4>
+<ul>
+<li><strong>关卡名</strong>：落凤坡·取雒城</li>
+<li><strong>敌方主将</strong>：张任</li>
+<li><strong>胜利条件</strong>：<code>DefeatBoss</code></li>
+<li><strong>棋盘 / 上阵</strong>：14 列 × 12 行，5 人</li>
+<li><strong>地形</strong>：<code>SetRect(lv, 2, 2, 4, 4, TerrainType.Mountain)</code>；<code>SetRect(lv, 9, 2, 11, 4, TerrainType.Mountain)</code>；森林 (3,7)–(5,8)、(8,7)–(10,8)；道路 (6,5)、(7,5)</li>
+<li><strong>敌方阵容</strong>：张任 (6,1)；吴懿 (4,2)；刘璝 (8,2)；兵 (5,3)、(9,3)</li>
+<li><strong>通关奖励</strong>：严颜、法正</li>
+<li><strong>战前剧情</strong>：庞统急于建功，骑白马行至落凤坡。张任伏兵四起，箭如雨下。凤雏陨落，年仅三十六。刘备悲愤攻雒城，孔明、张飞、赵云自荆州入川。</li>
+<li><strong>战后收束</strong>：张任被擒，宁死不降。刘备厚葬庞统，取成都。张飞义释严颜，一路归心——西川的门，终于开了。</li>
+</ul>
+<h4 id="214">第二十回 · 葭萌关（建安十九年 214）｜沿用</h4>
+<ul>
+<li><strong>关卡名</strong>：葭萌关战马超</li>
+<li><strong>敌方主将</strong>：马超</li>
+<li><strong>胜利条件</strong>：<code>DefeatBoss</code></li>
+<li><strong>棋盘 / 上阵</strong>：13 列 × 12 行，5 人</li>
+<li><strong>地形</strong>：<code>WallAcross(lv, 3, 6)</code>；山 (2,6)–(4,8)、(9,6)–(11,8)</li>
+<li><strong>敌方阵容</strong>：马超 (6,1)；马 (4,2)、(8,2)；兵 (5,2)；车 (9,1)</li>
+<li><strong>通关奖励</strong>：马超、马岱</li>
+<li><strong>战前剧情</strong>：马超兵败投张鲁，奉命攻葭萌关。张飞裸衣夜战，火把如昼，百余合不分胜负。孔明定计说降。</li>
+<li><strong>战后收束</strong>：马超归刘，西凉铁骑尽入蜀中。成都城中，刘璋开城出降。刘备领益州牧，三分天下的本钱，终于凑齐。</li>
+</ul>
+<h4 id="219">第二十一回 · 定军山（建安二十四年 219）｜沿用</h4>
+<ul>
+<li><strong>关卡名</strong>：定军山斩夏侯渊</li>
+<li><strong>敌方主将</strong>：夏侯渊</li>
+<li><strong>胜利条件</strong>：<code>Seize</code>；<code>Stronghold(lv, 7, 1)</code></li>
+<li><strong>棋盘 / 上阵</strong>：14 列 × 12 行，5 人</li>
+<li><strong>地形</strong>：<code>SetRect(lv, 3, 2, 10, 4, TerrainType.Mountain)</code>；草地 (7,2)–(7,4)</li>
+<li><strong>敌方阵容</strong>：夏侯渊 (7,1)；兵 (5,2)、(9,2)；车 (6,5)</li>
+<li><strong>通关奖励</strong>：黄忠、法正</li>
+<li><strong>战前剧情</strong>：刘备取汉中，与夏侯渊对峙定军山。法正献策：弃险而进，诱渊出战。黄忠居高临下，一鼓斩之。</li>
+<li><strong>战后收束</strong>：夏侯渊授首，曹军溃退。刘备进位汉中王，蜀汉基业至此成形。这是刘备一生最高的位置。</li>
+</ul>
+<h4 id="219_1">第二十二回 · 汉水空营（建安二十四年 219）｜沿用</h4>
+<ul>
+<li><strong>关卡名</strong>：汉水空营</li>
+<li><strong>敌方主将</strong>：徐晃</li>
+<li><strong>胜利条件</strong>：<code>Defend</code>，8 回合</li>
+<li><strong>棋盘 / 上阵</strong>：14 列 × 12 行，5 人</li>
+<li><strong>地形</strong>：<code>RiverAcross(lv, 4, 6, 7)</code>；森林 (2,7)–(11,8)</li>
+<li><strong>敌方阵容</strong>：徐晃 (5,1)；兵 (4,2)、(8,2)；车 (9,2)；炮 (6,3)</li>
+<li><strong>通关奖励</strong>：赵云、黄忠</li>
+<li><strong>战前剧情</strong>：黄忠劫粮被围，赵云单骑救出。曹军追至营前，赵云大开营门，偃旗息鼓。曹军疑有伏，不敢入。</li>
+<li><strong>战后收束</strong>：鼓声忽起，弩箭齐发。曹军惊溃，堕汉水而死者无数。子龙一身都是胆。刘备叹曰：子龙一身都是胆也。</li>
+</ul>
+<h3 id="2325">第三幕 · 坠落（23–25）</h3>
+<h4 id="219_2">第二十三回 · 水淹七军（建安二十四年 219）｜新增</h4>
+<ul>
+<li><strong>关卡名</strong>：樊城水淹七军</li>
+<li><strong>敌方主将</strong>：于禁</li>
+<li><strong>胜利条件</strong>：<code>DefeatBoss</code></li>
+<li><strong>棋盘 / 上阵</strong>：14 列 × 12 行，5 人</li>
+<li><strong>地形</strong>：<code>RiverAcross(lv, 5, 4, 9)</code>；沼泽/森林 (2,6)–(5,8)、(8,6)–(11,8)</li>
+<li><strong>敌方阵容</strong>：于禁 (6,1)；庞德 (8,2)；董衡 (4,2)；成何 (9,3)；兵 (5,2)、(7,3)</li>
+<li><strong>通关奖励</strong>：关平、廖化</li>
+<li><strong>战前剧情</strong>：关羽攻樊城，于禁七军屯于低洼。霖雨十日，汉水暴涨。关羽决堤放水，七军尽没。</li>
+<li><strong>战后收束</strong>：于禁请降，庞德不屈而死。关羽威震华夏，曹操议迁都以避其锋。蜀汉的国势，在这一刻到达顶点。</li>
+</ul>
+<h4 id="220">第二十四回 · 败走麦城（建安二十五年 220）｜新增</h4>
+<ul>
+<li><strong>关卡名</strong>：麦城突围</li>
+<li><strong>敌方主将</strong>：吕蒙</li>
+<li><strong>胜利条件</strong>：<code>Survive</code>，8 回合</li>
+<li><strong>棋盘 / 上阵</strong>：13 列 × 12 行，4 人</li>
+<li><strong>地形</strong>：<code>RiverAcross(lv, 4, 5, 7)</code>；森林 (3,6)–(5,8)、(8,6)–(10,8)；山 (2,9)、(10,9)</li>
+<li><strong>敌方阵容</strong>：吕蒙 (6,1)；陆逊 (8,1)；潘璋 (4,2)；马忠 (9,3)；兵 (5,2)、(7,2)</li>
+<li><strong>通关奖励</strong>：廖化</li>
+<li><strong>战前剧情</strong>：吕蒙白衣渡江，糜芳、傅士仁不战而降。关羽后路尽断，退守麦城，兵不满百。廖化突围往成都求援，上庸刘封、孟达按兵不动。</li>
+<li><strong>战后收束</strong>：关羽夜走临沮，中伏被擒。孙权劝降，父子不屈，同遇害。荆州尽失。蜀汉的顶点，只维持了不到一年。</li>
+</ul>
+<h4 id="222">第二十五回 · 夷陵（章武二年 222）｜沿用</h4>
+<ul>
+<li><strong>关卡名</strong>：夷陵突围</li>
+<li><strong>敌方主将</strong>：陆逊</li>
+<li><strong>胜利条件</strong>：<code>Survive</code>，10 回合</li>
+<li><strong>棋盘 / 上阵</strong>：15 列 × 13 行，5 人</li>
+<li><strong>地形</strong>：森林 (2,2)–(12,4)、(3,8)–(11,9)；<code>RiverAcross(lv, 6, 2, 7, 12)</code></li>
+<li><strong>敌方阵容</strong>：陆逊 (7,1)；周泰 (3,2)；兵 (5,2)、(9,2)；车 (6,3)；马 (10,3)；炮 (4,5)</li>
+<li><strong>通关奖励</strong>：赵云</li>
+<li><strong>战前剧情</strong>：关羽死，荆州失。刘备倾国东征，连营七百里。陆逊坚守不出，待暑热兵疲，一把火烧尽蜀军。</li>
+<li><strong>战后收束</strong>：刘备夜奔白帝城，惭恨成疾。三分之势，蜀最弱。白帝城托孤的那一夜，诸葛亮接过的不只是一个国家，还有一个父亲的悔恨。</li>
+</ul>
+<h3 id="2633">第四幕 · 逆转（26–33）</h3>
+<h4 id="225">第二十六回 · 七擒孟获（建兴三年 225）｜沿用</h4>
+<ul>
+<li><strong>关卡名</strong>：七擒孟获</li>
+<li><strong>敌方主将</strong>：孟获</li>
+<li><strong>胜利条件</strong>：<code>DefeatBoss</code></li>
+<li><strong>棋盘 / 上阵</strong>：14 列 × 12 行，5 人</li>
+<li><strong>地形</strong>：森林 (2,2)–(5,4)、(8,2)–(11,4)；山 (5,6)–(8,7)</li>
+<li><strong>敌方阵容</strong>：孟获 (6,1)；兵 (4,2)、(9,2)；马 (3,3)；车 (10,3)；兵 (7,5)</li>
+<li><strong>通关奖励</strong>：孟获</li>
+<li><strong>战前剧情</strong>：南中三郡皆反，孟获为蛮王。孔明采马谡「攻心为上」之策，七纵七擒，务使其心服。</li>
+<li><strong>战后收束</strong>：孟获第七次被放，垂泪曰：丞相天威，南人不再反矣。后方自此安定。孔明终于可以腾出手，向北看。</li>
+</ul>
+<h4 id="228">第二十七回 · 收姜维（建兴六年 228）｜沿用</h4>
+<ul>
+<li><strong>关卡名</strong>：天水收姜维</li>
+<li><strong>敌方主将</strong>：姜维</li>
+<li><strong>胜利条件</strong>：<code>DefeatBoss</code></li>
+<li><strong>棋盘 / 上阵</strong>：13 列 × 12 行，6 人</li>
+<li><strong>地形</strong>：<code>Fortress(lv)</code></li>
+<li><strong>敌方阵容</strong>：姜维 (6,1)；兵 (4,2)、(8,2)；马 (5,3)；车 (9,3)</li>
+<li><strong>通关奖励</strong>：姜维、王平</li>
+<li><strong>战前剧情</strong>：孔明上《出师表》，一出祁山，南安、天水、安定三郡响应。天水太守马遵疑姜维有异心，维被迫降蜀。</li>
+<li><strong>战后收束</strong>：孔明喜曰：吾今得伯约，如得一凤。姜维年二十七，尽得孔明之传。蜀汉的最后一盏灯，从此点亮。</li>
+</ul>
+<h4 id="228_1">第二十八回 · 街亭（建兴六年 228）｜沿用</h4>
+<ul>
+<li><strong>关卡名</strong>：街亭护军</li>
+<li><strong>敌方主将</strong>：张郃</li>
+<li><strong>胜利条件</strong>：<code>Survive</code>，9 回合</li>
+<li><strong>棋盘 / 上阵</strong>：14 列 × 12 行，6 人</li>
+<li><strong>地形</strong>：山 (2,4)–(5,6)、(8,4)–(11,6)；道路 (6,5)、(7,5)</li>
+<li><strong>敌方阵容</strong>：张郃 (6,1)；司马懿 (8,1)；马 (4,2)、(9,2)；车 (5,3)；兵 (7,3)、(10,3)</li>
+<li><strong>通关奖励</strong>：王平、姜维</li>
+<li><strong>战前剧情</strong>：马谡违令上山，舍水而守。张郃断其汲道，蜀军自乱。王平鸣鼓自持，收拢残兵，护住退路。</li>
+<li><strong>战后收束</strong>：孔明挥泪斩马谡，自贬三等。一出祁山，功败垂成。第一次北伐，也是最好的一次机会。</li>
+</ul>
+<h4 id="229">第二十九回 · 陈仓（建兴七年 229）｜新增</h4>
+<ul>
+<li><strong>关卡名</strong>：陈仓粮道</li>
+<li><strong>敌方主将</strong>：王双</li>
+<li><strong>胜利条件</strong>：<code>Defend</code>，8 回合</li>
+<li><strong>棋盘 / 上阵</strong>：15 列 × 13 行，6 人</li>
+<li><strong>地形</strong>：山 (2,3)–(4,5)、(10,3)–(12,5)；道路 (6,4)–(7,5)；<code>RiverAcross(lv, 8, 4, 9)</code></li>
+<li><strong>敌方阵容</strong>：王双 (6,1)；郭淮 (8,1)；马 (4,2)、(10,2)；兵 (5,3)、(9,3)</li>
+<li><strong>通关奖励</strong>：王平、马岱</li>
+<li><strong>战前剧情</strong>：孔明二出祁山，围攻陈仓。郝昭守城如铁，久攻不下。孔明造木牛流马，自祁山运粮；魏军轻骑劫道，粮线告急。</li>
+<li><strong>战后收束</strong>：粮道得保，蜀军全身而退。王双追击，被魏延斩于马上。孔明望着陈仓城，第一次感到：时间不够了。</li>
+</ul>
+<h4 id="234">第三十回 · 五丈原·七星续命（建兴十二年 234）｜改写（替换现有五丈原）</h4>
+<ul>
+<li><strong>关卡名</strong>：秋风五丈原</li>
+<li><strong>敌方主将</strong>：司马懿</li>
+<li><strong>胜利条件</strong>：<code>Defend</code>，7 回合</li>
+<li><strong>棋盘 / 上阵</strong>：16 列 × 14 行，6 人</li>
+<li><strong>地形</strong>：森林 (4,4)、(11,4)、(5,8)、(10,8)；山 (7,3)、(8,3)；<code>RiverAcross(lv, 9, 3, 7, 12)</code></li>
+<li><strong>敌方阵容</strong>：司马懿 (8,1)；郭淮 (5,1)；费曜 (11,1)；车 (5,2)；炮 (11,2)；兵 (6,3)、(9,3)、(7,4)、(11,4)</li>
+<li><strong>通关奖励</strong>：孔明、姜维</li>
+<li><strong>战前剧情</strong>：孔明六出祁山，屯兵五丈原，与司马懿隔渭水相持百余日。粮尽灯枯，孔明于帐中设七星灯，祈禳北斗：若七日主灯不灭，可延寿一纪。魏军探得消息，夜夜劫营。</li>
+<li><strong>战后收束</strong>：第七夜，主灯长明。孔明睁眼，望见帐外星河——天命，这一次站在汉室这边。他披衣起身，对姜维说：取地图来。</li>
+</ul>
+<h4 id="234_1">第三十一回 · 渭水破司马（建兴十二年 234）｜新增</h4>
+<ul>
+<li><strong>关卡名</strong>：渭水决战</li>
+<li><strong>敌方主将</strong>：司马懿</li>
+<li><strong>胜利条件</strong>：<code>DefeatBoss</code></li>
+<li><strong>棋盘 / 上阵</strong>：15 列 × 13 行，6 人</li>
+<li><strong>地形</strong>：<code>RiverAcross(lv, 6, 5, 9)</code>；森林 (2,7)–(4,9)、(10,7)–(12,9)；山 (5,2)、(9,2)</li>
+<li><strong>敌方阵容</strong>：司马懿 (7,1)；郭淮 (4,2)；司马昭 (10,2)；车 (6,2)；马 (9,3)；兵 (5,3)、(8,3)</li>
+<li><strong>通关奖励</strong>：马岱、王平</li>
+<li><strong>战前剧情</strong>：续命既成，孔明整军再出。司马懿以为蜀军将退，不料蜀军鼓角齐鸣，直渡渭水。两军决战于渭南。</li>
+<li><strong>战后收束</strong>：魏军大败，司马懿单骑退守长安。孔明叹曰：惜哉，天不使吾早十年续命。蜀军的旗帜，第一次越过渭水。</li>
+</ul>
+<h4 id="235">第三十二回 · 长安（建兴十三年 235）｜新增</h4>
+<ul>
+<li><strong>关卡名</strong>：长安攻城</li>
+<li><strong>敌方主将</strong>：司马昭</li>
+<li><strong>胜利条件</strong>：<code>Seize</code>；<code>Stronghold(lv, 7, 3)</code></li>
+<li><strong>棋盘 / 上阵</strong>：15 列 × 14 行，6 人</li>
+<li><strong>地形</strong>：<code>Fortress(lv)</code>；城内道路 (7,4)、(7,5)</li>
+<li><strong>敌方阵容</strong>：司马昭 (7,2)；郭淮 (5,2)；孙礼 (9,2)；车 (4,3)；兵 (6,3)、(8,3)</li>
+<li><strong>通关奖励</strong>：姜维、廖化</li>
+<li><strong>战前剧情</strong>：长安城中，魏廷震动。曹叡急召司马懿，司马懿病不能起。司马昭代父守城，郭淮、孙礼分守两面。</li>
+<li><strong>战后收束</strong>：长安克，潼关、武关门户洞开。蜀军兵锋直指洛阳。消息传回成都，刘禅第一次在朝堂上挺直了腰。</li>
+</ul>
+<h4 id="236">第三十三回 · 洛阳·还于旧都（建兴十四年 236）｜新增（最终关）</h4>
+<ul>
+<li><strong>关卡名</strong>：洛阳城下</li>
+<li><strong>敌方主将</strong>：司马懿</li>
+<li><strong>胜利条件</strong>：<code>DefeatBoss</code>；<code>Final(lv)</code></li>
+<li><strong>棋盘 / 上阵</strong>：16 列 × 15 行，6 人</li>
+<li><strong>地形</strong>：<code>Fortress(lv)</code>；城内道路 (8,4)、(8,5)；森林 (2,10)、(13,10)</li>
+<li><strong>敌方阵容</strong>：司马懿 (8,1)；司马昭 (5,2)；曹叡 (10,2)；郭淮 (4,2)；王凌 (9,3)；车 (6,2)；炮 (11,3)；兵 (7,3)、(9,4)</li>
+<li><strong>通关奖励</strong>：孔明、姜维、魏延</li>
+<li><strong>战前剧情</strong>：兵临洛阳，曹叡欲迁都许昌。司马懿抱病登城：先帝基业，不可弃。魏军背城一战，蜀军列阵于洛阳城下。孔明、姜维、魏延并肩而立——这是汉中王起兵以来，离旧都最近的一次。</li>
+<li><strong>战后收束</strong>：洛阳城破，曹叡奉玺出降。司马懿仰天长叹，自尽于城楼。刘禅以汉室正统还都洛阳，大赦天下，改元中兴。孙权遣使称臣，三分归汉。自中平元年涿郡起兵，至今日还于旧都，凡五十二年。</li>
+</ul>
+<hr />
+<h2 id="gamedatabootstrap">五、新增角色资产（GameDataBootstrap）</h2>
+<p>以下 9 个角色用于本文档的通关奖励，必须在 <code>GameDataBootstrap.GenerateAll()</code> 里用 <code>MakeChar</code> 落地成资产，否则 <code>CampaignKit.Reward()</code> 会跳过。</p>
+<table>
+<thead>
+<tr>
+<th>角色</th>
+<th>势力</th>
+<th>稀有度</th>
+<th>棋职</th>
+<th>描述</th>
+<th>技能名</th>
+<th>技能描述</th>
+<th>类型</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>糜竺</td>
+<td>Shu</td>
+<td>Rare</td>
+<td>Shi</td>
+<td>东海糜子仲，散尽家财助先主。</td>
+<td>输粮</td>
+<td>每回合开始，相邻友军恢复 1 点气血。</td>
+<td>Passive</td>
+</tr>
+<tr>
+<td>孙乾</td>
+<td>Shu</td>
+<td>Rare</td>
+<td>Xiang</td>
+<td>北海孙公祐，长于辞令。</td>
+<td>舌辩</td>
+<td>相邻敌军攻击力 -1。</td>
+<td>Passive</td>
+</tr>
+<tr>
+<td>周仓</td>
+<td>Shu</td>
+<td>Rare</td>
+<td>Ju</td>
+<td>关羽帐下扛刀将，忠勇无双。</td>
+<td>扛刀</td>
+<td>与关羽相邻时攻击力 +2。</td>
+<td>Passive</td>
+</tr>
+<tr>
+<td>关平</td>
+<td>Shu</td>
+<td>Rare</td>
+<td>Ma</td>
+<td>关羽义子，随父征战。</td>
+<td>随父</td>
+<td>与关羽相邻时移动力 +1。</td>
+<td>Passive</td>
+</tr>
+<tr>
+<td>马良</td>
+<td>Shu</td>
+<td>Rare</td>
+<td>Xiang</td>
+<td>襄阳马季常，眉中有白毛，才学出众。</td>
+<td>白眉</td>
+<td>每回合可查看一名敌军的攻击范围。</td>
+<td>Active(1)</td>
+</tr>
+<tr>
+<td>严颜</td>
+<td>Shu</td>
+<td>Rare</td>
+<td>Ju</td>
+<td>巴郡老将，宁死不降，张飞义释之。</td>
+<td>断后</td>
+<td>受到攻击时减免 1 点伤害。</td>
+<td>Passive</td>
+</tr>
+<tr>
+<td>马岱</td>
+<td>Shu</td>
+<td>Rare</td>
+<td>Ma</td>
+<td>马超从弟，沉稳果决。</td>
+<td>斩逆</td>
+<td>对敌方主将伤害 +2。</td>
+<td>Passive</td>
+</tr>
+<tr>
+<td>廖化</td>
+<td>Shu</td>
+<td>Rare</td>
+<td>Bing</td>
+<td>蜀中无大将，廖化作先锋。</td>
+<td>坚韧</td>
+<td>气血低于一半时攻击力 +1。</td>
+<td>Passive</td>
+</tr>
+<tr>
+<td>王平</td>
+<td>Shu</td>
+<td>Rare</td>
+<td>Shi</td>
+<td>街亭谏马谡，谨慎持重。</td>
+<td>谨慎</td>
+<td>原地不动的回合防御 +2。</td>
+<td>Passive</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>当前 <code>GameDataBootstrap</code> 的自动生成标记是 <code>WuxiaChess.GameDataGenerated.v2</code>，检测资产是 <code>Character_高顺.asset</code>。新增角色后需要：
+1. 把 DoneKey 改成 <code>v3</code>；
+2. 把检测资产改成 <code>Character_王平.asset</code>（或其他新角色），确保老工程首次打开时会重新生成。</p>
+</blockquote>
+<hr />
+<h2 id="campaignkitpreset">六、新增敌方主将兜底数值（CampaignKit.Preset）</h2>
+<p>新关卡里出现、但资产库中没有的具名敌将，需要在 <code>CampaignKit.Preset()</code> 里补 switch 分支。不补也能跑，但会退化成 <code>Wei / 兵 / 3 血 / 2 攻</code>，体现不出主将分量。</p>
+<table>
+<thead>
+<tr>
+<th>敌将</th>
+<th>势力</th>
+<th>棋职</th>
+<th>气血</th>
+<th>攻击</th>
+<th>备注</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>车胄</td>
+<td>Wei</td>
+<td>Jiang</td>
+<td>3</td>
+<td>2</td>
+<td>徐州守将</td>
+</tr>
+<tr>
+<td>王忠</td>
+<td>Wei</td>
+<td>Bing</td>
+<td>3</td>
+<td>2</td>
+<td>曹操偏将</td>
+</tr>
+<tr>
+<td>刘岱</td>
+<td>Wei</td>
+<td>Bing</td>
+<td>3</td>
+<td>2</td>
+<td>曹操偏将</td>
+</tr>
+<tr>
+<td>蔡瑁</td>
+<td>Qun</td>
+<td>Jiang</td>
+<td>3</td>
+<td>2</td>
+<td>荆州水军</td>
+</tr>
+<tr>
+<td>张允</td>
+<td>Qun</td>
+<td>Bing</td>
+<td>3</td>
+<td>2</td>
+<td>荆州水军</td>
+</tr>
+<tr>
+<td>于禁</td>
+<td>Wei</td>
+<td>Ju</td>
+<td>4</td>
+<td>3</td>
+<td>五子良将</td>
+</tr>
+<tr>
+<td>庞德</td>
+<td>Wei</td>
+<td>Ma</td>
+<td>4</td>
+<td>4</td>
+<td>抬榇决死</td>
+</tr>
+<tr>
+<td>董衡</td>
+<td>Wei</td>
+<td>Bing</td>
+<td>3</td>
+<td>2</td>
+<td>于禁部将</td>
+</tr>
+<tr>
+<td>成何</td>
+<td>Wei</td>
+<td>Bing</td>
+<td>3</td>
+<td>2</td>
+<td>于禁部将</td>
+</tr>
+<tr>
+<td>潘璋</td>
+<td>Wu</td>
+<td>Ju</td>
+<td>3</td>
+<td>3</td>
+<td>擒关羽</td>
+</tr>
+<tr>
+<td>马忠</td>
+<td>Wu</td>
+<td>Ma</td>
+<td>3</td>
+<td>2</td>
+<td>擒关羽</td>
+</tr>
+<tr>
+<td>徐盛</td>
+<td>Wu</td>
+<td>Ju</td>
+<td>3</td>
+<td>3</td>
+<td>甘露寺伏兵</td>
+</tr>
+<tr>
+<td>丁奉</td>
+<td>Wu</td>
+<td>Ma</td>
+<td>3</td>
+<td>3</td>
+<td>甘露寺伏兵</td>
+</tr>
+<tr>
+<td>吴懿</td>
+<td>Shu</td>
+<td>Jiang</td>
+<td>3</td>
+<td>2</td>
+<td>刘璋部将</td>
+</tr>
+<tr>
+<td>刘璝</td>
+<td>Shu</td>
+<td>Bing</td>
+<td>3</td>
+<td>2</td>
+<td>刘璋部将</td>
+</tr>
+<tr>
+<td>王双</td>
+<td>Wei</td>
+<td>Ju</td>
+<td>4</td>
+<td>3</td>
+<td>陈仓追将</td>
+</tr>
+<tr>
+<td>郭淮</td>
+<td>Wei</td>
+<td>Jiang</td>
+<td>4</td>
+<td>3</td>
+<td>雍凉都督</td>
+</tr>
+<tr>
+<td>费曜</td>
+<td>Wei</td>
+<td>Ma</td>
+<td>3</td>
+<td>3</td>
+<td>雍州守将</td>
+</tr>
+<tr>
+<td>司马昭</td>
+<td>Wei</td>
+<td>Jiang</td>
+<td>4</td>
+<td>3</td>
+<td>司马懿之子</td>
+</tr>
+<tr>
+<td>曹叡</td>
+<td>Wei</td>
+<td>Jiang</td>
+<td>3</td>
+<td>2</td>
+<td>魏明帝</td>
+</tr>
+<tr>
+<td>孙礼</td>
+<td>Wei</td>
+<td>Ju</td>
+<td>3</td>
+<td>3</td>
+<td>长安守将</td>
+</tr>
+</tbody>
+</table>
+<p>已有资产或已有 Preset 的敌将不必重复添加：吕布、高顺、张辽、陈宫、许褚、夏侯惇、夏侯渊、徐晃、张郃、司马懿、曹操、蔡阳、文丑、张任、韩玄、黄忠、马超、姜维、孟获、吕蒙、陆逊、甘宁、周瑜、王凌、马谡。</p>
+<hr />
+<h2 id="_6">七、结局画面</h2>
+<h3 id="71">7.1 触发</h3>
+<ul>
+<li>第 33 回洛阳胜利后，<strong>不再进入奖励面板</strong>，直接进入结局面板。</li>
+<li>判定用 <code>RunState.IsLastLevel</code>；<code>LevelDefinition.isFinalLevel</code> 仅作数据标记。</li>
+</ul>
+<h3 id="72">7.2 画面内容</h3>
+<ul>
+<li><strong>大标题</strong>：汉室中兴</li>
+<li><strong>副标题</strong>：IF 线 · 建兴十四年 · 洛阳</li>
+<li><strong>正文</strong>：</li>
+</ul>
+<blockquote>
+<p>建兴十四年秋，洛阳城破。曹叡奉玺出降，司马懿自尽于城楼。刘禅以汉室正统还都旧京，大赦天下，改元中兴。孙权遣使称臣，三分归汉。</p>
+<p>自中平元年涿郡起兵，至今日还于旧都，凡五十二年。桃园的那一拜，白帝城的那一句托付，五丈原的那一盏灯——都有了回答。</p>
+</blockquote>
+<ul>
+<li><strong>最终阵容</strong>：从 <code>RunState.Instance.roster.Entries</code> 读取全部已获得角色，按稀有度/获得顺序排列展示；不要硬编码名单，避免玩家没拿到却显示。</li>
+<li><strong>统计</strong>：通关章回 <code>33 / 33</code>；获得角色数 <code>roster.Count</code>。</li>
+<li><strong>按钮</strong>：</li>
+<li>「再起」→ 清除本局存档 → 返回选主君；</li>
+<li>「留下这局」→ 仅返回选主君（是否保留存档由实现决定）。</li>
+</ul>
+<h3 id="73">7.3 建议文案风格</h3>
+<ul>
+<li>不要写成纯旁白总结，给玩家一个「这五十二年值得」的落点。</li>
+<li>最后一行可以保留一句题眼：<strong>「出师未捷身先死」的下一句，这次由玩家来写。</strong></li>
+</ul>
+<hr />
+<h2 id="codebuddy">八、交给 CodeBuddy 的实现清单</h2>
+<h3 id="81-assets">8.1 只改 Assets 下的脚本</h3>
+<p>Unity 只编译 <code>UnityProject/Assets/</code>。仓库根目录的 <code>WhiteboxScripts/</code> 是旧副本，<strong>不要改</strong>；所有改动落在 <code>UnityProject/Assets/Scripts/Whitebox/</code>。</p>
+<h3 id="82">8.2 文件改动</h3>
+<ol>
+<li>
+<p><strong><code>Data/Campaign/ShuCampaign.cs</code></strong>
+   - 重写 <code>Build()</code>，按本文档生成 33 回；
+   - 复用现有 20 关的配置作为基础（第 1–4、10、12–16、18、20–22、25–28 回可直接沿用）；
+   - 新增第 5–9、11、17、19、23–24、29、31–33 回；
+   - 第 30 回替换现有五丈原：胜利条件从 <code>DefeatBoss</code> 改为 <code>Defend 7</code>，敌方阵容换掉夏侯惇；
+   - <code>Final(lv)</code> 只放在第 33 回洛阳，移除五丈原上的 <code>Final</code>。</p>
+</li>
+<li>
+<p><strong><code>Data/Campaign/CampaignKit.cs</code></strong>
+   - 更新类注释「四个势力各 20 回」为「蜀线 33 回，其余三势力 20 回」；
+   - 在 <code>Preset()</code> 中补第 6 节的敌将；
+   - 不需要改 <code>Make/Chapter/Reward</code> 的签名。</p>
+</li>
+<li>
+<p><strong><code>Editor/GameDataBootstrap.cs</code></strong>
+   - 在蜀国扩充角色区追加第 5 节的 9 个 <code>MakeChar</code>；
+   - <code>DoneKey</code> 升到 <code>v3</code>，检测资产改为 <code>Character_王平.asset</code>；
+   - 生成后确认 <code>Assets/Resources/GameData/Characters/</code> 下出现 9 个新资产。</p>
+</li>
+<li>
+<p><strong><code>UI/GameFlowController.cs</code></strong>
+   - <code>FlowStage</code> 增加 <code>Ending</code>；
+   - 增加 <code>public GameObject endingPanel;</code>；
+   - <code>OnBattleWon()</code> 改为：
+     <code>csharp
+     var run = RunState.Instance;
+     if (run != null &amp;&amp; run.IsLastLevel) EnterEnding();
+     else EnterReward();</code>
+   - 新增 <code>EnterEnding()</code>：切阶段、显示面板、调用 <code>EndingPanel.Show(RunState.Instance)</code>；
+   - <code>SetPanels(...)</code> 增加 <code>ending</code> 参数，更新全部调用点（<code>Start</code>、<code>EnterLordSelect</code>、<code>EnterDeploy</code>、<code>EnterBattle</code>、<code>EnterReward</code>、<code>EnterEnding</code>）；
+   - <code>CurrentStagePanel()</code>、<code>AllPanelsBuilt()</code> 增加 Ending 分支。</p>
+</li>
+<li>
+<p><strong><code>UI/EndingPanel.cs</code>（新建）</strong>
+   - 照 <code>RewardPanel</code> 的 <code>UIRoot.BuildWhenReady</code> + <code>OnEnable</code> 重建模式写；
+   - 展示标题、正文、最终阵容、统计、两个按钮；
+   - 按钮回调走 <code>GameFlowController.Instance</code>。</p>
+</li>
+<li>
+<p><strong><code>Data/RunSaveData.cs</code> / <code>Data/SaveSystem.cs</code></strong>
+   - 存档 <code>version</code> 从 1 升到 2；
+   - 读取时若版本不匹配，拒绝旧档并提示（或直接 <code>DeleteSave()</code>），避免 20 回旧档把玩家带到错误的 <code>currentLevelIndex</code>。</p>
+</li>
+<li>
+<p><strong><code>Scenes/Main.unity</code></strong>
+   - 在现有 Canvas 下新增 <code>EndingPanel</code> 物体，挂 <code>UIDocument</code> + <code>EndingPanel</code>；
+   - 拖到 <code>GameFlowController.endingPanel</code>；
+   - 若希望运行时自动创建，也可在 <code>GameFlowController.Awake</code> 里按 <code>LordSelectUI</code> 的方式补一个兜底，但场景引用更稳。</p>
+</li>
+</ol>
+<h3 id="83">8.3 容易踩的坑</h3>
+<ul>
+<li><code>Chapter()</code> 对 <code>DefeatBoss</code> 会自动标记主将：<code>enemyLeader</code> 必须和 <code>AddHero</code> 的名字完全一致，否则会标错。</li>
+<li><code>Reward()</code> 找不到资产只打 Warning 并跳过，不会报错；实现后要逐关确认奖励面板里没有空缺。</li>
+<li>结局面板的阵容必须从 <code>RunState.roster</code> 读，不能写死。</li>
+<li>第 33 回胜利后不再走 <code>EnterReward()</code>，否则玩家会先看到一个没有意义的最终奖励，再进结局。</li>
+<li>旧存档的 <code>currentLevelIndex</code> 是按 20 回存的；升版本时一定要处理，不然会跳到错误关卡。</li>
+</ul>
+<h3 id="84">8.4 验收清单</h3>
+<ul>
+<li>[ ] 选刘备 → 布阵 → 战斗，33 回顺序正确，章回号连续。</li>
+<li>[ ] 每回通关奖励都能在奖励面板出现，Console 无「奖励角色没有资产」Warning。</li>
+<li>[ ] 第 30 回五丈原胜利后继续第 31 回，不再回主菜单。</li>
+<li>[ ] 第 33 回洛阳胜利后进入结局面板，显示「汉室中兴」、33/33、最终阵容。</li>
+<li>[ ] 结局面板「再起」能回到选主君，且不会带着上一局角色。</li>
+<li>[ ] 20 回旧存档不会把玩家带到错误关卡（升版本或清档）。</li>
+</ul>
+</div>
+</body>
+</html>

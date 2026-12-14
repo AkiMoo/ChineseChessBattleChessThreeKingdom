@@ -1,0 +1,86 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <AssemblyName>RuleCheck</AssemblyName>
+    <RootNamespace>WuxiaChess.RuleCheck</RootNamespace>
+    <LangVersion>9</LangVersion>
+    <NoWarn>CS0649;CS0414;CS0169;CS0067</NoWarn>
+  </PropertyGroup>
+
+  <!--
+    规则回归（RuleCheck）：只测「这一版改动的四条规则」，
+    与老 SimTest 的差别是——这里链接的是**真实 GameManager**（不走 GameStubs 替身），
+    所以「余击期间不能移动 / 不能吃子」这类写在 GameManager 里的硬规则是真被测到的。
+
+    其余依赖仍由 ../UnityStubs.cs 提供（MonoBehaviour / Resources / PlayerPrefs 等最小桩）。
+  -->
+  <ItemGroup>
+    <Compile Include="../UnityStubs.cs" />
+
+    <Compile Include="../../UnityProject/Assets/Scripts/Whitebox/ChessBoard.cs" />
+    <Compile Include="../../UnityProject/Assets/Scripts/Whitebox/ChessPiece.cs" />
+    <Compile Include="../../UnityProject/Assets/Scripts/Whitebox/MoveValidator.cs" />
+    <Compile Include="../../UnityProject/Assets/Scripts/Whitebox/SimpleAI.cs" />
+    <Compile Include="../../UnityProject/Assets/Scripts/Whitebox/Enums.cs" />
+    <Compile Include="../../UnityProject/Assets/Scripts/Whitebox/Coord.cs" />
+    <Compile Include="../../UnityProject/Assets/Scripts/Whitebox/GameManager.cs" />
+
+    <Compile Include="../../UnityProject/Assets/Scripts/Whitebox/Data/CharacterDefinition.cs" />
+    <Compile Include="../../UnityProject/Assets/Scripts/Whitebox/Data/LordDefinition.cs" />
+    <Compile Include="../../UnityProject/Assets/Scripts/Whitebox/Data/LevelDefinition.cs" />
+    <Compile Include="../../UnityProject/Assets/Scripts/Whitebox/Data/Roster.cs" />
+    <Compile Include="../../UnityProject/Assets/Scripts/Whitebox/Data/RunSaveData.cs" />
+    <Compile Include="../../UnityProject/Assets/Scripts/Whitebox/Data/RunState.cs" />
+    <Compile Include="../../UnityProject/Assets/Scripts/Whitebox/Data/IGameDataLibrary.cs" />
+    <Compile Include="../../UnityProject/Assets/Scripts/Whitebox/Data/GameDataLibrary.cs" />
+    <Compile Include="../../UnityProject/Assets/Scripts/Whitebox/Data/SaveSystem.cs" />
+
+    <Compile Include="../../UnityProject/Assets/Scripts/Whitebox/Synergy/DiamondBoard.cs" />
+    <Compile Include="../../UnityProject/Assets/Scripts/Whitebox/Synergy/SynergyCatalog.cs" />
+    <Compile Include="../../UnityProject/Assets/Scripts/Whitebox/Synergy/SynergyDiscovery.cs" />
+    <Compile Include="../../UnityProject/Assets/Scripts/Whitebox/Synergy/SynergyDefinition.cs" />
+    <Compile Include="../../UnityProject/Assets/Scripts/Whitebox/Synergy/SynergyEffect.cs" />
+    <Compile Include="../../UnityProject/Assets/Scripts/Whitebox/Synergy/SynergyManager.cs" />
+    <Compile Include="../../UnityProject/Assets/Scripts/Whitebox/Synergy/Effects/AttackBoostEffect.cs" />
+    <Compile Include="../../UnityProject/Assets/Scripts/Whitebox/Synergy/Effects/TaoyuanEffect.cs" />
+    <Compile Include="../../UnityProject/Assets/Scripts/Whitebox/Synergy/Effects/MoveExtendEffect.cs" />
+
+    <Compile Include="../../UnityProject/Assets/Scripts/Whitebox/Skills/LordAura.cs" />
+    <Compile Include="../../UnityProject/Assets/Scripts/Whitebox/Skills/CharacterSkill.cs" />
+    <Compile Include="../../UnityProject/Assets/Scripts/Whitebox/Skills/ISkillLogic.cs" />
+    <Compile Include="../../UnityProject/Assets/Scripts/Whitebox/Skills/SkillLibrary.cs" />
+    <Compile Include="../../UnityProject/Assets/Scripts/Whitebox/Skills/CodeSkills/WushengSkill.cs" />
+    <Compile Include="../../UnityProject/Assets/Scripts/Whitebox/Skills/CodeSkills/PaoxiaoSkill.cs" />
+    <Compile Include="../../UnityProject/Assets/Scripts/Whitebox/Skills/CodeSkills/FangtianHuajiSkill.cs" />
+    <Compile Include="../../UnityProject/Assets/Scripts/Whitebox/Skills/Auras/RendeAura.cs" />
+    <Compile Include="../../UnityProject/Assets/Scripts/Whitebox/Skills/Auras/ZhihengAura.cs" />
+    <Compile Include="../../UnityProject/Assets/Scripts/Whitebox/Skills/Auras/JianxiongAura.cs" />
+
+    <Compile Include="../../UnityProject/Assets/Scripts/Whitebox/Battle/TerrainDef.cs" />
+    <Compile Include="../../UnityProject/Assets/Scripts/Whitebox/Battle/BattleMap.cs" />
+    <Compile Include="../../UnityProject/Assets/Scripts/Whitebox/Battle/MovePatterns.cs" />
+    <Compile Include="../../UnityProject/Assets/Scripts/Whitebox/Battle/MovementCalculator.cs" />
+    <Compile Include="../../UnityProject/Assets/Scripts/Whitebox/Battle/AttackCalculator.cs" />
+    <Compile Include="../../UnityProject/Assets/Scripts/Whitebox/Battle/PieceInfo.cs" />
+    <Compile Include="../../UnityProject/Assets/Scripts/Whitebox/Battle/RangeDiagramModel.cs" />
+    <Compile Include="../../UnityProject/Assets/Scripts/Whitebox/Battle/TurnManager.cs" />
+    <Compile Include="../../UnityProject/Assets/Scripts/Whitebox/Battle/VictoryCondition.cs" />
+    <Compile Include="../../UnityProject/Assets/Scripts/Whitebox/Battle/BattleSetup.cs" />
+    <Compile Include="../../UnityProject/Assets/Scripts/Whitebox/Battle/SampleLevels.cs" />
+    <Compile Include="../../UnityProject/Assets/Scripts/Whitebox/Battle/ShiGuardBonus.cs" />
+    <Compile Include="../../UnityProject/Assets/Scripts/Whitebox/Battle/StatModel.cs" />
+    <Compile Include="../../UnityProject/Assets/Scripts/Whitebox/Battle/ShuokeAura.cs" />
+
+    <Compile Include="../../UnityProject/Assets/Scripts/Whitebox/Data/Campaign/CampaignKit.cs" />
+    <Compile Include="../../UnityProject/Assets/Scripts/Whitebox/Data/Campaign/CampaignStory.cs" />
+    <Compile Include="../../UnityProject/Assets/Scripts/Whitebox/Data/Campaign/ShuCampaign.cs" />
+    <Compile Include="../../UnityProject/Assets/Scripts/Whitebox/Data/Campaign/WeiCampaign.cs" />
+    <Compile Include="../../UnityProject/Assets/Scripts/Whitebox/Data/Campaign/WuCampaign.cs" />
+    <Compile Include="../../UnityProject/Assets/Scripts/Whitebox/Data/Campaign/QunCampaign.cs" />
+  </ItemGroup>
+
+</Project>

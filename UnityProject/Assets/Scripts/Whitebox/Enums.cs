@@ -7,7 +7,7 @@ namespace WuxiaChess.Whitebox
     /// </summary>
     public enum PieceArchetype
     {
-        Ju,    // 车：直线无限，不可越子
+        Ju,    // 车：直线 3 格，不可越子
         Ma,    // 马：L型(2,1)，有蹩马腿
         Pao,   // 炮：移动直线不可越子；吃子必须隔一子
         Bing,  // 兵：前进一格；过河后可横走

@@ -1,0 +1,66 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <AssemblyName>CampaignCheck</AssemblyName>
+    <RootNamespace>WuxiaChess.CampaignCheck</RootNamespace>
+    <LangVersion>9</LangVersion>
+    <NoWarn>CS0649;CS0414;CS0169;CS0067</NoWarn>
+  </PropertyGroup>
+
+  <!-- 故事线离线校验：只链接「关卡构造 + 地图」相关逻辑，不依赖 Unity -->
+  <ItemGroup>
+    <Compile Include="../UnityStubs.cs" />
+    <Compile Include="../GameStubs.cs" />
+
+    <Compile Include="../../UnityProject/Assets/Scripts/Whitebox/ChessBoard.cs" />
+    <Compile Include="../../UnityProject/Assets/Scripts/Whitebox/ChessPiece.cs" />
+    <Compile Include="../../UnityProject/Assets/Scripts/Whitebox/MoveValidator.cs" />
+    <Compile Include="../../UnityProject/Assets/Scripts/Whitebox/SimpleAI.cs" />
+    <Compile Include="../../UnityProject/Assets/Scripts/Whitebox/Enums.cs" />
+    <Compile Include="../../UnityProject/Assets/Scripts/Whitebox/Coord.cs" />
+
+    <Compile Include="../../UnityProject/Assets/Scripts/Whitebox/Data/CharacterDefinition.cs" />
+    <Compile Include="../../UnityProject/Assets/Scripts/Whitebox/Data/LordDefinition.cs" />
+    <Compile Include="../../UnityProject/Assets/Scripts/Whitebox/Data/LevelDefinition.cs" />
+    <Compile Include="../../UnityProject/Assets/Scripts/Whitebox/Data/Roster.cs" />
+    <Compile Include="../../UnityProject/Assets/Scripts/Whitebox/Data/IGameDataLibrary.cs" />
+
+    <Compile Include="../../UnityProject/Assets/Scripts/Whitebox/Battle/TerrainDef.cs" />
+    <Compile Include="../../UnityProject/Assets/Scripts/Whitebox/Battle/BattleMap.cs" />
+    <Compile Include="../../UnityProject/Assets/Scripts/Whitebox/Battle/VictoryCondition.cs" />
+    <Compile Include="../../UnityProject/Assets/Scripts/Whitebox/Battle/MovePatterns.cs" />
+    <Compile Include="../../UnityProject/Assets/Scripts/Whitebox/Battle/MovementCalculator.cs" />
+    <Compile Include="../../UnityProject/Assets/Scripts/Whitebox/Battle/AttackCalculator.cs" />
+    <Compile Include="../../UnityProject/Assets/Scripts/Whitebox/Battle/PieceInfo.cs" />
+
+    <Compile Include="../../UnityProject/Assets/Scripts/Whitebox/Skills/CharacterSkill.cs" />
+    <Compile Include="../../UnityProject/Assets/Scripts/Whitebox/Skills/ISkillLogic.cs" />
+    <Compile Include="../../UnityProject/Assets/Scripts/Whitebox/Skills/SkillLibrary.cs" />
+    <Compile Include="../../UnityProject/Assets/Scripts/Whitebox/Skills/CodeSkills/WushengSkill.cs" />
+    <Compile Include="../../UnityProject/Assets/Scripts/Whitebox/Skills/CodeSkills/PaoxiaoSkill.cs" />
+    <Compile Include="../../UnityProject/Assets/Scripts/Whitebox/Skills/CodeSkills/FangtianHuajiSkill.cs" />
+    <Compile Include="../../UnityProject/Assets/Scripts/Whitebox/Synergy/DiamondBoard.cs" />
+    <Compile Include="../../UnityProject/Assets/Scripts/Whitebox/Synergy/SynergyCatalog.cs" />
+    <Compile Include="../../UnityProject/Assets/Scripts/Whitebox/Synergy/SynergyDiscovery.cs" />
+    <Compile Include="../../UnityProject/Assets/Scripts/Whitebox/Synergy/SynergyDefinition.cs" />
+    <Compile Include="../../UnityProject/Assets/Scripts/Whitebox/Synergy/SynergyEffect.cs" />
+    <Compile Include="../../UnityProject/Assets/Scripts/Whitebox/Synergy/SynergyManager.cs" />
+    <Compile Include="../../UnityProject/Assets/Scripts/Whitebox/Skills/LordAura.cs" />
+
+    <Compile Include="../../UnityProject/Assets/Scripts/Whitebox/Battle/StatModel.cs" />
+    <Compile Include="../../UnityProject/Assets/Scripts/Whitebox/Battle/ShuokeAura.cs" />
+    <Compile Include="../../UnityProject/Assets/Scripts/Whitebox/Battle/ShiGuardBonus.cs" />
+
+    <Compile Include="../../UnityProject/Assets/Scripts/Whitebox/Data/Campaign/CampaignKit.cs" />
+    <Compile Include="../../UnityProject/Assets/Scripts/Whitebox/Data/Campaign/CampaignStory.cs" />
+    <Compile Include="../../UnityProject/Assets/Scripts/Whitebox/Data/Campaign/ShuCampaign.cs" />
+    <Compile Include="../../UnityProject/Assets/Scripts/Whitebox/Data/Campaign/WeiCampaign.cs" />
+    <Compile Include="../../UnityProject/Assets/Scripts/Whitebox/Data/Campaign/WuCampaign.cs" />
+    <Compile Include="../../UnityProject/Assets/Scripts/Whitebox/Data/Campaign/QunCampaign.cs" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,1913 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>武侠象棋 · 规则总纲</title>
+<style>
+:root {
+  --bg: #faf9f6;
+  --fg: #2c2a26;
+  --muted: #6b665e;
+  --border: #e0ddd5;
+  --accent: #a8763e;
+  --code-bg: #f2f0eb;
+  --table-head: #f0ede6;
+  --quote-bg: #f6f3ec;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: -apple-system, "PingFang SC", "Hiragino Sans GB",
+               "Microsoft YaHei", "Helvetica Neue", sans-serif;
+  font-size: 16px;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* 正文容器 */
+.container {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 56px 32px 120px;
+}
+
+/* 标题 */
+h1 {
+  font-size: 2.1em;
+  font-weight: 700;
+  margin: 0 0 0.6em;
+  padding-bottom: 0.4em;
+  border-bottom: 3px solid var(--accent);
+  letter-spacing: -0.01em;
+}
+
+h2 {
+  font-size: 1.55em;
+  font-weight: 700;
+  margin: 2.2em 0 0.7em;
+  padding-left: 0.55em;
+  border-left: 5px solid var(--accent);
+  letter-spacing: -0.01em;
+}
+
+h3 {
+  font-size: 1.2em;
+  font-weight: 600;
+  margin: 1.8em 0 0.6em;
+  color: #3d3a34;
+}
+
+h4 {
+  font-size: 1.05em;
+  font-weight: 600;
+  margin: 1.4em 0 0.5em;
+  color: var(--muted);
+}
+
+/* 段落与列表 */
+p { margin: 0.9em 0; }
+
+ul, ol { margin: 0.9em 0; padding-left: 1.6em; }
+li { margin: 0.35em 0; }
+li > ul, li > ol { margin: 0.3em 0; }
+
+/* 引用块 */
+blockquote {
+  margin: 1.2em 0;
+  padding: 0.85em 1.2em;
+  background: var(--quote-bg);
+  border-left: 4px solid var(--accent);
+  border-radius: 0 6px 6px 0;
+  color: #4a463f;
+}
+blockquote p { margin: 0.35em 0; }
+
+/* 行内代码 */
+code {
+  font-family: "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  font-size: 0.87em;
+  background: var(--code-bg);
+  padding: 0.15em 0.42em;
+  border-radius: 4px;
+  color: #8a4b2a;
+  border: 1px solid var(--border);
+}
+
+/* 代码块 */
+pre {
+  margin: 1.2em 0;
+  padding: 18px 20px;
+  background: #f7f5f0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow-x: auto;
+  line-height: 1.5;
+}
+pre code {
+  background: none;
+  border: none;
+  padding: 0;
+  color: #3a3730;
+  font-size: 13px;
+  white-space: pre;
+}
+
+/* 表格 */
+table {
+  width: 100%;
+  margin: 1.3em 0;
+  border-collapse: collapse;
+  font-size: 0.94em;
+  background: #fff;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+}
+thead { background: var(--table-head); }
+th {
+  text-align: left;
+  font-weight: 600;
+  padding: 11px 14px;
+  border-bottom: 2px solid var(--border);
+  white-space: nowrap;
+}
+td {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:hover { background: #fbfaf7; }
+
+/* 分隔线 */
+hr {
+  margin: 2.5em 0;
+  border: none;
+  height: 1px;
+  background: var(--border);
+}
+
+/* 链接 */
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+/* 顶部返回栏 */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: rgba(250, 249, 246, 0.92);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border);
+  padding: 10px 32px;
+  font-size: 0.86em;
+  color: var(--muted);
+}
+
+/* 窄屏 */
+@media (max-width: 720px) {
+  .container { padding: 32px 18px 80px; }
+  body { font-size: 15px; }
+  pre { font-size: 12px; }
+  table { font-size: 0.85em; }
+}
+</style>
+</head>
+<body>
+<div class="topbar"><a href="index.html">📖 文档索引</a> <span style="opacity:.35">·</span> <a href="规则总纲.html">规则总纲</a> <span style="opacity:.35">·</span> <a href="角色与关卡数据总览.html">角色与关卡数据总览</a> <span style="opacity:.35">·</span> <a href="蜀汉故事线-好结局-关卡剧情.html">蜀汉故事线-好结局-关卡剧情</a></div>
+<div class="container">
+<h1 id="_1">武侠象棋 · 规则总纲</h1>
+<blockquote>
+<p><strong>本文件是唯一规则来源。</strong> 代码里怎么写的、策划怎么想的，都以本文为准。
+改动规则必须同时改本文 + 代码，两边不一致时以本文为准并修代码。</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>项</th>
+<th>值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>版本</td>
+<td>v1.3</td>
+</tr>
+<tr>
+<td>最后更新</td>
+<td>2026-12-13</td>
+</tr>
+<tr>
+<td>覆盖范围</td>
+<td>棋盘规格 / 战斗规则 / 棋子技能 / 编成 / 摆阵 / 羁绊盘 / 主君 / 胜负 / 成长</td>
+</tr>
+<tr>
+<td>待填补</td>
+<td>魏 / 吴两条羁绊线（蜀国 40 条已配齐，见 §7.4）</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="0">0. 维护约定</h2>
+<ol>
+<li><strong>规则不迁就内容</strong>。规则是根基，角色/关卡照着规则生产；某条内容做不出来，先看是不是违反规则，不要私改规则。</li>
+<li><strong>待定项一律标 ⏳</strong>，不要用"大概""可能"含糊过去。</li>
+<li>每条规则只在这里写一次，其他地方（实施报告、设计稿）只引用编号（R1、C2…）。</li>
+<li>改动记入 §11 变更记录，写清"为什么改"，不只是"改了什么"。</li>
+</ol>
+<hr />
+<h2 id="1-6">1. 核心规则（6 条）</h2>
+<table>
+<thead>
+<tr>
+<th>编号</th>
+<th>规则</th>
+<th>一句话理由</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>R1</strong></td>
+<td>每回合每方 <strong>3 步</strong>，双方各自独立计数</td>
+<td>一场决策的密度由步数决定，不由棋子数量决定</td>
+</tr>
+<tr>
+<td><strong>R2</strong></td>
+<td>每个棋子每回合<strong>最多行动 1 次</strong></td>
+<td>防止单车无双，逼玩家分配"这回合用谁"</td>
+</tr>
+<tr>
+<td><strong>R3</strong></td>
+<td>步数用完，或<strong>没有可行动棋子</strong>，回合结束</td>
+<td>数量劣势不该变成"卡住不动"</td>
+</tr>
+<tr>
+<td><strong>R4</strong></td>
+<td>移动与攻击<strong>分离</strong>：一个棋子可"先移动、再攻击"，合起来算 1 步</td>
+<td>火纹式：走到哪决定打得到哪</td>
+</tr>
+<tr>
+<td><strong>R5</strong></td>
+<td><strong>不存在无限射程</strong>，所有攻击都有明确格数</td>
+<td>射程无限 → 移动力失去意义 → 站位失去意义</td>
+</tr>
+<tr>
+<td><strong>R6</strong></td>
+<td><strong>确定击杀时可以吃子占位</strong>：若这一击必然打穿目标生命，可把移动与攻击合成一步，直接占据目标格</td>
+<td>否则象棋式的吃子爽感完全消失——一刀能砍死的子也永远进不去那格</td>
+</tr>
+</tbody>
+</table>
+<h3 id="r1r5">三条推论（由 R1–R5 直接推出，不需要额外实现）</h3>
+<ul>
+<li><strong>棋子战损就是行动力损失</strong>：只剩 2 个可动单位 → 该回合只有 2 步。这是正反馈，本作<strong>刻意保留</strong>，用来让"保人"成为硬约束。</li>
+<li><strong>步数是一门资源</strong>：可上阵角色数应明显大于 3，玩家才有"这回合挑谁"的空间。</li>
+<li><strong>合围要靠步数省出来，不靠人多</strong>：敌方 9 个人一回合也只动 3 个。</li>
+</ul>
+<hr />
+<h2 id="2">2. 回合流程</h2>
+<pre><code>回合开始
+  ├─ 双方步数各重置为 3
+  ├─ 主君光环触发（每回合一次）
+  ├─ 单位状态刷新（移动/攻击标记清空）
+  └─ 进入我方行动
+我方行动
+  ├─ 连续走步：每一步消耗 1 点步数
+  ├─ 步数用尽，或所有单位都行动过 → 让位
+  └─ （可随时主动「结束回合」提前让位）
+敌方行动
+  ├─ 同样连续走自己的 3 步
+  └─ 步数用尽，或无兵可动 → 回合结束
+回合结束
+  ├─ 判定胜利条件
+  └─ 回合数 +1，回到回合开始
+</code></pre>
+<ul>
+<li><strong>交替粒度是"一整轮"，不是"一步"</strong>。我方把 3 步连续走完才轮到敌方，中途不来回切换。</li>
+<li>一方让位有两个条件，满足任一即可：<strong>步数用尽</strong>，或<strong>所有单位都行动过</strong>（人少时步数用不完）。</li>
+<li><code>TurnMode.Alternating</code> 是默认且唯一使用的模式（名字沿用旧称，语义已是整轮交替）。</li>
+</ul>
+<hr />
+<h2 id="3">3. 单位</h2>
+<h3 id="30">3.0 数值模组（攻击力与气血的基准）</h3>
+<blockquote>
+<p>本节定义"怎么算"，§3.1 是"算出来是多少"。改任何数值前先读这里。</p>
+</blockquote>
+<p><strong>为什么是 1/1 而不是 2/6</strong>：本作是<strong>基础值 + 成长曲线</strong>的两段式设计。
+Lv1 的职责只是"谁比谁厚"，不负责"耐不耐打"——所以锚点定成最小刻度，
+兵挨一刀就死是这个阶段的正常表现。真正的击杀节奏由成长曲线提供：
+<strong>气血每级涨得比攻击快</strong>，Lv10 左右自然过渡到 2 刀，Lv20 到 3 刀。</p>
+<p><strong>锚点：标准单位 = 兵 = 攻 1 / 血 1</strong></p>
+<ul>
+<li>标准击杀刀数 = 1 ÷ 1 = <strong>1 刀</strong>。Lv1 阶段恒为 1，属于预期内。</li>
+<li>基础值里唯一有意义的差别是"厚度"：象 3 血、将 4 血，兵无论如何一刀杀不掉。</li>
+<li>若把锚点抬到 2/6，Lv1 立刻变成 3 刀，成长曲线的设计空间会被压缩掉一大半。</li>
+</ul>
+<p><strong>两个公式</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>公式</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>击杀刀数 = ceil(目标气血 ÷ 攻击力)</code></td>
+<td>平衡表里填"几刀"，比填"多少血"直观得多</td>
+</tr>
+<tr>
+<td><code>战力指数 = 攻 × 血 ÷ 1</code></td>
+<td>1.0 = 一个标准单位，一眼看出谁超标</td>
+</tr>
+</tbody>
+</table>
+<p><strong>代码唯一来源</strong>：<code>Battle/StatModel.cs</code>
+（<code>ArchetypeAttack</code> / <code>ArchetypeHealth</code> / <code>HitsToKill</code> / <code>Power</code> / <code>BalanceReport</code>）。
+其它地方不许再写死攻击力与气血的魔法数字。</p>
+<h3 id="31-v40">3.1 棋职属性表（v4.0 刻度）</h3>
+<blockquote>
+<p>「气血」= 单位生命值（HP）。<strong>总气血统计已删除</strong>，战场不再显示双方血量总和。
+「移动力」只对滑行/跳跃单位有意义；士的移动由锚定规则决定，见 §3.2。</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>棋职</th>
+<th>气血</th>
+<th>攻击</th>
+<th>移动力</th>
+<th>射程</th>
+<th>战力</th>
+<th>攻击形状</th>
+<th>移动形状</th>
+<th>布阵深度</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>车 Ju</td>
+<td>3</td>
+<td>2</td>
+<td><strong>4</strong></td>
+<td><strong>1</strong></td>
+<td>6</td>
+<td><strong>正交十字 1 格（贴身直击）</strong></td>
+<td>正交滑行</td>
+<td>仅最底行</td>
+</tr>
+<tr>
+<td>炮 Pao</td>
+<td>1</td>
+<td>1</td>
+<td>4</td>
+<td>3</td>
+<td>1</td>
+<td>正交四向，须隔一子</td>
+<td>正交滑行</td>
+<td>最底 3 行</td>
+</tr>
+<tr>
+<td>马 Ma</td>
+<td>2</td>
+<td>2</td>
+<td><strong>1</strong></td>
+<td>1</td>
+<td>4</td>
+<td>马步八点，可蹩马腿</td>
+<td>马步跳跃</td>
+<td>最底 2 行</td>
+</tr>
+<tr>
+<td>象 Xiang</td>
+<td>3</td>
+<td>1</td>
+<td>2</td>
+<td><strong>不限</strong></td>
+<td>3</td>
+<td><strong>斜线四向，不限距离，遇子止</strong></td>
+<td><strong>田字跳，不过河</strong></td>
+<td>最底 3 行</td>
+</tr>
+<tr>
+<td>士 Shi</td>
+<td>2</td>
+<td>1</td>
+<td>1</td>
+<td>2</td>
+<td>2</td>
+<td><strong>正交十字，最多 2 格</strong></td>
+<td><strong>斜 1 格 / 锚定友军斜角</strong></td>
+<td>最底 2 行</td>
+</tr>
+<tr>
+<td>将 Jiang</td>
+<td>4</td>
+<td>2</td>
+<td>1</td>
+<td>1</td>
+<td>8</td>
+<td>相邻 8 格</td>
+<td>相邻 8 格</td>
+<td>仅最底行</td>
+</tr>
+<tr>
+<td>兵 Bing</td>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+<td>十字四向各 1 格</td>
+<td>十字四向各 1 格</td>
+<td>最底 5 行</td>
+</tr>
+</tbody>
+</table>
+<p><strong>威胁半径 = 移动力 + 射程</strong>（用于平衡判断，不是硬规则）：</p>
+<table>
+<thead>
+<tr>
+<th>车</th>
+<th>炮</th>
+<th>士</th>
+<th>象</th>
+<th>马</th>
+<th>将</th>
+<th>兵</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>5</td>
+<td>7（需炮架）</td>
+<td>3</td>
+<td>2 + 斜线（受遮挡约束）</td>
+<td>2</td>
+<td>2</td>
+<td>2</td>
+</tr>
+</tbody>
+</table>
+<p><strong>七职定位（一句话，数值由此倒推）</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>棋职</th>
+<th>战场角色</th>
+<th>数值支撑</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>车</td>
+<td>重装突击手：冲得快，只能贴身砸</td>
+<td>移动 4 格直线滑行负责切入；射程只有 <strong>1 格</strong>，攻 2 保留"一刀清 2 血"</td>
+</tr>
+<tr>
+<td>炮</td>
+<td>阵型依赖型火力，隔着自己的前排打后排</td>
+<td>移 4 全场最高，靠机动找炮架位；攻 1 血 1 是"安全位"的代价</td>
+</tr>
+<tr>
+<td>马</td>
+<td>玻璃大炮，绕后跳杀</td>
+<td>攻 2 两刀清一个 2 血单位；移 1（一个日字），连跳要靠羁绊；自己也只有 2 血</td>
+</tr>
+<tr>
+<td>象</td>
+<td>坐镇后方的远程支援</td>
+<td>斜线不限距离，但田字 + 不过河，位置极难调整</td>
+</tr>
+<tr>
+<td>士</td>
+<td>阵型黏合剂，贴着友军补正面</td>
+<td>锚定友军换机动，正交十字 2 格换射界</td>
+</tr>
+<tr>
+<td>将</td>
+<td>主君本人，全场最厚</td>
+<td>4 血是最厚的一档，攻 2 保证不会被兵白嫖</td>
+</tr>
+<tr>
+<td>兵</td>
+<td>廉价消耗与占位</td>
+<td>1/1 就是锚点，靠数量与站位</td>
+</tr>
+</tbody>
+</table>
+<h3 id="32">3.2 移动规则</h3>
+<ul>
+<li>按 <strong>移动力</strong> 做 BFS，每格消耗由地形决定，累计消耗不得超过移动力。</li>
+<li><strong>直线型（车 / 炮）方向锁定</strong>：一旦选定方向就不能拐弯。</li>
+<li><strong>跳跃型的「移动力」是跳数，不是格数</strong>：马 1 = 一个日字（8 个落点），象 1 = 一个田字。
+  写成 2 就是<strong>连跳两次</strong>——开阔地里马会变成 40 格可达、最远 4 格，比车还快。</li>
+<li><strong>跳跃型不吃任何「移 +X」</strong>（羁绊、主君光环都不生效）：给它 +1 不是"多走一格"，而是"多跳一次"，
+  马从 8 格直接变 40 格，一个 <code>+1</code> 就把羁绊放大成翻倍收益。
+  想给马 / 象加机动，只能走<strong>授予走法</strong>（<code>MoveExtendEffect.grantExtraArchetype</code>）或技能，
+  不允许用 <code>moveRangeBonus</code> 硬调。判定集中在 <code>MovementCalculator.IsJumpType</code>。</li>
+<li><strong>移动力 ≠ 每回合能动几次</strong>：一个单位的一手 = 移动 1 次 + 攻击 1 次，只消耗 <strong>1 步</strong>；
+  双方每回合各 <strong>3 步</strong>（R1）。行动力（AP）已停用，不存在"攒够才能动"。
+  所以移 1 的马照样<strong>每回合都能跳一个日字</strong>，只是不能自己连跳——慢的是"整局只能走 3 个单位"，
+  不是马本身。</li>
+<li><strong>跳跃型（马 / 象）</strong> 每次跳跃可换方向（马含蹩马腿，象含塞象眼）。</li>
+<li><strong>象不过河</strong>：田字落点必须留在己方前 5 行内（最底行算第 1 行，即第 1~5 行）。</li>
+<li><strong>士（盾角）的特殊移动</strong>：每回合从以下两路里选一路——
+  1. 斜线 1 格（四斜向）；
+  2. 沿斜线找到<strong>最近的己方棋子 A</strong>，落到 A 的斜前或斜后格。细节：<ul>
+<li>扫描途中遇敌方棋子 → 该方向整条作废；</li>
+<li>一条斜线上有多个己方棋子，只认最近的那个，后面的不作数；</li>
+<li>允许<strong>穿过 A 本身</strong>落到它的远侧格；</li>
+<li>落点上若站着敌方棋子，按象棋规矩可以斜吃（需满足 R6 的"确定击杀"）。</li>
+</ul>
+</li>
+<li><strong>兵 / 将</strong> 单步，不涉及拐弯。</li>
+<li>敌方棋子占据的格子<strong>不可通过</strong>——唯一例外是 R6（一击必杀时可吃掉并占据）。</li>
+</ul>
+<h3 id="33">3.3 攻击规则</h3>
+<ul>
+<li>攻击<strong>不受移动力限制</strong>（R4：先走到位，再打）。</li>
+<li>射程原则上有界（R5）。<strong>唯一例外是象</strong>：斜线不限距离、遇子止——
+  它的移动被"不过河"锁住，若射程再有界，就既走不出去也打不出去。</li>
+<li>远程（炮/士/象）可原地攻击；近战（马/将/兵）需贴身。</li>
+<li><strong>车是特例</strong>：移动力 <strong>4 格</strong>（全场并列最高，与炮同档），射程却只有 <strong>1 格（正交十字）</strong>。
+  它的打法是"冲进去、落地、再砸相邻一下"：机动负责切入，射程只够贴身。
+  代码里它仍按"远程"处理——因为出手不需要"先移动再攻击"的两段流程，
+  原地也能砸相邻那一下；但射界只有一格，等于把"隔空输出"彻底交还给炮。</li>
+<li>士的攻击是<strong>正交十字 2 格</strong>，与它的斜线走法刻意错开方向。</li>
+<li>炮必须隔一个单位（炮架）才能命中，炮兵架可以是任何阵营。</li>
+</ul>
+<h3 id="34-r6">3.4 吃子占位（R6）</h3>
+<p><strong>入口是移动落点，不是攻击范围</strong>：象棋的吃子直觉是"走法能踩到敌人，就能吃"。
+所以 R6 的候选格 = 该单位<strong>移动能到达的敌方格</strong>，而不是它射界覆盖的敌方格。</p>
+<table>
+<thead>
+<tr>
+<th>棋职</th>
+<th>R6 候选落点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>车</td>
+<td>直线滑行 4 格内遇到的第一个敌子所在格（与它 1 格的攻击射程无关——吃子本质是"走过去占位"）</td>
+</tr>
+<tr>
+<td>马</td>
+<td>八个日字落点中的敌子（蹩腿则该点不可用）</td>
+</tr>
+<tr>
+<td>象</td>
+<td>田字落点中的敌子（且落点须在己方前 5 行内）</td>
+</tr>
+<tr>
+<td>士</td>
+<td>斜 1 格 / 锚定近侧·远侧格中的敌子</td>
+</tr>
+<tr>
+<td>将 / 兵</td>
+<td>相邻格中的敌子</td>
+</tr>
+<tr>
+<td><strong>炮</strong></td>
+<td><strong>无</strong>——炮不能靠移动吃子，它的吃法是原地隔子打</td>
+</tr>
+</tbody>
+</table>
+<p><strong>判定</strong>：<code>预计伤害 ≥ 目标当前生命</code> → 可以吃。
+预计伤害用<strong>目标脚下地形的防御修正</strong>，与实际结算同一套算法（将来有护盾时再加上护盾值）。</p>
+<p><strong>执行</strong>：点该敌方棋子 → 攻击者移动到它所在的格子、目标阵亡、攻击者占据该格。
+移动与攻击合并成<strong>一步</strong>（扣 1 点步数），不走"先移动、再攻击"的两段流程。</p>
+<p><strong>为什么吃子不掷地形回避</strong>：入口条件就是"确定能击杀"。若还掷一次回避，"能杀"这个前提当场就破了——
+玩家看到粉色格点下去却落空，是纯体验事故。所以吃子<strong>跳过回避判定</strong>，直接结算为击杀。</p>
+<p><strong>打不死的敌人</strong>仍是老规矩：红框原地攻击，攻击者不动，敌方格子依然进不去。</p>
+<p>界面配色：</p>
+<table>
+<thead>
+<tr>
+<th>颜色</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>绿</td>
+<td>可移动格</td>
+</tr>
+<tr>
+<td>粉</td>
+<td>一击必杀，点它直接走过去吃掉并占位</td>
+</tr>
+<tr>
+<td>红</td>
+<td>能打到但打不死，原地攻击</td>
+</tr>
+</tbody>
+</table>
+<h3 id="35">3.5 伤害结算</h3>
+<pre><code>回避判定：按目标所在地形的 evade% 掷一次，命中则落空，伤害为 0
+伤害 = max(1, 攻击方攻击力 − 目标所在地形 defense)
+</code></pre>
+<ul>
+<li>地形防御只算<strong>防守方脚下</strong>那一格。</li>
+<li>伤害恒 ≥ 1：不会出现"打不动"。</li>
+<li>单位气血归零 → 阵亡，立即移出棋盘。</li>
+</ul>
+<hr />
+<h2 id="4">4. 棋盘与地形</h2>
+<h3 id="41">4.1 棋盘规格</h3>
+<p><strong>列 9–16，行 10–16。</strong></p>
+<table>
+<thead>
+<tr>
+<th>项</th>
+<th>规则</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>列（横）</td>
+<td><strong>9–16</strong>，低于 9 或高于 16 会被 <code>ClampBoardSize()</code> 夹回</td>
+</tr>
+<tr>
+<td>行（纵深）</td>
+<td><strong>10–16</strong>，同上</td>
+</tr>
+<tr>
+<td>河界</td>
+<td>默认取行数折半</td>
+</tr>
+<tr>
+<td>敌方半场</td>
+<td>上方（row 小）</td>
+</tr>
+<tr>
+<td>我方布阵区</td>
+<td>下方 3 行</td>
+</tr>
+</tbody>
+</table>
+<p>各关取值（风格关 = <code>SampleLevels</code>，故事线 = 4 个阵营 93 关）：</p>
+<table>
+<thead>
+<tr>
+<th>关卡</th>
+<th>列 × 行</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>第一关 · 初阵</td>
+<td>9 × 10</td>
+</tr>
+<tr>
+<td>第二关 · 隘口</td>
+<td>9 × 10</td>
+</tr>
+<tr>
+<td>第三关 · 夺寨</td>
+<td>9 × 11</td>
+</tr>
+<tr>
+<td>第四关 · 困守</td>
+<td>9 × 12</td>
+</tr>
+<tr>
+<td>第五关 · 决战</td>
+<td>9 × 12</td>
+</tr>
+<tr>
+<td>故事线（93 关）</td>
+<td>11 × 12 ~ 16 × 15，多数 13–14 × 12</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>为什么下限是 9</strong>：横 9 路是这个棋种的既有几何——车走直线、马走日、炮隔子打，
+全都建立在"9 路宽"的直觉上。窄于 9 路，"车守一条线""马从侧翼绕进来"这些判断就挤没了。
+<strong>为什么上限放到 16</strong>：故事线 93 关里有 92 关是按 11–16 列写的坐标（虎牢关这类大场面要多路并推），
+相机与 UI 已按大棋盘取景。硬性夹到 9 列会让其中 113 处摆位静默落到盘外——数据看着还在，开战就没了。</p>
+<p><strong>待办（逐关校准）</strong>：93 关目前是"能放下就放过"，尺寸还没按关卡设计逐关复核。
+宽盘横向距离感变松、双方各占一头容易变成赛跑，这些问题要等逐关调的时候一并处理，
+不做一次性机械缩放（16 列压到 9 列会把阵型抹平）。</p>
+</blockquote>
+<p>地形与坐标的上限都跟着这两个数走：<code>terrainMap</code> 长度 = 列数 × 行数，所有 col &lt; 列数、row &lt; 行数，
+填入时超出部分直接丢弃并告警（<code>CampaignCheck</code> 会把这些越界打出来）。</p>
+<hr />
+<h3 id="42">4.2 地形</h3>
+<table>
+<thead>
+<tr>
+<th>地形</th>
+<th>移动消耗</th>
+<th>回避</th>
+<th>防御</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>草地</td>
+<td>1</td>
+<td>0%</td>
+<td>0</td>
+<td>默认地形</td>
+</tr>
+<tr>
+<td>道路</td>
+<td>1</td>
+<td>−5%</td>
+<td>0</td>
+<td>好走，但更挨打</td>
+</tr>
+<tr>
+<td>森林</td>
+<td>2</td>
+<td>15%</td>
+<td>1</td>
+<td>遮断视线（远程也可被挡）</td>
+</tr>
+<tr>
+<td>山地</td>
+<td>3</td>
+<td>20%</td>
+<td>2</td>
+<td>难攻</td>
+</tr>
+<tr>
+<td>河流</td>
+<td>不可通行</td>
+<td>—</td>
+<td>—</td>
+<td>需要桥/浅滩/渡口</td>
+</tr>
+<tr>
+<td>城墙</td>
+<td>不可通行</td>
+<td>—</td>
+<td>—</td>
+<td>关卡用来做地形分割</td>
+</tr>
+<tr>
+<td>据点</td>
+<td>1</td>
+<td>10%</td>
+<td>1</td>
+<td>防守类关卡的争夺点</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="5">5. 胜负条件</h2>
+<table>
+<thead>
+<tr>
+<th>类型</th>
+<th>胜利</th>
+<th>失败</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>歼灭 Annihilate</td>
+<td>敌方单位全灭</td>
+<td>我方全灭 / 超回合</td>
+</tr>
+<tr>
+<td>斩将 DefeatBoss</td>
+<td>敌将阵亡</td>
+<td>我方全灭 / 超回合</td>
+</tr>
+<tr>
+<td>占点 CapturePoint</td>
+<td>指定据点被占满 N 回合</td>
+<td>我方全灭 / 超回合</td>
+</tr>
+<tr>
+<td>防守 Defend</td>
+<td>撑满 N 回合</td>
+<td>我方全灭 / 据点失守</td>
+</tr>
+<tr>
+<td>存活 Survive</td>
+<td>撑满 N 回合</td>
+<td>我方全灭</td>
+</tr>
+<tr>
+<td>护送 Escort</td>
+<td>目标单位抵达指定格</td>
+<td>目标单位阵亡</td>
+</tr>
+</tbody>
+</table>
+<p>通用：<strong>我方全灭 = 立即失败</strong>（所有关卡生效）。</p>
+<hr />
+<h2 id="6">6. 编成</h2>
+<h3 id="61">6.1 三重约束</h3>
+<table>
+<thead>
+<tr>
+<th>约束</th>
+<th>字段</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>角色名额</td>
+<td><code>playerSlotLimit</code></td>
+<td>可上阵的角色数（不含兵）</td>
+</tr>
+<tr>
+<td>cost 预算</td>
+<td><code>costLimit</code></td>
+<td>按<strong>盘面</strong>结算：角色按 <code>CharacterDefinition.cost</code> 计价，兵固定 1 点，只有摆上棋盘的才扣钱</td>
+</tr>
+<tr>
+<td>兵上限</td>
+<td><code>maxSoldiers</code></td>
+<td>只有手工写死了才封顶；0 = 不限，预算内想带几个带几个（<strong>不再自动补兵</strong>，全部由「征兵 +1」手动加，盘面还有余额时该键染金高亮）</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>cost 只算盘面上的棋子</strong>：托盘里的候选一分不扣，落子那一刻才校验预算（<code>CanAffordDeploy</code>）。
+  这样玩家可以先把名将全挑进托盘慢慢试位置，试到预算见底再决定要不要拿兵填缝；而不是一进布阵界面，
+  仓库里所有候选就把预算预先吃光——那样托盘只是一张已经付过款的账单。</li>
+<li><strong>主君不占名额，但占 cost</strong>（4 点）——「主将在场才有主将技能」，这笔钱是买主将技/光环的门票。固定坐羁绊盘中心。</li>
+<li>角色 cost 档位：<strong>兵 1 / 马·炮·士·象 2 / 车 3 / 将 4</strong>。中间三档各差 1 点，换子取舍才感觉得到。</li>
+<li>预算随章回递增，公式在 <code>CampaignKit.CostFor</code>：<code>名额 × 3 + 1 + 回序/3</code>。
+  第 1 回 3 名额 = <strong>10 点</strong>（刘备 4 + 关羽 3 + 张飞 2 = 9，剩 1 点还能征一个兵），之后每三回 +1，名额每涨一档再 +3，
+  末回 6 名额 = 29 点。故事线关卡的这个值由 <code>Chapter()</code> 统一写入，关卡里手填会被覆盖。</li>
+</ul>
+<blockquote>
+<p><strong>编成与 R1 的耦合</strong>：角色数必须 &gt; 3，R1 才有意义；否则"3 步"恒等于"全员各动一次"。cost 上限是控制这个数字的旋钮。</p>
+</blockquote>
+<h3 id="61b">6.1b 限定上阵（剧情关）</h3>
+<p>少数关<strong>不让你自选阵容</strong>：<code>LevelDefinition.fixedParty</code> 非空即锁名单（<code>HasFixedParty</code>）。</p>
+<table>
+<thead>
+<tr>
+<th>项</th>
+<th>行为</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>谁能上</td>
+<td><strong>只有名单里的人</strong>。角色池里其他角色根本不进托盘，连读档带回来的 <code>currentDeployment</code> 也会被忽略（否则读档就能绕过限制）</td>
+</tr>
+<tr>
+<td>必上</td>
+<td>名单全员默认进托盘；<code>ForceParty()</code> 顺手把 <code>playerSlotLimit</code> 收成名单长度</td>
+</tr>
+<tr>
+<td>征兵</td>
+<td><strong>关闭</strong>（<code>CanAddSoldier = false</code>），按钮文案改为「本关限定上阵，不能补兵」</td>
+</tr>
+<tr>
+<td>编成预算</td>
+<td><code>Chapter()</code> 兜底 <code>costLimit ≥ 名单总价</code>，否则会出现"人必须上、钱不够摆"的死关</td>
+</tr>
+<tr>
+<td>主君</td>
+<td>名单里有主君就排第一；名单里没有主君就不硬塞（允许"借用别家主角"的写法）</td>
+</tr>
+</tbody>
+</table>
+<p>用于第二回「三英战吕布」：三兄弟必上、不许带兵。锁名单的关<strong>难度只能靠兵力与站位设计</strong>，
+不能靠人海撑——这正是它存在的意义。</p>
+<h3 id="62">6.2 两阶段摆阵</h3>
+<p>摆阵分两步，<strong>不要合并</strong>：</p>
+<pre><code>① 羁绊盘（备战席）          ② 战场布阵区
+   选谁上场、站哪个羁绊位   →   摆到棋盘哪一格
+   决定：阵容 + 羁绊激活         决定：开局阵型
+</code></pre>
+<ul>
+<li>阶段①只关心"谁和谁相邻"，阶段②只关心"放在第几行第几列"。</li>
+<li>两阶段都可反复调整，确认后才开战。</li>
+</ul>
+<p><strong>进入战场时棋盘是空的</strong>（我方一格不摆，敌军按关卡配置就位）：</p>
+<ul>
+<li>编成名单上的所有人停右侧「待上阵」托盘，玩家点托盘挑子 → 点棋盘蓝色布阵区放下。</li>
+<li>一个都没摆时「出战 ✔」是灰的，不会误触开战。</li>
+<li>「自动布阵 ⟳」是可选捷径，一键按分层规则铺开，不是默认行为；它同样遵守预算，装不下的人留在托盘。</li>
+<li>盘面编成在右栏顶部用<strong>大字</strong>常驻显示（<code>已用 / 上限</code>）：有余量金色、吃满橙色、超支红色。</li>
+<li>托盘里每个人的价签写着 <code>N费</code>；<strong>按当前盘面余额摆不上去的转红写「不足」</strong>，挑中他时底部提示会说明缺多少点。</li>
+<li>预算装不下、或布阵区没位置的人可以<strong>留营</strong>（不上阵）：这时「出战 ✔」会显示「（N 人留营）」并放行，
+  不会因为托盘没清空就把玩家卡在布阵界面；没摆过任何棋子时依旧不能出战。</li>
+<li><strong>兵右键可从托盘移除</strong>（<code>RemoveSoldier</code>）：兵是耗材，补多了会把托盘撑得老长、挤掉名将的显示空间，
+  想删就删、随时能用「征兵 +1」补回来。名将与角色卡不给删——他们是从羁绊盘带过来的人。</li>
+</ul>
+<h3 id="63">6.3 布阵深度（职业分层）</h3>
+<p>布阵区默认是<strong>己方最底 3 行</strong>，在此之上按棋职再切一刀——<strong>强子必须后置</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>棋职</th>
+<th>可放深度（0 = 最底行）</th>
+<th>直觉</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>将 / 车</td>
+<td>0</td>
+<td>主帅与重装只能压底线</td>
+</tr>
+<tr>
+<td>马 / 士</td>
+<td>0–1</td>
+<td>突袭与护卫，起手靠后</td>
+</tr>
+<tr>
+<td>炮 / 象</td>
+<td>0–2</td>
+<td>远程与中距，可往前站一格</td>
+</tr>
+<tr>
+<td>兵</td>
+<td>0–4</td>
+<td>消耗品，允许顶到中线附近</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>规则动机：若车/将能直接摆最前排，布阵区再大也没意义——真正的取舍该来自"我想让谁离前线更近"。</li>
+<li>象棋本身是这个思路（车马炮在底线、兵在第四线），本作沿用。</li>
+<li>布阵区大小由关卡 <code>playerDeployRows</code> 决定；想让分层更明显，关卡把它开到 4–5 行。</li>
+<li>自动布阵时<strong>受限最严的先落地</strong>（将/车先占底线），否则兵先占位会让它们无处可站。</li>
+</ul>
+<hr />
+<h2 id="7">7. 羁绊盘</h2>
+<h3 id="71">7.1 布局</h3>
+<p><strong>六边形错位排列</strong>，主君固定在中心，等价于菱形盘旋转 45°：</p>
+<pre><code>              ┌────┐ ┌────┐ ┌────┐
+              │ -2 │ │  0 │ │  2 │   ← 行 -2（3 格）
+              └────┘ └────┘ └────┘
+                 ┌────┐ ┌────┐
+                 │ -1 │ │  1 │        ← 行 -1（2 格，错开半格）
+                 └────┘ └────┘
+              ┌────┐ ┌────┐ ┌────┐
+              │ -2 │ │ 主 │ │  2 │   ← 行  0（3 格，中心 = 主君）
+              └────┘ └────┘ └────┘
+                 ┌────┐ ┌────┐
+                 │ -1 │ │  1 │        ← 行  1（2 格）
+                 └────┘ └────┘
+              ┌────┐ ┌────┐ ┌────┐
+              │ -2 │ │  0 │ │  2 │   ← 行  2（3 格）
+              └────┘ └────┘ └────┘
+</code></pre>
+<p><strong>坐标约定</strong>：列用双倍刻度（偶数行 −2/0/2，奇数行 −1/1），这样相邻关系能用整数表达。</p>
+<p><strong>相邻定义</strong>（每格最多 6 个邻居）：</p>
+<ul>
+<li>同一行：列差 = <strong>2</strong></li>
+<li>相邻行：列差 = <strong>1</strong></li>
+</ul>
+<h3 id="72">7.2 档位与解锁</h3>
+<p>盘面随关卡推进逐档变大，<strong>开局不给满盘</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>档位</th>
+<th>行分布</th>
+<th>总格数</th>
+<th>可放角色</th>
+<th>出现关卡</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tier1</td>
+<td>2-1-2</td>
+<td>5</td>
+<td>4</td>
+<td>第 1–2 关</td>
+</tr>
+<tr>
+<td>Tier2</td>
+<td>2-3-2</td>
+<td>7</td>
+<td>6</td>
+<td>第 3–5 关</td>
+</tr>
+<tr>
+<td>Tier3</td>
+<td>1-2-3-2-1</td>
+<td>9</td>
+<td>8</td>
+<td>第 6–9 关</td>
+</tr>
+<tr>
+<td>Tier4</td>
+<td>3-2-3-2-3</td>
+<td>13</td>
+<td>12</td>
+<td>第 10 关起</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>总格数含主君占的 1 格。</li>
+<li>关卡配置里的 <code>synergyTier</code> 是<strong>手工放大</strong>用：实际档位取「进度算出的档位」与「关卡配置」的较大值。</li>
+<li>档位缩小时（不该发生在正常流程里），盘外角色自动回到角色池。</li>
+</ul>
+<blockquote>
+<p><strong>为什么不一开始给满盘</strong>：格子大半空着显得没内容；羁绊太好凑，等于第一关就把系统玩完。角色数量与盘面一起长大。</p>
+<p><strong>开局盘面是空的</strong>：主君的初始角色只进角色池（盘下方那一排卡片），不自动上盘。
+自动布盘等于替玩家决定了"谁和谁相邻"，第一次进盘羁绊就已经凑好，摆阵这一环没得玩。
+玩家操作：点池中卡片选中 → 点盘上空格放置；点已上盘的角色则收回池中。
+之后的关卡沿用上一关的摆法，只有新角色需要自己补位。</p>
+</blockquote>
+<h3 id="73">7.3 羁绊判定</h3>
+<ul>
+<li>羁绊成员必须<strong>相邻</strong>（或按该羁绊的 <code>requireAdjacent</code> 规则）。</li>
+<li>主君虽然只占中心一格，但<strong>算作羁绊成员</strong>，可以与相邻角色连线。</li>
+<li>盘面连线实时显示：激活中的羁绊线段高亮。</li>
+</ul>
+<p><strong>图鉴解锁（新增）</strong>：所有羁绊开局一律显示成「？？？」，成员、条件、效果全部隐藏。
+玩家<strong>第一次</strong>在盘上把它凑成（真正激活一次）后永久解锁详情——布阵阶段连上连线即算，
+不必等到开战。解锁状态跨局保存（<code>PlayerPrefs: WuxiaChess_SynergyDiscovered</code>，按资产名记录）。</p>
+<h3 id="74">7.4 蜀国羁绊线（当前唯一在做的线）</h3>
+<p>共 <strong>40 条</strong>，全部 <code>faction = 蜀</code>。羁绊定义是资产（<code>Resources/GameData/Synergies/</code>），新增不需要改代码。
+分两类：<strong>人物关系</strong>（谁是父子、谁是同乡）与<strong>典故</strong>（一场具体的仗、一件具体的事）。
+两类不重叠：刘关张的关系已经由「桃园结义」表达，就不再另设典故羁绊重复同一批人。</p>
+<p><strong>所有羁绊都要求成员在羁绊盘上相邻</strong>（<code>requireAdjacent = true</code>，无例外）。
+判定是"连成一片"——成员之间只要能通过相邻关系走到彼此即可，不要求两两紧贴；
+5 人羁绊就是 5 个格子连成一条/一团。主君本人算作成员。</p>
+<h4 id="_2">两人组（最好凑，前几关的主力）</h4>
+<table>
+<thead>
+<tr>
+<th>羁绊</th>
+<th>成员</th>
+<th>效果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>卧龙凤雏</td>
+<td>孔明 · 庞统</td>
+<td>攻 +1、移 +1</td>
+</tr>
+<tr>
+<td>龙胆虎威</td>
+<td>刘备 · 赵云</td>
+<td>攻 +1、移 +1</td>
+</tr>
+<tr>
+<td>师徒相授</td>
+<td>孔明 · 姜维</td>
+<td>攻 +1、移 +1</td>
+</tr>
+<tr>
+<td>丞相门生</td>
+<td>孔明 · 马谡</td>
+<td>攻 +1、移 +1</td>
+</tr>
+<tr>
+<td>白眉良辅</td>
+<td>马良 · 孔明</td>
+<td>攻 +1、移 +1</td>
+</tr>
+<tr>
+<td>白毦精兵</td>
+<td>刘备 · 陈到</td>
+<td>攻 +1、移 +1</td>
+</tr>
+<tr>
+<td>东州归心</td>
+<td>法正 · 李严</td>
+<td>攻 +1、移 +1</td>
+</tr>
+<tr>
+<td>关张之后</td>
+<td>关兴 · 张苞</td>
+<td>攻 +1、移 +1</td>
+</tr>
+<tr>
+<td>汉中双璧</td>
+<td>魏延 · 王平</td>
+<td>攻 +1、移 +1</td>
+</tr>
+<tr>
+<td>西凉双骑</td>
+<td>马超 · 马岱</td>
+<td>移 +2</td>
+</tr>
+<tr>
+<td>使节双璧</td>
+<td>邓芝 · 简雍</td>
+<td>移 +2</td>
+</tr>
+<tr>
+<td>老当益壮</td>
+<td>黄忠 · 严颜</td>
+<td>攻 +2</td>
+</tr>
+<tr>
+<td>虎父虎子</td>
+<td>张飞 · 张苞</td>
+<td>攻 +1</td>
+</tr>
+<tr>
+<td>南中归心</td>
+<td>孟获 · 孔明</td>
+<td>攻 +1</td>
+</tr>
+</tbody>
+</table>
+<h4 id="_3">三人组（中期目标）</h4>
+<table>
+<thead>
+<tr>
+<th>羁绊</th>
+<th>成员</th>
+<th>效果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>桃园结义</td>
+<td>刘备 · 关羽 · 张飞</td>
+<td>攻 +1、移 +1</td>
+</tr>
+<tr>
+<td>关家军</td>
+<td>关羽 · 关平 · 周仓</td>
+<td>攻 +1、移 +1</td>
+</tr>
+<tr>
+<td>涪城定策</td>
+<td>刘备 · 庞统 · 法正</td>
+<td>攻 +1、移 +1</td>
+</tr>
+<tr>
+<td>先锋营</td>
+<td>关兴 · 张苞 · 陈到</td>
+<td>攻 +1、移 +1</td>
+</tr>
+<tr>
+<td>街亭之鉴</td>
+<td>孔明 · 马谡 · 王平</td>
+<td>攻 +1、移 +1</td>
+</tr>
+<tr>
+<td>北伐老卒</td>
+<td>姜维 · 廖化 · 张翼</td>
+<td>攻 +1、移 +1</td>
+</tr>
+<tr>
+<td>汉中外镇</td>
+<td>魏延 · 王平 · 张翼</td>
+<td>攻 +1、移 +1</td>
+</tr>
+<tr>
+<td>江州粮道</td>
+<td>蒋琬 · 糜竺 · 李严</td>
+<td>攻 +1、移 +1</td>
+</tr>
+<tr>
+<td>将门虎子</td>
+<td>关羽 · 关兴 · 关平</td>
+<td>攻 +2、移 +1</td>
+</tr>
+<tr>
+<td>蜀汉四相</td>
+<td>孔明 · 蒋琬 · 费祎</td>
+<td>攻 +2、移 +1</td>
+</tr>
+<tr>
+<td>白帝托孤</td>
+<td>刘备 · 孔明 · 李严</td>
+<td>攻 +2、移 +1</td>
+</tr>
+</tbody>
+</table>
+<h4 id="_4">典故役（一场具体的仗、一件具体的事）</h4>
+<p>按事情发生的先后排，方便在关卡里按时间点塞进去。</p>
+<table>
+<thead>
+<tr>
+<th>羁绊</th>
+<th>成员</th>
+<th>典故</th>
+<th>效果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>博望初阵</td>
+<td>孔明 · 刘备 · 赵云</td>
+<td>出山第一把火</td>
+<td>攻 +1、移 +1</td>
+</tr>
+<tr>
+<td>当阳断后</td>
+<td>刘备 · 赵云 · 张飞</td>
+<td>长坂桥头，一嗓子喝退追兵</td>
+<td>攻 +1、移 +1</td>
+</tr>
+<tr>
+<td>锦囊妙计</td>
+<td>孔明 · 赵云</td>
+<td>陪主入吴前拆的那个锦囊</td>
+<td>移 +2</td>
+</tr>
+<tr>
+<td>葭萌夜战</td>
+<td>张飞 · 马超</td>
+<td>举火掷铠，打到半夜</td>
+<td>攻 +2</td>
+</tr>
+<tr>
+<td>义释严颜</td>
+<td>张飞 · 严颜</td>
+<td>绳子一解，老将归心</td>
+<td>攻 +1、移 +1</td>
+</tr>
+<tr>
+<td>雒城之殇</td>
+<td>庞统 · 魏延 · 黄忠</td>
+<td>落凤坡那一箭</td>
+<td>攻 +1、移 +1</td>
+</tr>
+<tr>
+<td>定军扬威</td>
+<td>黄忠 · 法正</td>
+<td>旗指到哪里，刀就落到哪里</td>
+<td>攻 +2</td>
+</tr>
+<tr>
+<td>汉水空营</td>
+<td>赵云 · 黄忠</td>
+<td>营门大开，鼓声不响</td>
+<td>攻 +1、移 +1</td>
+</tr>
+<tr>
+<td>败走麦城</td>
+<td>关羽 · 关平 · 廖化</td>
+<td>父子断后，一人突围</td>
+<td>攻 +1、移 +1</td>
+</tr>
+<tr>
+<td>子午奇谋</td>
+<td>魏延 · 孔明</td>
+<td>五千兵走子午谷，丞相没点头</td>
+<td>攻 +2</td>
+</tr>
+<tr>
+<td>夷陵同袍</td>
+<td>刘备 · 张苞 · 关兴</td>
+<td>父辈的仇，儿子来报</td>
+<td>攻 +1、移 +1</td>
+</tr>
+<tr>
+<td>攻心为上</td>
+<td>孔明 · 马谡 · 孟获</td>
+<td>七擒七纵</td>
+<td>攻 +1、移 +1</td>
+</tr>
+<tr>
+<td>五丈原</td>
+<td>孔明 · 姜维 · 魏延</td>
+<td>灯灭，将星落</td>
+<td>攻 +2、移 +1</td>
+</tr>
+</tbody>
+</table>
+<h4 id="_5">大组合（后期，要大档位盘面）</h4>
+<table>
+<thead>
+<tr>
+<th>羁绊</th>
+<th>成员</th>
+<th>效果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>五虎上将</td>
+<td>关羽 · 张飞 · 赵云 · 马超 · 黄忠</td>
+<td>攻 +2</td>
+</tr>
+<tr>
+<td>蜀汉老兵</td>
+<td>廖化 · 周仓 · 孙乾 · 糜竺</td>
+<td>攻 +1</td>
+</tr>
+</tbody>
+</table>
+<h4 id="31">蜀国角色（31 人）</h4>
+<p>原 21 人之外，本轮补了 10 个，专门填蜀国缺的棋职（之前蜀国没有炮、几乎没兵）：</p>
+<table>
+<thead>
+<tr>
+<th>角色</th>
+<th>棋职</th>
+<th>稀有</th>
+<th>定位</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>关兴</td>
+<td>车</td>
+<td>普通</td>
+<td>关羽次子，吃子后加速</td>
+</tr>
+<tr>
+<td>张苞</td>
+<td>马</td>
+<td>普通</td>
+<td>张飞长子，与父相邻变强</td>
+</tr>
+<tr>
+<td>马谡</td>
+<td>炮</td>
+<td>普通</td>
+<td>丞相门生，攻高但脆</td>
+</tr>
+<tr>
+<td>邓芝</td>
+<td>炮</td>
+<td>普通</td>
+<td>使节，压制相邻敌人</td>
+</tr>
+<tr>
+<td>陈到</td>
+<td>兵</td>
+<td>稀有</td>
+<td>白毦兵统领</td>
+</tr>
+<tr>
+<td>张翼</td>
+<td>兵</td>
+<td>普通</td>
+<td>死守型填缝</td>
+</tr>
+<tr>
+<td>蒋琬</td>
+<td>象</td>
+<td>稀有</td>
+<td>社稷之器，回复友军</td>
+</tr>
+<tr>
+<td>李严</td>
+<td>象</td>
+<td>普通</td>
+<td>江州转运，回行动点</td>
+</tr>
+<tr>
+<td>费祎</td>
+<td>士</td>
+<td>稀有</td>
+<td>调和，减伤</td>
+</tr>
+<tr>
+<td>简雍</td>
+<td>士</td>
+<td>普通</td>
+<td>说客：与它贴身相邻的敌军攻击力 -1（<code>ShuokeAura</code>；原先写的"移动力 -1"对士完全无效，因为士的可达格由锚定规则决定）</td>
+</tr>
+</tbody>
+</table>
+<p>效果统一走 <code>StatBoostEffect</code>（攻击/移动两项任意组合），数值在
+<code>Resources/GameData/SynergyEffects/Effect_属性强化_*.asset</code> 里调，不用改代码。</p>
+<blockquote>
+<p>魏、吴两条线暂不铺内容；<code>苦肉计</code> 已标为吴国资产，仅在玩家已参悟过时才显示在列表里。</p>
+</blockquote>
+<hr />
+<h2 id="8">8. 主君</h2>
+<p>主君<strong>同时是</strong>棋盘上的一枚棋子和场外的光环源。两者是同一个身份，不是两套东西。</p>
+<h3 id="81">8.1 作为棋子</h3>
+<ul>
+<li>布阵阶段进托盘，玩家可自由摆放（<code>LordDefinition.pieceDef</code> → <code>RunState.LordPiece</code>）。</li>
+<li><strong>不占上阵名额、不占编成预算</strong>——他是主君，不是"多带一个人"（<code>GameManager</code> 布阵时单独计数）。</li>
+<li>走法与属性走自己的角色卡，通常是"将"，但不强制。</li>
+<li>身份由 <code>ChessPiece.isLord</code> 标记，<strong>不用棋职判断</strong>：
+  编成里完全可能再带一个"将"，靠 <code>archetype == Jiang</code> 找主君，
+  士的近卫加成、光环归属会整个挂到别人身上。</li>
+<li>主君也受 R2 约束（每回合最多行动 1 次），没有额外特权。</li>
+</ul>
+<h3 id="82">8.2 作为光环源</h3>
+<ul>
+<li>每回合开始触发一次，影响全场友军（<code>LordAura</code> 资产）。</li>
+<li>类型：开局重置 / 每回合触发 / 击杀触发；可提供攻击力或移动力修正。</li>
+<li>光环挂在 <code>isLord</code> 那枚棋子上：<strong>它阵亡，光环立即失效</strong>。</li>
+</ul>
+<h3 id="83">8.3 主君阵亡</h3>
+<ul>
+<li>光环当场失效（见 8.2），这是"保护主君"的天然理由，不需要额外写惩罚。</li>
+<li><strong>常规关不直接判负</strong>。主君是玩家最贵的一枚棋子，但在 roguelike 里
+  "一次走位失误直接结束整局"惩罚过重，而且会让玩家倾向于把主君藏在角落不动——
+  反而废掉了一个设计得很用心的高价值单位。</li>
+<li>需要"主君必须活着"的关卡，由关卡目标自己声明（护送 / 防守等，见 §5）。</li>
+</ul>
+<hr />
+<h2 id="9">9. 成长与奖励</h2>
+<p>每关结束三选一：</p>
+<table>
+<thead>
+<tr>
+<th>类型</th>
+<th>内容</th>
+<th>规则</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>新角色 NewCharacter</td>
+<td>获得一名本阵营角色</td>
+<td>唯一式：重复获得自动转升星</td>
+</tr>
+<tr>
+<td>升星 Upgrade</td>
+<td>已有角色 +1 星</td>
+<td>每星：气血 +1、攻击 +1</td>
+</tr>
+<tr>
+<td>增益 Buff</td>
+<td>阵营通用增益</td>
+<td>三种通用增益之一</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>角色池（<code>Roster</code>）是唯一式，同名角色只存在一份。</li>
+<li>星级必须落到属性上，否则"升星"只是个数字。</li>
+<li>敌方练度：每 +1 星 = 气血 +1、攻击 +1，Boss 另加额外气血。</li>
+</ul>
+<h3 id="91">9.1 招人奖池（角色奖励保底）</h3>
+<p><strong>规则：只要奖池里还有角色，奖励里就至少有一张是「新角色」，且本关的新角色恒定排第一张。</strong></p>
+<ul>
+<li>奖池 = <strong>已经登场过、但还没入队</strong>的角色（<code>RewardPanel.BuildRecruitPool</code>），分两段：</li>
+<li><strong>本关新面孔</strong>（本关 <code>rewardCharacters</code> 中未拥有者）→ <strong>恒定占第一张</strong>；</li>
+<li><strong>往关错过的旧角色</strong> → 打乱后<strong>随机占第二张</strong>（取打乱队列的队首）。</li>
+<li>所以「这一关没选他」不等于永久错过：被跳过的角色会一直留在奖池里，下一回仍会随机露脸。
+  旧实现按关卡各自出一个池子，没点就再也见不到——那等于逼玩家每关都必须选人。</li>
+<li>第三张起才轮到升星 / 增益，两者<strong>每局随机决定先后</strong>：都塞进去会把角色卡挤掉，
+  固定偏向任何一边又会让另一条成长线彻底消失。</li>
+<li>本关没有新面孔时，让往关的旧角色顶到第一张（保证"至少一张角色卡"）。名额还有剩就继续补角色。</li>
+<li>兜底：若本关与之前关卡都没写 <code>rewardCharacters</code>（纯自由模式），才从同势力未拥有角色里随机抽。</li>
+<li>角色资产表走 <code>GameDataLibrary</code>（<code>Resources.LoadAll</code>），编辑器与打包后行为一致。</li>
+</ul>
+<hr />
+<h2 id="10">10. 待定项</h2>
+<h3 id="101">10.1 ✅ 逐棋职重设计（已定稿）</h3>
+<p>结论见 §3.1 的定位表，代码默认值已同步：
+<code>ChessPiece.DefaultHealth</code> / <code>DefaultAttack</code>、<code>MovementCalculator.DefaultMoveRange</code>。</p>
+<p>四个判断的依据：</p>
+<ul>
+<li><strong>车：放开机动、砍掉射程</strong>（移动 2→<strong>4 格</strong>，保留直线滑行；射程 3→<strong>1 格</strong>）。
+  v1.2 当时的判断是"射程是车的身份"，但结果是车站在后排白嫖输出，
+  "车该守哪条线"根本不构成决策。现在反过来——<strong>机动留给它找位置，射程压到贴身</strong>：
+  威胁半径 6→5，但它必须先花掉移动才够得到人，
+  "站在哪条线、从哪个方向切入"重新变成取舍。
+  （v1.2 的"削移动不削射程"已被本条推翻，见 §11 变更记录。）</li>
+<li><strong>马按"跳数"计量，基础只有 1 跳</strong>。旧写法是移 2，本意是"两格"，但对跳跃型单位，
+  移动力 2 = <strong>连跳两次</strong>：开阔地可达 40 格（占全盘 44%）、最远 4 格，且每跳都能换方向——
+  等于一匹马跑得比车还快、还能绕过任何挡路棋子，蓝区铺满大半个盘面。
+  现在回到象棋节奏（一回合一个日字）；"绕后突袭"由羁绊/技能给连跳来体现（移 +1 = 第二跳），
+  马的机动性变成要<strong>花资源换</strong>的东西，而不是白送的。</li>
+<li><strong>士从 1/1 提到 2/2</strong>。1 血护卫一进场就死，近卫加成永远触发不了几次，形同虚设。</li>
+<li><strong>象 1 攻、将 1 攻都提到 2</strong>。1 攻打不动任何 2 血单位，等于只能占位不能输出。</li>
+</ul>
+<p><strong>没改的</strong>：炮（移 4 射 3 需炮架，靠机动立身）与兵（血 1 攻 1，靠十字四向 + 移动溅射立身）。
+这两者的价值不在数值，改数值反而会破坏它们各自的特色。</p>
+<h3 id="102-74">10.2 ✅ 羁绊补全（蜀国线已落地，见 §7.4）</h3>
+<p>盘面最大 13 格（12 个角色位），现有 2 条不够撑。按四维度补到 8 条：</p>
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>羁绊</th>
+<th>触发条件</th>
+<th>效果</th>
+<th>需要新钩子</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>守点</td>
+<td>同袍</td>
+<td>2 名<strong>同棋职</strong>相邻</td>
+<td>气血上限 +1</td>
+<td>✅ 需 <code>ModifyHealth</code></td>
+</tr>
+<tr>
+<td>守点</td>
+<td>死守</td>
+<td>3 名<strong>同棋职</strong>相邻</td>
+<td>受到伤害 −1（最低 1）</td>
+<td>✅ 需 <code>ModifyDamageTaken</code></td>
+</tr>
+<tr>
+<td>突进</td>
+<td>并进</td>
+<td>2 名<strong>不同棋职</strong>相邻</td>
+<td>移动力 +1</td>
+<td>现成 <code>ModifyMoveRange</code></td>
+</tr>
+<tr>
+<td>突进</td>
+<td>锋矢</td>
+<td>车 / 马 / 炮 各 1 名相邻</td>
+<td>攻击 +1</td>
+<td>现成 <code>ModifyAttack</code></td>
+</tr>
+<tr>
+<td>爆发</td>
+<td>苦肉计</td>
+<td>已有</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>爆发</td>
+<td>连环</td>
+<td>2 名同棋职相邻</td>
+<td>攻击 +1</td>
+<td>现成 <code>ModifyAttack</code></td>
+</tr>
+<tr>
+<td>支援</td>
+<td>桃园结义</td>
+<td>已有</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>支援</td>
+<td>军心</td>
+<td>3 名角色都与主君相邻</td>
+<td>攻击 +1、移动 +1</td>
+<td>现成</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>6 条新羁绊里 <strong>4 条现有钩子就能做</strong>（只需配 <code>SynergyDefinition</code> 资产）。</li>
+<li>守点两条需要给 <code>SynergyEffect</code> 补 <code>ModifyHealth</code> / <code>ModifyDamageTaken</code> 两个钩子，
+  外加 <code>GameManager</code> 里"气血上限"和"受伤结算"各一处接入点。</li>
+</ul>
+<h3 id="103">10.3 ✅ 旧系统清理（结论：不清理）</h3>
+<table>
+<thead>
+<tr>
+<th>项</th>
+<th>状态</th>
+<th>结论</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>行动力（AP / <code>energy</code>）</td>
+<td>已停用（<code>UseEnergy = false</code>）</td>
+<td><strong>保留</strong>：<code>energy</code> 参与存档序列化，删字段旧档直接读不出来</td>
+</tr>
+<tr>
+<td><code>MoveValidator.cs</code></td>
+<td>死代码（无调用点）</td>
+<td><strong>保留</strong>：删除只换来"少一个文件"，但它记录了旧走法，是回滚参考</td>
+</tr>
+<tr>
+<td><code>LordAura.BonusActionPoints</code></td>
+<td>已废弃</td>
+<td><strong>保留</strong>：ScriptableObject 字段，删了已配好的光环资产会丢数据</td>
+</tr>
+<tr>
+<td><code>AddBonusActionPoints</code></td>
+<td>空实现</td>
+<td><strong>保留</strong>：被上一项引用</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>三项都是"留着无害、删了有风险"。真正的清理时机是 AP 从存档格式里彻底剥离的时候，
+那时一起删，而不是现在零散地删。</p>
+</blockquote>
+<hr />
+<h2 id="11">11. 变更记录</h2>
+<h3 id="v15-2026-12-14">v1.5 — 2026-12-14</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>变更</th>
+<th>理由</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>新增 <strong>限定上阵</strong> <code>LevelDefinition.fixedParty</code>（+ <code>ForceParty()</code>），并关闭该关的「征兵」</td>
+<td>第二回「三英战吕布」必须只许桃园三兄弟上阵。见 §6.1b</td>
+</tr>
+<tr>
+<td>2</td>
+<td>第二回改造：名额 4→3、敌军 8→6（吕布 + 3 兵护阵 + 2 马拦路）、胜利条件统一为 <code>DefeatBoss</code>、<strong>奖励改为公孙瓒</strong></td>
+<td>原来奖励关张，而关张开局就在队里，进奖励池只会被「已拥有」过滤成空池；公孙瓒是虎牢关并肩的诸侯，也接得上第三回磐河</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>Chapter()</code> 兜底：锁名单关的 <code>costLimit</code> 不得低于名单总价</td>
+<td>名额被收成 3 后 <code>CostFor</code> 只给 10 点，名单里若全是 4 点角色就会卡成死关</td>
+</tr>
+</tbody>
+</table>
+<h3 id="v14-2026-12-14">v1.4 — 2026-12-14</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>变更</th>
+<th>理由</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><strong>棋盘尺寸放宽为列 9–16 / 行 10–16</strong>，<code>LevelDefinition.FixedCols</code> 改成 <code>MinCols/MaxCols/MinRows/MaxRows</code></td>
+<td>v1.2 把列写死 9，但 93 关故事线里 92 关是按 11–16 列摆位的，<code>CampaignCheck</code> 一次报出 113 处「敌军越界」——写死等于把每关右半边静默丢掉。见 §4.1</td>
+</tr>
+<tr>
+<td>2</td>
+<td>地形数组按实际行列开，不再按 9 列算长度</td>
+<td>建地形和夹尺寸必须用同一把尺子，否则宽度一改 terrainMap 就错位</td>
+</tr>
+<tr>
+<td>3</td>
+<td>93 关尺寸<strong>暂不逐关校准</strong>，记为待办</td>
+<td>逐关和作者一起调，不做 16→9 的机械缩放（会把阵型抹平）</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>SimTest</code> 断言全量重写（614→752 项，101 条失败清零）；<code>AssetCatalog.g.cs</code> 改由 <code>Tools/gen_asset_catalog.py</code> 覆盖 4 阵营 63 名角色</td>
+<td>旧断言写的是车/士/兵改版前的数值，旧快照只抄了蜀汉 33 人，于是既失败 101 条、又误报 57 条「资产缺失」</td>
+</tr>
+</tbody>
+</table>
+<h3 id="v13-2026-12-13">v1.3 — 2026-12-13</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>变更</th>
+<th>理由</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><strong>车：移动力 2→4 格，攻击射程 2→1 格</strong>，攻击形状改为正交十字 1 格</td>
+<td>原先是"直线滑行 + 直线远程"，车站在后排就能全额输出，"车该守哪条线"不构成决策。现在把机动拉满（移 4 滑行）、出手压到贴身：威胁半径 6→5，但必须先花掉移动才够得到人，切入方向重新变成决策。远程优势交还炮。见 §3.1 / §3.3</td>
+</tr>
+<tr>
+<td>2</td>
+<td>代码：<code>AttackCalculator.RangeOf(Ju)=1</code>，正交十字范围抽成 <code>GetCrossRange</code></td>
+<td>士 2 格、车 1 格、武圣余击 2 格共用同一把尺子；三者只是格数不同，形状必须一致</td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>关羽「武圣」重做</strong>：击杀后不再是"回复一次普通攻击"，而是获得一次<strong>正交十字 2 格</strong>的余击</td>
+<td>原实现杀完人只能按车的 1 格射程补刀，还得先挪一步，"过五关斩六将"变成空话。给到 2 格才是"砍倒面前这个、顺手够到身后一圈"</td>
+</tr>
+<tr>
+<td>4</td>
+<td>「武圣」余击不累积、不跨回合：攻击 / 待机 / 回合开始都会清标记；<strong>余击期间不能移动、不能吃子占位</strong>（<code>GetMoveTargets</code> / <code>GetDevourTargets</code> 直接返回空表）</td>
+<td>否则"先走两步再白打一发"或"吃着子补刀"都会复活</td>
+</tr>
+<tr>
+<td>4.1</td>
+<td><strong>「武圣」一回合只给一次余击</strong>（<code>ChessPiece.wushengStrikeUsed</code>）</td>
+<td>旧实现余击里再杀人会再挂一次余击，关羽能一路无伤砍穿全场——每次都在吃子格上补刀，既不挨打也不耗行动</td>
+</tr>
+<tr>
+<td>5</td>
+<td>刘备「仁德」维持只有主君光环版本，棋子技能暂不实现</td>
+<td>同一句描述已由 <code>RendeAura</code> 兑现；棋子再实现一遍会与主君状态叠成双份治疗</td>
+</tr>
+<tr>
+<td>6</td>
+<td><strong>马：移动力 2→1 跳</strong></td>
+<td>跳跃型单位的移动力是<strong>跳数</strong>：2 意为连跳两次，开阔地可达 40 格（全盘 44%）、最远 4 格，且每跳可换方向——比车的 4 格滑行还强，还能绕过任何挡子。改回象棋节奏（一个日字），连跳改由羁绊/技能给（移 +1 = 第二跳）。见 §3.1 / §3.2</td>
+</tr>
+</tbody>
+</table>
+<h3 id="v12-2026-12-13">v1.2 — 2026-12-13</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>变更</th>
+<th>理由</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><strong>棋盘尺寸定死规格</strong>：列固定 9（同象棋盘短边），行 10–12（<strong>v1.4 已放宽为列 9–16 / 行 10–16</strong>）</td>
+<td>关卡各配各的尺寸，已经出现 10×10、13×12、13×13、14×14、16×14 五种；16 路宽时车/马/炮的距离感和象棋直觉全崩，双方各占一头中间空跑。见 §4.1</td>
+</tr>
+<tr>
+<td>2</td>
+<td>5 个关卡资产全部按 9 列重排，敌人/地形/据点坐标一并回落（<strong>仅这 5 个风格关，故事线 93 关未重排，故 v1.4 放宽</strong>）</td>
+<td>原坐标最大 col 11、row 11，缩到 9 列后会越界被丢弃，等于白摆</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>LevelDefinition</code> 加 <code>ClampBoardSize()</code> + <code>OnValidate</code>，<code>BattleSetup</code> 构造时兜一次</td>
+<td>资产可能由代码或老数据写入，不一定走过 Inspector 校验</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>SampleLevels</code> 四个代码关卡同步 9 列 / 10–12 行</td>
+<td>示例与正式关卡规格不一致，后面照抄会再错一遍</td>
+</tr>
+</tbody>
+</table>
+<h3 id="v11-2026-12-13">v1.1 — 2026-12-13</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>变更</th>
+<th>理由</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><strong>主君改为在场棋子</strong>：<code>ChessPiece.isLord</code> 标记，光环随棋子阵亡失效</td>
+<td>原文档写"主君在场外"，但代码里 <code>RunState.LordPiece</code> 一直在布阵托盘里，文档与实现相反；且"主君可被吃"才有保护它的动力</td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>士的近卫判定改认 <code>isLord</code></strong>，不再认"任意将"</td>
+<td>编成里可能再带一个"将"，靠棋职找主君会让近卫加成挂错人</td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>七职数值定稿</strong>（车移 3→2、马移 1→2、象攻 1→2、士血/攻 1→2、将攻 1→2）</td>
+<td>见 §3.1 定位表与 §10.1 的四条依据</td>
+</tr>
+<tr>
+<td>4</td>
+<td><strong>羁绊补到 8 条设计</strong>（守点/突进/爆发/支援 各 2）</td>
+<td>13 格盘面只配 2 条太单薄，见 §10.2</td>
+</tr>
+<tr>
+<td>5</td>
+<td><strong>旧系统结论改为"不清理"</strong></td>
+<td>AP 字段涉及存档序列化、<code>LordAura</code> 字段涉及资产数据，删了有风险</td>
+</tr>
+</tbody>
+</table>
+<h3 id="v10-2026-12-12">v1.0 — 2026-12-12</h3>
+<p><strong>规则收敛为 R1–R5</strong>，并完成以下改动：</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>改动</th>
+<th>原因</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>兵走法改为<strong>真正的十字四向</strong>（走法与攻击一致）</td>
+<td>旧实现是"只能前进、过河才能横走"，兵退不回来也堵不住侧翼。同时修掉一个隐性 bug：原先的十字改动写在死文件 <code>MoveValidator.cs</code> 里，从未生效</td>
+</tr>
+<tr>
+<td>2</td>
+<td>羁绊盘改为<strong>六边形 5 行错位布局</strong></td>
+<td>原菱形盘的连线角度全靠曼哈顿距离，行与行不错位；改为魂斗罗式错位排布后相邻关系清晰</td>
+</tr>
+<tr>
+<td>3</td>
+<td>羁绊盘<strong>分 4 档随关卡解锁</strong>（2-1-2 → 2-3-2 → 1-2-3-2-1 → 3-2-3-2-3）</td>
+<td>开局满盘太空、羁绊太好凑</td>
+</tr>
+<tr>
+<td>4</td>
+<td>删除<strong>双方总气血统计</strong></td>
+<td>标准战棋靠达成目标判定胜负，血量总和没有任何规则作用，只是 UI 装饰</td>
+</tr>
+<tr>
+<td>5</td>
+<td>新增<strong>布阵深度（职业分层）</strong>，默认布阵区从 2 行扩到 3 行</td>
+<td>强子必须后置，否则布阵区再大也没有取舍；2 行分不出层次</td>
+</tr>
+<tr>
+<td>6</td>
+<td><strong>攻击射程全部改为有限</strong>（车 3 / 炮 3 / 士 2）</td>
+<td>无限射程让"移动到哪"不影响输出，移动力退化为纯走位属性</td>
+</tr>
+<tr>
+<td>7</td>
+<td>删除 <code>RefreshQiBlood</code> 及 7 处调用，左栏改为"我方 N 人│敌方 N 人"</td>
+<td>同上</td>
+</tr>
+<tr>
+<td>8</td>
+<td><strong>R1 落地</strong>：<code>TurnManager</code> 新增 <code>ActionsPerTurn = 3</code> / <code>PlayerActionsLeft</code> / <code>AiActionsLeft</code> / <code>CanAct</code></td>
+<td>旧 <code>quota</code>（你动几个敌人动几个）不可预测，且玩家行动完后会被"所有棋子灰掉、只能连点结束回合"卡住</td>
+</tr>
+<tr>
+<td>9</td>
+<td><strong>AP（行动力）停用</strong>：<code>UseEnergy = false</code></td>
+<td>AP 与 R1 叠加会互相打架——步数还剩却因 AP 不足动不了，玩家只会以为卡死</td>
+</tr>
+<tr>
+<td>10</td>
+<td><strong>交替粒度改为整轮</strong>：我方走完 3 步 → 敌方走完 3 步，中途不交还控制权</td>
+<td>原先"走一步换对面一步"节奏太碎，每一手都要等对方响应；整轮交替下"这 3 步怎么分配"才是一次完整的决策</td>
+</tr>
+<tr>
+<td>11</td>
+<td><strong>新增 R6 吃子占位</strong>：一击必杀的敌方棋子，可以走过去吃掉并占据其格（粉色格）</td>
+<td>火纹式"敌方占的格子永远不可进入"与象棋直觉冲突——一刀能砍死的子也进不去，吃子的爽感没了</td>
+</tr>
+<tr>
+<td>12</td>
+<td><strong>跳跃型（马 / 象）不吃「移 +X」</strong>：<code>SynergyManager.ApplyMoveRangeModifiers</code> 与主君光环都跳过它们</td>
+<td>马的移动力是跳数，<code>+1</code> = 多跳一次：8 格 → 40 格（半个盘面）。桃园结义、当阳断后、义释严颜都含张飞且各带移 +1，三兄弟一凑成，张飞就变回两跳。羁绊的 <code>+1</code> 应该量化为"多走一格"，不能对跳跃型翻倍</td>
+</tr>
+</tbody>
+</table>
+<p><strong>行为对照（A/B 用）</strong>：把 <code>Turn.ActionsPerTurn</code> 调到 99，即退回"全员各动一次"的旧手感。</p>
+<hr />
+<h2 id="_6">附录：规则与代码对应</h2>
+<table>
+<thead>
+<tr>
+<th>规则</th>
+<th>代码位置</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>R1 / R2 / R3</td>
+<td><code>Battle/TurnManager.cs</code> → <code>ActionsPerTurn</code> / <code>SpendAction</code> / <code>CanAct</code></td>
+</tr>
+<tr>
+<td>R4 移动攻击分离</td>
+<td><code>GameManager.TryMove</code> / <code>TryAttack</code></td>
+</tr>
+<tr>
+<td>R5 射程</td>
+<td><code>Battle/AttackCalculator.cs</code> → <code>RangeOf</code></td>
+</tr>
+<tr>
+<td>R6 吃子</td>
+<td><code>GameManager.CanDevour</code> / <code>GetDevourTargets</code> / <code>PlayerDevour</code></td>
+</tr>
+<tr>
+<td>移动</td>
+<td><code>Battle/MovementCalculator.cs</code> + <code>Battle/MovePatterns.cs</code></td>
+</tr>
+<tr>
+<td>伤害</td>
+<td><code>GameManager.cs</code> 攻击结算</td>
+</tr>
+<tr>
+<td>地形</td>
+<td><code>Battle/TerrainDef.cs</code></td>
+</tr>
+<tr>
+<td>立绘/属性</td>
+<td><code>Data/CharacterDefinition.cs</code></td>
+</tr>
+<tr>
+<td>羁绊盘</td>
+<td><code>Synergy/DiamondBoard.cs</code></td>
+</tr>
+<tr>
+<td>羁绊判定</td>
+<td><code>Synergy/SynergyManager.cs</code></td>
+</tr>
+<tr>
+<td>羁绊图鉴解锁</td>
+<td><code>Synergy/SynergyDiscovery.cs</code></td>
+</tr>
+<tr>
+<td>布阵深度</td>
+<td><code>Battle/PieceInfo.cs</code> → <code>DeployDepth</code></td>
+</tr>
+<tr>
+<td>关卡</td>
+<td><code>Data/LevelDefinition.cs</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+</body>
+</html>

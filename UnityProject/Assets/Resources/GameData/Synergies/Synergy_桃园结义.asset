@@ -15,6 +15,7 @@ MonoBehaviour:
   synergyName: "\u6843\u56ED\u7ED3\u4E49"
   description: "\u5218\u5907\u3001\u5173\u7FBD\u3001\u5F20\u98DE\u8FDE\u6210\u4E00\u7247\uFF0C\u4E49\u7ED3\u91D1\u5170\u3002"
   icon: {fileID: 0}
+  faction: 0
   requiredCharacters:
   - {fileID: 11400000, guid: 1f1b2096bedf84e13bf06d810002450b, type: 2}
   - {fileID: 11400000, guid: eeaf9f39d6a2342088a5eb2cae087c5b, type: 2}

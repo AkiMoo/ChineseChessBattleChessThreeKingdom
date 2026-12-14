@@ -5,7 +5,12 @@ using UnityEngine;
 
 namespace WuxiaChess.Whitebox
 {
-    public enum TurnPhase { Player, AI }
+    /// <summary>
+    /// 战斗阶段。
+    ///   Deploy = 战前布阵（玩家在关卡给定的布阵区内自由落子，回合尚未开始）
+    ///   Player / AI = 正式回合
+    /// </summary>
+    public enum TurnPhase { Player, AI, Deploy }
 
     /// <summary>
     /// 战斗结果。与火纹式 BattleOutcome 保持同步（供旧 UI 兼容）。
@@ -100,6 +105,47 @@ namespace WuxiaChess.Whitebox
         /// </summary>
         ChessPiece inspectedPiece;
 
+        // ===== 战前布阵（玩家在关卡布阵区内自由落子）=====
+
+        /// <summary>本关最多上阵人数（关卡 playerSlotLimit；&lt;=0 表示不限）。</summary>
+        public int DeploySlotLimit { get; private set; }
+
+        /// <summary>还没上阵、在右侧托盘里等待摆放的棋子。</summary>
+        readonly List<ChessPiece> deployReserve = new List<ChessPiece>();
+
+        /// <summary>本关可布阵的格子（由关卡 playerDeployRows 决定的区域）。</summary>
+        readonly List<Coord> deployCells = new List<Coord>();
+
+        /// <summary>当前被挑中、等待落子的待上阵棋子。</summary>
+        ChessPiece deployPick;
+
+        /// <summary>是否处于战前布阵阶段。</summary>
+        public bool IsDeploying => phase == TurnPhase.Deploy;
+
+        /// <summary>待上阵（尚未摆放）的棋子。</summary>
+        public IReadOnlyList<ChessPiece> DeployReserve => deployReserve;
+
+        /// <summary>当前挑中的待上阵棋子（为空表示没挑）。</summary>
+        public ChessPiece DeployPick => deployPick;
+
+        /// <summary>布阵区格子（不受地形/占用过滤，用于画区域）。</summary>
+        public IReadOnlyList<Coord> DeployCells => deployCells;
+
+        /// <summary>已在场的我方单位数。</summary>
+        public int DeployedCount => Board != null ? Board.GetCamp(Camp.Player).Count : 0;
+
+        /// <summary>是否还能确认出战（至少摆了 1 个，且托盘里没人了 —— 或实在没地方摆）。</summary>
+        public bool CanConfirmDeployment
+        {
+            get
+            {
+                if (!IsDeploying) return false;
+                if (DeployedCount <= 0) return false;
+                if (deployReserve.Count == 0) return true;
+                return GetDeployTargets().Count == 0;
+            }
+        }
+
         void Awake()
         {
             Instance = this;
@@ -161,17 +207,17 @@ namespace WuxiaChess.Whitebox
                     run.currentDeployment.Add(kv.Value);
             }
 
-            // 部署敌方（读关卡配置）
+            // 部署敌方（读关卡配置，坐标写死）
             Battle.DeployEnemies();
 
-            // 部署我方（读布阵/角色池）
-            DeployPlayerSide();
-
-            // 火纹式回合初始化
-            Battle.Begin();
-            turnNumber = Turn.TurnNumber;
-            phase = TurnPhase.Player;
+            // 战前状态：回合还没开始，等玩家点「出战」再进 BeginBattle()
+            turnNumber = 1;
+            phase = TurnPhase.Deploy;
             result = GameResult.None;
+
+            // 我方进入战前布阵：先自动摆好，玩家可以在布阵区内自由挪动
+            PrepareDeployment(lv);
+
             selectedPiece = null;
             pendingActor = null;
             inspectedPiece = null;
@@ -181,11 +227,6 @@ namespace WuxiaChess.Whitebox
                 Synergies.Reevaluate(run.diamond, this);
 
             RefreshQiBlood();
-
-            // 主君光环：回合开始触发
-            Aura?.OnPlayerTurnStart(this);
-            Synergies.TickTurnStart(this);
-            DispatchSkillTurnStart(Camp.Player);   // 角色技能：我方回合开始
 
             if (BoardRenderer.Instance != null)
                 BoardRenderer.Instance.RebuildBoard();
@@ -205,60 +246,241 @@ namespace WuxiaChess.Whitebox
             return lv;
         }
 
-        /// <summary>部署我方：优先用布阵角色，其次角色池，最后默认小队。</summary>
-        void DeployPlayerSide()
+        // ===== 战前布阵 =====
+
+        /// <summary>
+        /// 组装本关的上阵名单并画出布阵区，然后自动摆一遍。
+        /// 名单来源：菱形盘 > 角色池 > 默认精锐小队；人数受关卡 playerSlotLimit 限制。
+        /// </summary>
+        void PrepareDeployment(LevelDefinition lv)
         {
+            deployReserve.Clear();
+            deployCells.Clear();
+            deployPick = null;
+            DeploySlotLimit = lv != null ? lv.playerSlotLimit : 0;
+
+            // ① 名单：布阵盘上的角色顺序即默认上场顺序
             var run = RunState.Instance;
-            int cols = Board.Cols, rows = Board.Rows;
-            int bottomRow = rows - 1;
-            int midCol = cols / 2;
-
-            var deployment = new List<ChessPiece>();
-
+            var defs = new List<CharacterDefinition>();
             if (run != null && run.currentDeployment != null && run.currentDeployment.Count > 0)
             {
-                foreach (var def in run.currentDeployment)
-                    deployment.Add(new ChessPiece(def, Camp.Player, new Coord(0, bottomRow)));
+                defs.AddRange(run.currentDeployment);
             }
             else if (run != null && run.roster != null && run.roster.Entries.Count > 0)
             {
-                foreach (var entry in run.roster.Entries)
-                    deployment.Add(new ChessPiece(entry.def, Camp.Player, new Coord(0, bottomRow)));
-            }
-            else
-            {
-                // 无角色池：默认精锐小队
-                deployment.Add(new ChessPiece(0, PieceArchetype.Ju, Camp.Player, new Coord(0, bottomRow)));
-                deployment.Add(new ChessPiece(0, PieceArchetype.Ma, Camp.Player, new Coord(0, bottomRow)));
-                deployment.Add(new ChessPiece(0, PieceArchetype.Pao, Camp.Player, new Coord(0, bottomRow)));
-                deployment.Add(new ChessPiece(0, PieceArchetype.Shi, Camp.Player, new Coord(0, bottomRow)));
+                foreach (var entry in run.roster.Entries) defs.Add(entry.def);
             }
 
-            // 从中间列向两侧铺开，尽量紧凑相邻（便于触发羁绊）
-            var colsSeq = BuildCompactColumns(deployment.Count, midCol, cols);
-            int placed = 0;
-            for (int i = 0; i < deployment.Count && i < colsSeq.Count; i++)
+            int limit = DeploySlotLimit > 0 ? DeploySlotLimit : int.MaxValue;
+            foreach (var def in defs)
             {
-                if (Battle.DeployPlayer(deployment[i], new Coord(colsSeq[i], bottomRow)))
-                    placed++;
+                if (def == null) continue;
+                if (deployReserve.Count >= limit)
+                {
+                    Debug.Log($"[布阵] 已达本关上阵上限 {limit}，「{def.displayName}」未上阵");
+                    continue;
+                }
+                // 星级要落到气血/攻击上，否则"升星"奖励只是改个数字
+                var entry = run != null && run.roster != null ? run.roster.Find(def) : null;
+                deployReserve.Add(new ChessPiece(def, Camp.Player, new Coord(0, 0),
+                    entry != null ? entry.star : 1));
             }
-            Debug.Log($"[布阵] 玩家上阵 {placed} 个角色");
+
+            // 无角色池：默认精锐小队（车/马/炮/士）
+            if (deployReserve.Count == 0)
+            {
+                var fallback = new[] { PieceArchetype.Ju, PieceArchetype.Ma, PieceArchetype.Pao, PieceArchetype.Shi };
+                foreach (var a in fallback)
+                {
+                    if (deployReserve.Count >= limit) break;
+                    deployReserve.Add(new ChessPiece(0, a, Camp.Player, new Coord(0, 0)));
+                }
+            }
+
+            // ② 布阵区：关卡配置的布阵行（没配则默认最底两行）
+            var rows = lv != null ? lv.GetDeployRows() : new List<int> { Board.Rows - 1 };
+            foreach (var r in rows)
+            {
+                if (r < 0 || r >= Board.Rows) continue;
+                for (int c = 0; c < Board.Cols; c++)
+                {
+                    var at = new Coord(c, r);
+                    if (!deployCells.Contains(at)) deployCells.Add(at);
+                }
+            }
+
+            Debug.Log($"[布阵] 本关 {Board.Cols}x{Board.Rows}｜布阵区 {deployCells.Count} 格（行 {string.Join(",", rows)}）" +
+                      $"｜候选 {deployReserve.Count} 人｜上限 {(DeploySlotLimit > 0 ? DeploySlotLimit.ToString() : "不限")}");
+
+            // ③ 先自动摆好（不通知渲染层：此时棋盘对象还在重建）
+            AutoDeploy(notify: false);
         }
 
-        /// <summary>从中间列向两侧生成紧凑列序列，保证角色相邻。</summary>
-        static List<int> BuildCompactColumns(int count, int midCol, int cols)
+        /// <summary>当前可落子的格子（按挑中的棋子过滤地形；没挑则给出整个空区域）。</summary>
+        public List<Coord> GetDeployTargets()
         {
-            var seq = new List<int>();
-            int n = Mathf.Min(count, cols);
-            for (int i = 0; i < n; i++)
+            var list = new List<Coord>();
+            if (!IsDeploying || Board == null) return list;
+
+            var probe = deployPick;
+            foreach (var c in deployCells)
             {
-                int offset = (i + 1) / 2;
-                int col = (i % 2 == 0) ? midCol - offset : midCol + offset;
-                col = Mathf.Clamp(col, 0, cols - 1);
-                if (!seq.Contains(col)) seq.Add(col);
+                if (!Board.IsEmpty(c)) continue;
+                if (probe != null && Map != null && !Map.IsPassable(c, probe.archetype)) continue;
+                list.Add(c);
             }
-            seq.Sort();
-            return seq;
+            return list;
+        }
+
+        /// <summary>某格是否属于布阵区（画区域用，不考虑占用）。</summary>
+        public bool IsDeployCell(Coord c) => IsDeploying && deployCells.Contains(c);
+
+        /// <summary>挑中/取消挑中一个待上阵棋子（再点一次取消）。</summary>
+        public void PickReserve(ChessPiece p)
+        {
+            if (!IsDeploying) return;
+            deployPick = deployPick == p ? null : p;
+            OnBoardChanged?.Invoke();
+        }
+
+        /// <summary>把挑中的棋子放到某个布阵格。</summary>
+        public bool TryDeployAt(Coord at)
+        {
+            if (!IsDeploying || deployPick == null || Battle == null) return false;
+            if (!deployCells.Contains(at)) return false;
+            if (!Battle.DeployPlayer(deployPick, at)) return false;
+
+            deployReserve.Remove(deployPick);
+            deployPick = null;
+
+            RefreshQiBlood();
+            OnBoardChanged?.Invoke();
+            OnTurnChanged?.Invoke();
+            return true;
+        }
+
+        /// <summary>把已上阵的棋子收回托盘（收回后即挑中，方便换个位置重放）。</summary>
+        public bool RecallPiece(ChessPiece p)
+        {
+            if (!IsDeploying || p == null || p.camp != Camp.Player || Board == null) return false;
+            if (Board.GetAt(p.coord) != p) return false;
+
+            Board.Remove(p.coord);
+            if (!deployReserve.Contains(p)) deployReserve.Add(p);
+            deployPick = p;
+
+            RefreshQiBlood();
+            OnBoardChanged?.Invoke();
+            OnTurnChanged?.Invoke();
+            return true;
+        }
+
+        /// <summary>全部收回托盘。</summary>
+        public void RecallAll()
+        {
+            if (!IsDeploying || Board == null) return;
+
+            foreach (var p in new List<ChessPiece>(Board.GetCamp(Camp.Player)))
+            {
+                Board.Remove(p.coord);
+                if (!deployReserve.Contains(p)) deployReserve.Add(p);
+            }
+            deployPick = null;
+
+            RefreshQiBlood();
+            OnBoardChanged?.Invoke();
+            OnTurnChanged?.Invoke();
+        }
+
+        /// <summary>
+        /// 自动布阵：把所有人收回，再从最底行中间向两侧铺开。
+        /// notify=false 用于开局（棋盘还在重建，不惊动渲染层）。
+        /// </summary>
+        public void AutoDeploy(bool notify = true)
+        {
+            if (!IsDeploying || Board == null || Battle == null) return;
+
+            // 1) 已在场的收回托盘
+            foreach (var p in new List<ChessPiece>(Board.GetCamp(Camp.Player)))
+            {
+                Board.Remove(p.coord);
+                if (!deployReserve.Contains(p)) deployReserve.Add(p);
+            }
+            deployPick = null;
+
+            // 2) 落点优先级：先靠下、再靠中、最后靠左
+            int mid = Board.Cols / 2;
+            var candidates = new List<Coord>(deployCells);
+            candidates.Sort((a, b) =>
+            {
+                if (a.row != b.row) return b.row.CompareTo(a.row);
+                int da = Mathf.Abs(a.col - mid), db = Mathf.Abs(b.col - mid);
+                if (da != db) return da.CompareTo(db);
+                return a.col.CompareTo(b.col);
+            });
+
+            foreach (var p in new List<ChessPiece>(deployReserve))
+            {
+                bool ok = false;
+                foreach (var c in candidates)
+                {
+                    if (!Battle.DeployPlayer(p, c)) continue;
+                    deployReserve.Remove(p);
+                    ok = true;
+                    break;
+                }
+                if (!ok) Debug.LogWarning($"[布阵] 「{p.displayName}」在布阵区里找不到可站的地形");
+            }
+
+            if (!notify) return;
+            RefreshQiBlood();
+            OnBoardChanged?.Invoke();
+            OnTurnChanged?.Invoke();
+        }
+
+        /// <summary>出战：布阵确认，正式进入第一回合。</summary>
+        public bool ConfirmDeployment()
+        {
+            if (!CanConfirmDeployment) return false;
+
+            if (deployReserve.Count > 0)
+                Debug.LogWarning($"[布阵] 还有 {deployReserve.Count} 人没位置摆放，直接出战");
+
+            deployReserve.Clear();
+            deployCells.Clear();
+            deployPick = null;
+
+            BeginBattle();
+            return true;
+        }
+
+        /// <summary>布阵完成后的真正开局：初始化回合、触发光环与羁绊、刷新画面。</summary>
+        void BeginBattle()
+        {
+            Battle.Begin();
+
+            turnNumber = Turn.TurnNumber;
+            phase = TurnPhase.Player;
+            result = GameResult.None;
+            selectedPiece = null;
+            pendingActor = null;
+            inspectedPiece = null;
+
+            RefreshQiBlood();
+
+            // 主君光环：回合开始触发
+            Aura?.OnPlayerTurnStart(this);
+            Synergies.TickTurnStart(this);
+            DispatchSkillTurnStart(Camp.Player);   // 角色技能：我方回合开始
+
+            if (BoardRenderer.Instance != null)
+                BoardRenderer.Instance.RebuildBoard();
+
+            OnBoardChanged?.Invoke();
+            OnTurnChanged?.Invoke();
+            OnActionPointsChanged?.Invoke();
+
+            Debug.Log($"[布阵] 出战：我方 {DeployedCount} 人 vs 敌方 {Board.GetCamp(Camp.AI).Count} 人");
         }
 
         // ===== 玩家行动（火纹式两段：移动 → 攻击/待机）=====
@@ -303,6 +525,18 @@ namespace WuxiaChess.Whitebox
             else
                 inspectedPiece = p;
 
+            OnBoardChanged?.Invoke();
+        }
+
+        /// <summary>
+        /// 查看任意棋子（我方/敌方都行），主要给**战前布阵**用：
+        /// 布阵时敌人也站在棋盘上，玩家需要点它看职业、攻击距离、射程，
+        /// 而不是只能靠人名瞎猜。传 null 或再点同一个 → 取消查看。
+        /// 不产生任何操作，也不影响挑子/落子。
+        /// </summary>
+        public void InspectAny(ChessPiece p)
+        {
+            inspectedPiece = (p == null || p == inspectedPiece) ? null : p;
             OnBoardChanged?.Invoke();
         }
 
@@ -418,6 +652,16 @@ namespace WuxiaChess.Whitebox
         {
             if (p == null || Battle == null) return new List<Coord>();
             return AttackCalculator.GetAttackableEnemyCoords(p, p.coord, Map, Board);
+        }
+
+        /// <summary>
+        /// 该单位的**整片攻击覆盖格**（不论格子上有没有人）。
+        /// 查看敌方时用它把射程形状画出来——车的一条直线、马的八个点之类。
+        /// </summary>
+        public List<Coord> GetAttackRangeCells(ChessPiece p)
+        {
+            if (p == null || Battle == null) return new List<Coord>();
+            return AttackCalculator.GetAttackRange(p, p.coord, Map, Board);
         }
 
         /// <summary>

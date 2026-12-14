@@ -51,6 +51,7 @@ namespace WuxiaChess.Whitebox
                 else
                     piece = new ChessPiece(0, spawn.archetype, Camp.AI, at, null);
 
+                piece.isBoss = spawn.isBoss;
                 Board.Place(piece);
             }
         }

@@ -21,6 +21,7 @@ namespace UnityEngine
         public static float Max(float a, float b) => Math.Max(a, b);
         public static int Clamp(int v, int lo, int hi) => v < lo ? lo : (v > hi ? hi : v);
         public static float Clamp(float v, float lo, float hi) => v < lo ? lo : (v > hi ? hi : v);
+        public static float Clamp01(float v) => v < 0f ? 0f : (v > 1f ? 1f : v);
         public static float Pow(float a, float b) => (float)Math.Pow(a, b);
         public static float Sqrt(float v) => (float)Math.Sqrt(v);
         public static int FloorToInt(float v) => (int)Math.Floor(v);
@@ -121,9 +122,8 @@ namespace UnityEngine
     public class NonSerializedAttribute : Attribute { }
 
     // ---------- ScriptableObject ----------
-    public class ScriptableObject
+    public class ScriptableObject : Object
     {
-        public string name = "";
         public static T CreateInstance<T>() where T : ScriptableObject, new() => new T();
     }
 
@@ -134,10 +134,70 @@ namespace UnityEngine
         public static void DestroyImmediate(Object o) { }
     }
 
-    public class MonoBehaviour : Object { }
+    public class MonoBehaviour : Object
+    {
+        public GameObject gameObject { get; } = new GameObject("MonoBehaviour");
+
+        public Coroutine StartCoroutine(System.Collections.IEnumerator routine) => new Coroutine();
+        public void StopAllCoroutines() { }
+        public static void DontDestroyOnLoad(Object target) { }
+    }
+
+    public class Coroutine { }
 
     public class Sprite : Object { }
-    public class GameObject : Object { }
+
+    public class GameObject : Object
+    {
+        readonly Dictionary<Type, Object> components = new Dictionary<Type, Object>();
+
+        public GameObject() { }
+        public GameObject(string name) { this.name = name; }
+
+        public T AddComponent<T>() where T : Object, new()
+        {
+            var c = new T();
+            components[typeof(T)] = c;
+            return c;
+        }
+
+        public T GetComponent<T>() where T : Object
+            => components.TryGetValue(typeof(T), out var c) ? (T)c : null;
+    }
+
+    // ---------- JsonUtility（离线不落盘，测试只关心不抛异常） ----------
+    public static class JsonUtility
+    {
+        public static string ToJson(object obj, bool prettyPrint = false) => "{}";
+        public static T FromJson<T>(string json) => default;
+    }
+
+    // ---------- Resources / PlayerPrefs（离线测试用内存实现） ----------
+    public static class Resources
+    {
+        public static T[] LoadAll<T>(string path) where T : Object => new T[0];
+        public static T Load<T>(string path) where T : Object => null;
+    }
+
+    public static class PlayerPrefs
+    {
+        static readonly Dictionary<string, string> store = new Dictionary<string, string>();
+
+        public static string GetString(string key, string def = "") => store.TryGetValue(key, out var v) ? v : def;
+        public static void SetString(string key, string value) => store[key] = value;
+
+        public static int GetInt(string key, int def = 0)
+            => store.TryGetValue(key, out var v) && int.TryParse(v, out var i) ? i : def;
+        public static void SetInt(string key, int value) => store[key] = value.ToString();
+
+        public static float GetFloat(string key, float def = 0f)
+            => store.TryGetValue(key, out var v) && float.TryParse(v, out var f) ? f : def;
+        public static void SetFloat(string key, float value) => store[key] = value.ToString();
+
+        public static bool HasKey(string key) => store.ContainsKey(key);
+        public static void DeleteKey(string key) => store.Remove(key);
+        public static void Save() { }
+    }
 
     // ---------- 协程（离线测试不真正执行协程，只保证可编译） ----------
     public class WaitForSeconds { public WaitForSeconds(float s) { } }

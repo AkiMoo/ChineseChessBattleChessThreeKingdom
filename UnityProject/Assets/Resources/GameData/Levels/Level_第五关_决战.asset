@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   levelName: "\u7B2C\u4E94\u5173\xB7\u51B3\u6218"
   description: 
-  boardCols: 16
-  boardRows: 14
+  boardCols: 9
+  boardRows: 12
   playerSlotLimit: 6
   terrainLayout: 2
   terrainMap: 
@@ -23,33 +23,27 @@ MonoBehaviour:
   forestCells: []
   mountainCells: []
   wallCells:
+  - col: 3
+    row: 7
   - col: 4
     row: 7
   - col: 5
-    row: 7
-  - col: 6
-    row: 7
-  - col: 9
-    row: 7
-  - col: 10
-    row: 7
-  - col: 11
     row: 7
   - col: 2
     row: 4
   - col: 2
     row: 5
-  - col: 13
+  - col: 6
     row: 4
-  - col: 13
+  - col: 6
     row: 5
   - col: 2
     row: 8
   - col: 2
     row: 9
-  - col: 13
+  - col: 6
     row: 8
-  - col: 13
+  - col: 6
     row: 9
   victoryType: 0
   turnLimit: 0
@@ -61,36 +55,69 @@ MonoBehaviour:
   playerDeployRows: 
   enemyPieces:
   - archetype: 0
+    col: 1
+    row: 0
+    character: {fileID: 0}
+    isBoss: 0
+    star: 1
+    bonusHealth: 0
+    bonusAttack: 0
+  - archetype: 1
+    col: 2
+    row: 2
+    character: {fileID: 0}
+    isBoss: 0
+    star: 1
+    bonusHealth: 0
+    bonusAttack: 0
+  - archetype: 3
+    col: 3
+    row: 2
+    character: {fileID: 0}
+    isBoss: 0
+    star: 1
+    bonusHealth: 0
+    bonusAttack: 0
+  - archetype: 0
     col: 4
     row: 0
     character: {fileID: 0}
+    isBoss: 0
+    star: 1
+    bonusHealth: 0
+    bonusAttack: 0
   - archetype: 1
     col: 5
     row: 2
     character: {fileID: 0}
+    isBoss: 0
+    star: 1
+    bonusHealth: 0
+    bonusAttack: 0
   - archetype: 3
     col: 6
     row: 2
     character: {fileID: 0}
+    isBoss: 0
+    star: 1
+    bonusHealth: 0
+    bonusAttack: 0
   - archetype: 0
     col: 7
     row: 0
     character: {fileID: 0}
+    isBoss: 0
+    star: 1
+    bonusHealth: 0
+    bonusAttack: 0
   - archetype: 1
     col: 8
     row: 2
     character: {fileID: 0}
-  - archetype: 3
-    col: 9
-    row: 2
-    character: {fileID: 0}
-  - archetype: 0
-    col: 10
-    row: 0
-    character: {fileID: 0}
-  - archetype: 1
-    col: 11
-    row: 2
-    character: {fileID: 0}
+    isBoss: 0
+    star: 1
+    bonusHealth: 0
+    bonusAttack: 0
   rewardChoices: 3
+  rewardCharacters: []
   isFinalLevel: 1

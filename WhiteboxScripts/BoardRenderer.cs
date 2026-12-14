@@ -26,6 +26,8 @@ namespace WuxiaChess.Whitebox
         public Color highlightInspect = new Color(0.25f, 0.80f, 1f, 0.95f);
         [Tooltip("查看敌方单位时，我方会被攻击到的格子/棋子的颜色")]
         public Color highlightThreat  = new Color(1f, 0.55f, 0.12f, 0.60f);
+        [Tooltip("战前布阵：玩家可落子的布阵区颜色")]
+        public Color highlightDeploy  = new Color(0.35f, 0.62f, 0.95f, 0.55f);
 
         // 棋子方块颜色
         public Color playerPieceColor = new Color(0.95f, 0.78f, 0.30f); // 金
@@ -36,15 +38,42 @@ namespace WuxiaChess.Whitebox
         private GameObject[,] cellObjects;
         private SpriteRenderer[,] cellSprites;
 
+        /// <summary>
+        /// 一个棋子的全部表现对象：方块本体 + 名字 + 攻/血 + 血条。
+        /// 打包成一个对象，避免用三个字典各存一份、增删棋子时漏同步。
+        /// </summary>
+        private class PieceView
+        {
+            public GameObject go;
+            public SpriteRenderer body;
+            public TextMesh name;
+            public TextMesh stat;
+            public SpriteRenderer hpBg;
+            public SpriteRenderer hpFill;
+        }
+
         // 棋子表现对象
-        private Dictionary<ChessPiece, GameObject> pieceViews = new Dictionary<ChessPiece, GameObject>();
-        private Dictionary<ChessPiece, SpriteRenderer> pieceSprites = new Dictionary<ChessPiece, SpriteRenderer>();
-        private Dictionary<ChessPiece, TextMesh> pieceLabels = new Dictionary<ChessPiece, TextMesh>();
+        private readonly Dictionary<ChessPiece, PieceView> pieceViews = new Dictionary<ChessPiece, PieceView>();
         private Sprite whiteSprite;
+
+        // 标签排版参数（本地单位，方块本身是 1×1，随 cellSize 等比缩放）
+        const float NameMaxHeight = 0.40f;   // 名字最大字高（尽量接近原来的大字号）
+        const float NameMaxWidth  = 0.88f;   // 名字可用宽度
+        const float NameAdvance   = 1.08f;   // 中文字宽/字高（不同回退字体不等宽，留余量）
+        const float StatHeight    = 0.185f;  // 攻/血那行字高
+        const float StatMaxWidth  = 0.92f;   // 攻/血那行可用宽度
+        const float StatAdvance   = 0.64f;   // 攻/血混排的平均字宽比（中文 + 数字 + 斜杠）
+        const float BarWidth      = 0.74f;   // 血条宽
+        const float BarHeight     = 0.08f;   // 血条高
+        const float BarY          = -0.375f; // 血条纵向位置
+        const float NameY         = 0.22f;   // 名字纵向位置
+        const float StatY         = -0.10f;  // 攻/血纵向位置
 
         // 当前高亮数据
         private List<Coord> currentMoveTargets = new List<Coord>();
         private List<Coord> currentAttackTargets = new List<Coord>();
+        // "查看某单位"时它整片攻击覆盖格（含空格），用来把射程形状画出来
+        private List<Coord> currentThreatCells = new List<Coord>();
 
         // 当前攻击高亮色（查看敌方时换成橙色：表示"我方会被打"）
         private Color curAttackColor;
@@ -96,12 +125,11 @@ namespace WuxiaChess.Whitebox
                     if (go != null) Destroy(go);
             }
             foreach (var kv in pieceViews)
-                if (kv.Value != null) Destroy(kv.Value);
+                if (kv.Value != null && kv.Value.go != null) Destroy(kv.Value.go);
             pieceViews.Clear();
-            pieceSprites.Clear();
-            pieceLabels.Clear();
             currentMoveTargets.Clear();
             currentAttackTargets.Clear();
+            currentThreatCells.Clear();
 
             foreach (var m in targetMarkers)
                 if (m != null) Destroy(m.gameObject);
@@ -212,6 +240,23 @@ namespace WuxiaChess.Whitebox
             var gm = GameManager.Instance;
             if (gm == null || gm.result != GameResult.None) return;
 
+            // 战前布阵：
+            //   点敌方棋子 = 查看（职业/攻击距离/射程，敌方命名角色光看名字看不出棋职）；
+            //   点我方已上阵棋子 = 收回托盘（托盘会顺带显示它的详情）；
+            //   点布阵区空位 = 放下挑中的棋子；其余位置 = 收起查看。
+            if (gm.IsDeploying)
+            {
+                var onBoard = gm.Board.GetAt(coord);
+                var watching = gm.GetInspected();
+
+                if (onBoard != null && onBoard == watching) { gm.ClearInspect(); return; }
+                if (onBoard != null && onBoard.camp != Camp.Player) { gm.InspectAny(onBoard); return; }
+                if (onBoard != null && onBoard.camp == Camp.Player) { gm.ClearInspect(); gm.RecallPiece(onBoard); return; }
+                if (gm.TryDeployAt(coord)) { gm.ClearInspect(); return; }
+                gm.ClearInspect();
+                return;
+            }
+
             var piece = gm.Board.GetAt(coord);
             var selected = gm.GetSelected();
             var inspected = gm.GetInspected();
@@ -277,8 +322,33 @@ namespace WuxiaChess.Whitebox
             var gm = GameManager.Instance;
             if (gm == null) return;
 
+            // 棋盘格子还没生成（开局重建过程中会触发事件）：此时什么都不画，
+            // 否则会去索引尚未创建的 cellSprites 数组。
+            if (cellSprites == null || cellObjects == null) return;
+
             currentMoveTargets.Clear();
             currentAttackTargets.Clear();
+            currentThreatCells.Clear();
+
+            // 战前布阵：默认只画布阵区；若正在查看某个棋子（多半是敌方），
+            // 额外把它的移动/攻击范围画出来，方便决定自己往哪放人。
+            if (gm.IsDeploying)
+            {
+                var watched = gm.GetInspected();
+                bool watching = watched != null && gm.result == GameResult.None;
+                if (watching)
+                {
+                    currentMoveTargets = gm.GetMoveTargets(watched);
+                    currentAttackTargets = gm.GetAttackTargets(watched);
+                    currentThreatCells = gm.GetAttackRangeCells(watched);
+                }
+
+                curAttackColor = highlightThreat;
+                RefreshCellColors();
+                RefreshPieces();
+                RefreshTargetMarkers(watching ? watched : null, gm, watching);
+                return;
+            }
 
             // 高亮以"待行动单位"为准：移动后即使玩家点了空地取消选中，
             // 只要还没攻击/待机，攻击范围依然显示 —— 否则玩家会忘记
@@ -289,9 +359,11 @@ namespace WuxiaChess.Whitebox
 
             if (inspecting)
             {
-                // 查看敌方：同样给绿格（它能走到哪）+ 橙格（它能打到我方谁）。
+                // 查看敌方：同样给绿格（它能走到哪）+ 橙格（它能打到我方谁）
+                // + 一片淡橙的攻击覆盖格（它的射程形状，空格也算）。
                 currentMoveTargets = gm.GetMoveTargets(inspected);
                 currentAttackTargets = gm.GetAttackTargets(inspected);
+                currentThreatCells = gm.GetAttackRangeCells(inspected);
             }
             else if (actor != null && gm.phase == TurnPhase.Player && gm.result == GameResult.None)
             {
@@ -327,7 +399,8 @@ namespace WuxiaChess.Whitebox
         void RefreshTargetMarkers(ChessPiece actor, GameManager gm, bool inspecting)
         {
             int used = 0;
-            bool show = actor != null && gm.phase == TurnPhase.Player && gm.result == GameResult.None;
+            bool show = actor != null && gm.result == GameResult.None
+                        && (gm.phase == TurnPhase.Player || gm.IsDeploying);
 
             if (show)
             {
@@ -397,15 +470,58 @@ namespace WuxiaChess.Whitebox
                 }
             }
 
-            // 攻击范围（我方红 / 查看敌方时橙）
+            // 战前布阵：整个布阵区染淡蓝，当前能落子的格子更亮
+            if (gm != null && gm.IsDeploying)
+            {
+                foreach (var c in gm.DeployCells)
+                {
+                    if (!gm.Board.IsValid(c)) continue;
+                    cellSprites[c.col, c.row].color = Color.Lerp(
+                        TerrainColor(c.col, c.row), highlightDeploy, 0.35f);
+                }
+                foreach (var t in gm.GetDeployTargets())
+                    cellSprites[t.col, t.row].color = Color.Lerp(
+                        TerrainColor(t.col, t.row), highlightDeploy, 0.85f);
+
+                // 正在查看的棋子：范围盖在布阵色之上（布阵色只是背景提示）
+                PaintRanges();
+                return;
+            }
+
+            PaintRanges();
+        }
+
+        /// <summary>
+        /// 把"当前高亮数据"刷成格子颜色：
+        ///   淡橙 = 被查看单位的整片攻击覆盖格（射程形状，空格也算）
+        ///   浓橙/红 = 已经能打到人的格子
+        ///   绿 = 可移动格
+        /// </summary>
+        void PaintRanges()
+        {
+            foreach (var t in currentThreatCells)
+            {
+                if (t.col < 0 || t.col >= cellSprites.GetLength(0)) continue;
+                if (t.row < 0 || t.row >= cellSprites.GetLength(1)) continue;
+                cellSprites[t.col, t.row].color = Color.Lerp(
+                    TerrainColor(t.col, t.row), curAttackColor, 0.30f);
+            }
+
             foreach (var a in currentAttackTargets)
+            {
+                if (a.col < 0 || a.col >= cellSprites.GetLength(0)) continue;
+                if (a.row < 0 || a.row >= cellSprites.GetLength(1)) continue;
                 cellSprites[a.col, a.row].color = Color.Lerp(
                     TerrainColor(a.col, a.row), curAttackColor, 0.75f);
+            }
 
-            // 移动范围（绿）
             foreach (var m in currentMoveTargets)
+            {
+                if (m.col < 0 || m.col >= cellSprites.GetLength(0)) continue;
+                if (m.row < 0 || m.row >= cellSprites.GetLength(1)) continue;
                 cellSprites[m.col, m.row].color = Color.Lerp(
                     TerrainColor(m.col, m.row), highlightMove, 0.75f);
+            }
         }
 
         void RefreshPieces()
@@ -419,17 +535,16 @@ namespace WuxiaChess.Whitebox
                     toRemove.Add(kv.Key);
             foreach (var p in toRemove)
             {
-                Destroy(pieceViews[p]);
+                var dead = pieceViews[p];
+                if (dead != null && dead.go != null) Destroy(dead.go);
                 pieceViews.Remove(p);
-                pieceSprites.Remove(p);
-                pieceLabels.Remove(p);
             }
 
             foreach (var p in gm.Board.AllPieces)
             {
                 if (!pieceViews.ContainsKey(p))
                     pieceViews[p] = CreatePieceView(p);
-                pieceViews[p].transform.position = CellToWorld(p.coord);
+                pieceViews[p].go.transform.position = CellToWorld(p.coord);
                 UpdatePieceVisual(p);
             }
         }
@@ -437,62 +552,146 @@ namespace WuxiaChess.Whitebox
         /// <summary>更新棋子方块颜色（含"已行动变灰"）与文字。</summary>
         void UpdatePieceVisual(ChessPiece p)
         {
-            if (pieceSprites.TryGetValue(p, out var sr) && sr != null)
+            if (!pieceViews.TryGetValue(p, out var view) || view == null || view.body == null) return;
+
+            Color baseCol = p.camp == Camp.Player ? playerPieceColor : aiPieceColor;
+
+            // 已行动（本回合结束）→ 变灰
+            if (GameManager.Instance != null && GameManager.Instance.Turn != null
+                && GameManager.Instance.Turn.GetState(p) == UnitState.Acted)
             {
-                Color baseCol = p.camp == Camp.Player ? playerPieceColor : aiPieceColor;
-
-                // 已行动（本回合结束）→ 变灰
-                if (GameManager.Instance != null && GameManager.Instance.Turn != null
-                    && GameManager.Instance.Turn.GetState(p) == UnitState.Acted)
-                {
-                    baseCol = Color.Lerp(baseCol, actedPieceTint, 0.65f);
-                }
-                sr.color = baseCol;
+                baseCol = Color.Lerp(baseCol, actedPieceTint, 0.65f);
             }
-            UpdatePieceLabel(p);
+            view.body.color = baseCol;
+
+            UpdatePieceLabel(p, view);
         }
 
-        void UpdatePieceLabel(ChessPiece p)
+        /// <summary>
+        /// 刷新棋子上的名字、攻/血与血条。
+        ///
+        /// 排版约束：棋子方块本地尺寸恒为 1×1（由 cellSize 等比缩放），
+        /// 所以标签全部用本地单位排版 —— 大棋盘缩格子时文字跟着方块一起缩，不会跑出框。
+        ///   - 名字：按字数自适应字高（中文近似方块字，3 字宽≈3×字高）
+        ///   - 攻/血：固定小字，一行保证放得下
+        ///   - 血条：仅 maxHealth &gt; 1 的单位显示（1 血单位永远是满格，没有信息量）
+        /// </summary>
+        void UpdatePieceLabel(ChessPiece p, PieceView view)
         {
-            if (!pieceLabels.TryGetValue(p, out var tm) || tm == null) return;
-
             int atk = GameManager.Instance != null ? GameManager.Instance.GetEffectiveAttack(p) : p.baseAttack;
-            tm.text = $"{p.displayName}\n攻{atk} 血{p.currentHealth}/{p.maxHealth}";
-            tm.fontSize = 40;
 
-            if (p.currentHealth >= p.maxHealth) tm.color = Color.black;
-            else if (p.currentHealth > 1) tm.color = new Color(0.55f, 0.35f, 0f);
-            else tm.color = new Color(0.75f, 0.05f, 0.05f);
+            if (view.name != null)
+            {
+                view.name.text = p.displayName;
+                FitNameText(view.name, p.displayName);
+                view.name.color = Color.black;
+            }
+
+            if (view.stat != null)
+            {
+                view.stat.text = $"攻{atk} 血{p.currentHealth}/{p.maxHealth}";
+                FitStatText(view.stat, view.stat.text);
+                view.stat.color = p.currentHealth >= p.maxHealth ? Color.black
+                    : p.currentHealth > 1 ? new Color(0.55f, 0.35f, 0f)
+                    : new Color(0.75f, 0.05f, 0.05f);
+            }
+
+            bool showBar = p.maxHealth > 1;
+            if (view.hpBg != null) view.hpBg.gameObject.SetActive(showBar);
+            if (view.hpFill != null)
+            {
+                view.hpFill.gameObject.SetActive(showBar);
+                if (showBar)
+                {
+                    float ratio = Mathf.Clamp01(p.HealthRatio);
+                    float w = Mathf.Max(0.001f, BarWidth * ratio);
+                    view.hpFill.transform.localScale = new Vector3(w, BarHeight, 1f);
+                    view.hpFill.transform.localPosition =
+                        new Vector3(-BarWidth * 0.5f + w * 0.5f, BarY, -0.06f);
+                    view.hpFill.color = Color.Lerp(
+                        new Color(0.85f, 0.22f, 0.20f), new Color(0.25f, 0.78f, 0.32f), ratio);
+                }
+            }
         }
 
-        GameObject CreatePieceView(ChessPiece p)
+        /// <summary>
+        /// 名字自适应：字高上限 0.40，且 字数×字宽 不超过方块内宽。
+        /// TextMesh 的实际字高 ≈ characterSize × fontSize / 10；
+        /// 中文字宽略大于字高（不同回退字体不等宽），按 1.08 倍预留，避免贴边被裁。
+        /// </summary>
+        static void FitNameText(TextMesh tm, string text)
         {
+            int len = string.IsNullOrEmpty(text) ? 1 : text.Length;
+            float h = Mathf.Min(NameMaxHeight, NameMaxWidth / (len * NameAdvance));
+            tm.fontSize = 64;                 // 字号只决定字形图集精度，越大放大后越清晰
+            tm.characterSize = h * 10f / tm.fontSize;
+        }
+
+        /// <summary>
+        /// 攻/血那行自适应：正常用 0.185 字高，属性位数变多（如"攻10 血12/12"）时等比缩小，
+        /// 保证一行永远放得进方块。
+        /// </summary>
+        static void FitStatText(TextMesh tm, string text)
+        {
+            int len = string.IsNullOrEmpty(text) ? 1 : text.Length;
+            float h = Mathf.Min(StatHeight, StatMaxWidth / (len * StatAdvance));
+            tm.fontSize = 44;
+            tm.characterSize = h * 10f / tm.fontSize;
+        }
+
+        PieceView CreatePieceView(ChessPiece p)
+        {
+            var view = new PieceView();
+
             var go = new GameObject($"Piece_{p.displayName}_{p.id}");
             go.transform.SetParent(transform);
+            go.transform.localScale = new Vector3(cellSize * 0.86f, cellSize * 0.86f, 1f);
+            view.go = go;
 
-            var sr = go.AddComponent<SpriteRenderer>();
-            sr.sprite = whiteSprite;
-            sr.color = p.camp == Camp.Player ? playerPieceColor : aiPieceColor;
-            sr.sortingOrder = 2;
-            go.transform.localScale = new Vector3(cellSize * 0.8f, cellSize * 0.8f, 1f);
+            view.body = go.AddComponent<SpriteRenderer>();
+            view.body.sprite = whiteSprite;
+            view.body.color = p.camp == Camp.Player ? playerPieceColor : aiPieceColor;
+            view.body.sortingOrder = 2;
 
-            var txtGo = new GameObject("Label");
-            txtGo.transform.SetParent(go.transform);
-            txtGo.transform.localPosition = Vector3.zero;
-            var tm = txtGo.AddComponent<TextMesh>();
-            tm.text = p.displayName;
-            tm.fontSize = 40;
-            tm.characterSize = 0.1f;
-            tm.anchor = TextAnchor.MiddleCenter;
-            tm.color = Color.black;
-            tm.alignment = TextAlignment.Center;
-            txtGo.GetComponent<MeshRenderer>().sortingOrder = 3;
+            view.name = MakeLabel(go.transform, "NameLabel", 64, new Vector3(0f, NameY, -0.05f), 4);
+            view.stat = MakeLabel(go.transform, "StatLabel", 44, new Vector3(0f, StatY, -0.05f), 4);
 
-            pieceSprites[p] = sr;
-            pieceLabels[p] = tm;
+            // 血条：黑底 + 彩色填充（order 3，压在字下面）
+            view.hpBg = MakeBar(go.transform, "HpBg", new Color(0f, 0f, 0f, 0.45f), BarWidth);
+            view.hpFill = MakeBar(go.transform, "HpFill", new Color(0.25f, 0.78f, 0.32f), BarWidth);
+
+            pieceViews[p] = view;
             UpdatePieceVisual(p);
 
-            return go;
+            return view;
+        }
+
+        static TextMesh MakeLabel(Transform parent, string name, int fontSize, Vector3 localPos, int order)
+        {
+            var txtGo = new GameObject(name);
+            txtGo.transform.SetParent(parent);
+            txtGo.transform.localPosition = localPos;
+            var tm = txtGo.AddComponent<TextMesh>();
+            tm.fontSize = fontSize;
+            tm.anchor = TextAnchor.MiddleCenter;
+            tm.alignment = TextAlignment.Center;
+            tm.color = Color.black;
+            var mr = txtGo.GetComponent<MeshRenderer>();
+            if (mr != null) mr.sortingOrder = order;
+            return tm;
+        }
+
+        SpriteRenderer MakeBar(Transform parent, string name, Color color, float width)
+        {
+            var barGo = new GameObject(name);
+            barGo.transform.SetParent(parent);
+            barGo.transform.localPosition = new Vector3(0f, BarY, -0.06f);
+            barGo.transform.localScale = new Vector3(width, BarHeight, 1f);
+            var sr = barGo.AddComponent<SpriteRenderer>();
+            sr.sprite = whiteSprite;
+            sr.color = color;
+            sr.sortingOrder = 3;
+            return sr;
         }
     }
 }

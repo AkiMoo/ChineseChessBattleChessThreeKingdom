@@ -83,6 +83,10 @@ namespace WuxiaChess.Whitebox
         [Tooltip("通关后可选奖励数量（通常 3）")]
         public int rewardChoices = 3;
 
+        [Tooltip("本关专属角色奖励池（按史实配置，如「长沙」给黄忠、魏延）。" +
+                 "留空则退回同势力随机角色。")]
+        public List<CharacterDefinition> rewardCharacters = new List<CharacterDefinition>();
+
         [Tooltip("是否为本局最终关卡")]
         public bool isFinalLevel = false;
 
@@ -175,6 +179,9 @@ namespace WuxiaChess.Whitebox
 
         [Tooltip("可选：指定为某个命名角色（如敌方赵云），为空则用棋职默认名")]
         public CharacterDefinition character;
+
+        [Tooltip("斩首关的敌方主将标记：有此标记者阵亡即判负（不再依赖「将」棋职）")]
+        public bool isBoss;
 
         public EnemyPieceSpawn() { }
 

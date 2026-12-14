@@ -20,3 +20,4 @@ MonoBehaviour:
   auraLogic: {fileID: 0}
   startingCharacters:
   - {fileID: 11400000, guid: c50ad0d60225e4d3294deb19c0656906, type: 2}
+  pieceDef: {fileID: 11400000, guid: 1aa4e5d45fd04452fa73ecbaaa4e1373, type: 2}

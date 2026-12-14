@@ -17,7 +17,7 @@ MonoBehaviour:
   rarity: 2
   description: "\u51A2\u864E\u53F8\u9A6C\u61FF\uFF0C\u9690\u5FCD\u5F85\u53D1\u3002"
   archetype: 4
-  baseHealth: 3
+  baseHealth: 4
   baseAttack: 1
   skillName: "\u9B3C\u8C0B"
   skillDescription: "\u53EF\u9884\u77E5\u654C\u65B9\u4E0B\u4E00\u6B65\u884C\u52A8\u3002"

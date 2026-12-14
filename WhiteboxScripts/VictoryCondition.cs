@@ -139,16 +139,29 @@ namespace WuxiaChess.Whitebox
         static BattleOutcome EvaluateDefeatBoss(ChessBoard board)
         {
             var enemies = board.GetCamp(Camp.AI);
-            bool anyBoss = false;
+
+            // ① 关卡显式标记的主将（新关卡走这条：主将可以是车/马/炮，不必是「将」）
+            bool anyMarked = false;
+            foreach (var e in enemies)
+            {
+                if (!e.isBoss) continue;
+                anyMarked = true;
+                if (e.IsAlive) return BattleOutcome.Ongoing;   // 主将还活着
+            }
+            if (anyMarked) return BattleOutcome.PlayerWin;
+
+            // ② 旧关卡没有标记：退回「敌方帅/将」
+            bool anyJiang = false;
             foreach (var e in enemies)
             {
                 if (e.archetype != PieceArchetype.Jiang) continue;
-                anyBoss = true;
-                if (e.IsAlive) return BattleOutcome.Ongoing;   // 主将还活着
+                anyJiang = true;
+                if (e.IsAlive) return BattleOutcome.Ongoing;
             }
-            // 没有主将 → 退化为歼灭判定
-            if (!anyBoss) return EvaluateAnnihilate(board);
-            return BattleOutcome.PlayerWin;
+            if (anyJiang) return BattleOutcome.PlayerWin;
+
+            // 既无标记也无「将」 → 退化为歼灭判定
+            return EvaluateAnnihilate(board);
         }
 
         static int CountAlive(List<ChessPiece> list)

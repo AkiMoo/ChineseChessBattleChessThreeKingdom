@@ -18,6 +18,9 @@ namespace WuxiaChess.Whitebox
     {
         const string Key = "WuxiaChess_RunSave";
 
+        /// <summary>当前存档格式版本（与 RunSaveData.version 保持一致）。</summary>
+        public const int SaveVersion = 2;
+
         /// <summary>是否存在存档。</summary>
         public static bool HasSave() => PlayerPrefs.HasKey(Key);
 
@@ -35,9 +38,11 @@ namespace WuxiaChess.Whitebox
 
             var data = new RunSaveData
             {
-                version = 1,
+                version = SaveVersion,
                 lordName = run.lord != null ? run.lord.displayName : null,
                 currentLevelIndex = run.currentLevelIndex,
+                renown = run.renown,
+                teamAttackBonus = run.teamAttackBonus,
             };
 
             // 角色池
@@ -104,6 +109,15 @@ namespace WuxiaChess.Whitebox
             }
             if (data == null) return false;
 
+            // 旧版本存档：关卡序列长度变了，索引对不上，直接丢弃而不是带玩家跳错关。
+            if (data.version < SaveVersion)
+            {
+                Debug.LogWarning($"[存档] 存档版本 {data.version} 低于当前 {SaveVersion}（蜀线已扩为 33 回），" +
+                                 "旧档已清除，请重新开局。");
+                DeleteSave();
+                return false;
+            }
+
             // 主君
             run.lord = lib.FindLord(data.lordName);
 
@@ -113,6 +127,8 @@ namespace WuxiaChess.Whitebox
             {
                 var def = lib.FindCharacter(e.characterName);
                 if (def == null) continue;
+                // 旧档里可能存着主君本人的卡（早期刘备被塞进了初始角色池），读档时同样剔除
+                if (run.IsLordCharacter(def)) continue;
                 var entry = new Roster.Entry(def, Mathf.Max(1, e.star));
                 run.roster.entries.Add(entry);
             }
@@ -140,6 +156,10 @@ namespace WuxiaChess.Whitebox
             run.currentLevelIndex = Mathf.Clamp(data.currentLevelIndex, 0,
                 Mathf.Max(0, run.levelSequence.Count - 1));
 
+            // 资源（旧档没有这两个字段，JsonUtility 会读成 0，等于从零开始攒）
+            run.renown = Mathf.Max(0, data.renown);
+            run.teamAttackBonus = Mathf.Max(0, data.teamAttackBonus);
+
             // 菱形盘
             run.diamond.Clear();
             run.diamond.Lord = run.lord;
@@ -147,6 +167,7 @@ namespace WuxiaChess.Whitebox
             {
                 var def = lib.FindCharacter(p.characterName);
                 if (def == null) continue;
+                if (run.IsLordCharacter(def)) continue;   // 主君固定中心，不占外围格
                 run.diamond.Place(new Coord(p.slotCol, p.slotRow), def);
             }
 
@@ -155,8 +176,12 @@ namespace WuxiaChess.Whitebox
             foreach (var name in data.currentDeployment)
             {
                 var def = lib.FindCharacter(name);
-                if (def != null) run.currentDeployment.Add(def);
+                if (def == null) continue;
+                if (run.IsLordCharacter(def)) continue;
+                run.currentDeployment.Add(def);
             }
+
+            CampaignKit.LogMissingHeroSummary();
 
             Debug.Log($"[存档] 已读取：主君={data.lordName} 关卡={run.currentLevelIndex} 角色={run.roster.Count}");
             return true;

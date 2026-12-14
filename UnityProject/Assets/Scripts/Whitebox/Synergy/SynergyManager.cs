@@ -41,6 +41,7 @@ namespace WuxiaChess.Whitebox
                     if (!wasActive)
                     {
                         active[syn] = members;
+                        SynergyDiscovery.MarkDiscovered(syn);   // 首次凑出 → 永久记入图鉴
                         Debug.Log($"[羁绊] ★ 激活：{syn.synergyName}（{members.Count} 人）");
                         foreach (var e in syn.effects) e.OnActivate(members, gm);
                     }
@@ -72,17 +73,22 @@ namespace WuxiaChess.Whitebox
 
         /// <summary>
         /// 判断某羁绊当前是否满足触发条件，返回成员列表（不满足返回 null）。
+        ///
+        /// 纯函数：只看定义与盘面，不依赖 GameManager。布阵盘的羁绊连线要在
+        /// 战斗面板还没激活（GameManager 尚未 Awake）时就画出来，所以这里必须能单独调用。
         /// </summary>
-        List<CharacterDefinition> FindActiveMembers(SynergyDefinition syn, DiamondBoard board)
+        public static List<CharacterDefinition> FindActiveMembers(SynergyDefinition syn, DiamondBoard board)
         {
+            if (syn == null || board == null) return null;
+
             if (syn.requiredCharacters == null || syn.requiredCharacters.Count == 0)
                 return null;
 
-            // 所需角色必须全部在盘上
+            // 所需角色必须全部在盘上（主君本人算作"在中心"，不占外围格）
             var members = new List<CharacterDefinition>();
             foreach (var def in syn.requiredCharacters)
             {
-                if (board.FindSlot(def) == null) return null;   // 缺人未激活
+                if (board.FindSlotOrLord(def) == null) return null;   // 缺人未激活
                 members.Add(def);
             }
 
@@ -90,14 +96,29 @@ namespace WuxiaChess.Whitebox
             if (syn.requireAdjacent && !AreAdjacentOnBoard(members, board))
                 return null;
 
-            // 要求全部与主君相邻
+            // 要求全部与主君相邻（主君本人不参与这条判定）
             if (syn.requireAdjacentToLord)
             {
                 foreach (var m in members)
-                    if (!board.IsAdjacentToLord(m)) return null;
+                    if (!board.IsLord(m) && !board.IsAdjacentToLord(m)) return null;
             }
 
             return members;
+        }
+
+        /// <summary>
+        /// 布阵盘专用：扫一遍当前盘面，把已经凑成的羁绊登记进图鉴。
+        ///
+        /// 布阵阶段战斗面板还没激活（GameManager 为 null），走不到 Reevaluate，
+        /// 但玩家在盘上已经"看见"羁绊连线了——那就该算参悟。
+        /// MarkDiscovered 内部幂等，可以每次摆盘都调用。
+        /// </summary>
+        public static void ScanAndDiscover(DiamondBoard board)
+        {
+            if (board == null) return;
+            foreach (var syn in SynergyCatalog.All)
+                if (FindActiveMembers(syn, board) != null)
+                    SynergyDiscovery.MarkDiscovered(syn);
         }
 
         /// <summary>判断一组角色在菱形盘上是否互相连通（相邻关系可达）。</summary>
@@ -113,13 +134,13 @@ namespace WuxiaChess.Whitebox
             while (queue.Count > 0)
             {
                 var cur = queue.Dequeue();
-                var curSlot = board.FindSlot(cur);
+                var curSlot = board.FindSlotOrLord(cur);
                 if (!curSlot.HasValue) continue;
 
                 foreach (var other in group)
                 {
                     if (visited.Contains(other)) continue;
-                    var otherSlot = board.FindSlot(other);
+                    var otherSlot = board.FindSlotOrLord(other);
                     if (otherSlot.HasValue && DiamondBoard.IsAdjacent(curSlot.Value, otherSlot.Value))
                     {
                         visited.Add(other);
@@ -168,10 +189,15 @@ namespace WuxiaChess.Whitebox
 
         /// <summary>
         /// 火纹式：汇总所有激活羁绊对某棋子移动力的修改。
+        ///
+        /// 跳跃型（马/象）直接返回基础值：它们的移动力是跳数，「移 +1」等于多跳一次
+        /// （马 8 格 → 40 格），一个 +1 就把羁绊变成翻倍收益，太强。
+        /// 想给马/象加机动，用走法扩展（grantExtraArchetype）或技能，别用 +N。
         /// </summary>
         public int ApplyMoveRangeModifiers(ChessPiece member, int baseMoveRange)
         {
             if (member == null || member.characterDef == null) return baseMoveRange;
+            if (MovementCalculator.IsJumpType(member.archetype)) return baseMoveRange;
 
             int range = baseMoveRange;
             foreach (var kv in active)

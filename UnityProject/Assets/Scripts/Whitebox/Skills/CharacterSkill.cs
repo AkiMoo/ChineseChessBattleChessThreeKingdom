@@ -12,7 +12,7 @@ namespace WuxiaChess.Whitebox
     ///   OnCapture    - 该角色吃子后
     ///   OnActivate   - 主动技能触发（消耗行动点）
     /// </summary>
-    public abstract class CharacterSkill : ScriptableObject
+    public abstract class CharacterSkill : ScriptableObject, ISkillLogic
     {
         /// <summary>每回合开始，该角色在场时触发。</summary>
         public virtual void OnTurnStart(ChessPiece self, GameManager gm) { }

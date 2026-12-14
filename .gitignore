@@ -54,3 +54,5 @@ art-style-samples/
 # ===================== 例外：保留入库 =====================
 # SimTest 是手写的独立仿真测试工程，不是 Unity 生成的
 !SimTest/SimTest.csproj
+!SimTest/RuleCheck/RuleCheck.csproj
+!SimTest/CampaignCheck/CampaignCheck.csproj

@@ -18,6 +18,9 @@ namespace WuxiaChess.Whitebox
         // 角色引用（命名角色才有；普通棋子为 null）
         public CharacterDefinition characterDef;
 
+        /// <summary>是否为敌方主将（斩首关的判定目标）。</summary>
+        public bool isBoss;
+
         // ===== 运行时气血与攻击（主君光环/羁绊可加成）=====
         public int maxHealth = 1;           // 最大气血
         public int currentHealth = 1;       // 当前气血（归零即阵亡）
@@ -93,6 +96,23 @@ namespace WuxiaChess.Whitebox
             this.maxHealth = Mathf.Max(1, def.baseHealth);
             this.currentHealth = this.maxHealth;
             this.baseAttack = Mathf.Max(1, def.baseAttack);
+        }
+
+        /// <summary>
+        /// 从角色定义创建棋子（带升星成长）。
+        /// 奖励面板的"升星"必须落到气血/攻击上，否则星级只是个数字——
+        /// 属性倍率取 CharacterDefinition.starScale 的 (star-1) 次方。
+        /// </summary>
+        public ChessPiece(CharacterDefinition def, Camp camp, Coord coord, int star)
+            : this(def, camp, coord)
+        {
+            if (star > 1)
+            {
+                float scale = Mathf.Pow(def.starScale, star - 1);
+                this.maxHealth = Mathf.Max(1, Mathf.RoundToInt(def.baseHealth * scale));
+                this.currentHealth = this.maxHealth;
+                this.baseAttack = Mathf.Max(1, Mathf.RoundToInt(def.baseAttack * scale));
+            }
         }
 
         /// <summary>普通棋子（无角色定义）的默认气血。</summary>

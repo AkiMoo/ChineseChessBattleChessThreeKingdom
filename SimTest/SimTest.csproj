@@ -14,6 +14,11 @@
 
   <!-- 把项目真实源码链接进测试项目（仅逻辑层，不含 UI/渲染） -->
   <ItemGroup>
+    <!-- CampaignCheck / RuleCheck 是独立的小工程（关卡校验 / 规则回归），别被默认通配进来 -->
+    <Compile Remove="CampaignCheck/**" />
+    <Compile Remove="RuleCheck/**" />
+    <None Remove="RuleCheck/**" />
+    <None Remove="CampaignCheck/**" />
     <Compile Include="../UnityProject/Assets/Scripts/Whitebox/ChessBoard.cs" />
     <Compile Include="../UnityProject/Assets/Scripts/Whitebox/ChessPiece.cs" />
     <Compile Include="../UnityProject/Assets/Scripts/Whitebox/MoveValidator.cs" />
@@ -29,6 +34,8 @@
     <Compile Include="../UnityProject/Assets/Scripts/Whitebox/Data/IGameDataLibrary.cs" />
 
     <Compile Include="../UnityProject/Assets/Scripts/Whitebox/Synergy/DiamondBoard.cs" />
+    <Compile Include="../UnityProject/Assets/Scripts/Whitebox/Synergy/SynergyCatalog.cs" />
+    <Compile Include="../UnityProject/Assets/Scripts/Whitebox/Synergy/SynergyDiscovery.cs" />
     <Compile Include="../UnityProject/Assets/Scripts/Whitebox/Synergy/SynergyDefinition.cs" />
     <Compile Include="../UnityProject/Assets/Scripts/Whitebox/Synergy/SynergyEffect.cs" />
     <Compile Include="../UnityProject/Assets/Scripts/Whitebox/Synergy/SynergyManager.cs" />
@@ -38,6 +45,11 @@
 
     <Compile Include="../UnityProject/Assets/Scripts/Whitebox/Skills/LordAura.cs" />
     <Compile Include="../UnityProject/Assets/Scripts/Whitebox/Skills/CharacterSkill.cs" />
+    <Compile Include="../UnityProject/Assets/Scripts/Whitebox/Skills/ISkillLogic.cs" />
+    <Compile Include="../UnityProject/Assets/Scripts/Whitebox/Skills/SkillLibrary.cs" />
+    <Compile Include="../UnityProject/Assets/Scripts/Whitebox/Skills/CodeSkills/WushengSkill.cs" />
+    <Compile Include="../UnityProject/Assets/Scripts/Whitebox/Skills/CodeSkills/PaoxiaoSkill.cs" />
+    <Compile Include="../UnityProject/Assets/Scripts/Whitebox/Skills/CodeSkills/FangtianHuajiSkill.cs" />
     <Compile Include="../UnityProject/Assets/Scripts/Whitebox/Skills/Auras/RendeAura.cs" />
     <Compile Include="../UnityProject/Assets/Scripts/Whitebox/Skills/Auras/ZhihengAura.cs" />
     <Compile Include="../UnityProject/Assets/Scripts/Whitebox/Skills/Auras/JianxiongAura.cs" />
@@ -48,11 +60,15 @@
     <Compile Include="../UnityProject/Assets/Scripts/Whitebox/Battle/MovePatterns.cs" />
     <Compile Include="../UnityProject/Assets/Scripts/Whitebox/Battle/MovementCalculator.cs" />
     <Compile Include="../UnityProject/Assets/Scripts/Whitebox/Battle/AttackCalculator.cs" />
+    <Compile Include="../UnityProject/Assets/Scripts/Whitebox/Battle/PieceInfo.cs" />
+    <Compile Include="../UnityProject/Assets/Scripts/Whitebox/Battle/RangeDiagramModel.cs" />
     <Compile Include="../UnityProject/Assets/Scripts/Whitebox/Battle/TurnManager.cs" />
     <Compile Include="../UnityProject/Assets/Scripts/Whitebox/Battle/VictoryCondition.cs" />
     <Compile Include="../UnityProject/Assets/Scripts/Whitebox/Battle/BattleSetup.cs" />
     <Compile Include="../UnityProject/Assets/Scripts/Whitebox/Battle/SampleLevels.cs" />
     <Compile Include="../UnityProject/Assets/Scripts/Whitebox/Battle/ShiGuardBonus.cs" />
+    <Compile Include="../UnityProject/Assets/Scripts/Whitebox/Battle/StatModel.cs" />
+    <Compile Include="../UnityProject/Assets/Scripts/Whitebox/Battle/ShuokeAura.cs" />
   </ItemGroup>
 
 </Project>

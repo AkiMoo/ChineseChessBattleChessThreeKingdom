@@ -71,7 +71,8 @@ namespace WuxiaChess.Whitebox
         static Dictionary<Faction, CampaignStory> s_cache;
 
         /// <summary>
-        /// 取某势力的故事线。目前只实现了蜀汉，其余势力返回 null（退回场景里配置的关卡序列）。
+        /// 取某势力的故事线。四势力各二十回，均由代码拼装；
+        /// 万一某条线拼装失败返回 null，调用方会退回场景里配置的关卡序列。
         /// </summary>
         public static CampaignStory ForFaction(Faction f)
         {
@@ -79,11 +80,13 @@ namespace WuxiaChess.Whitebox
 
             if (s_cache.TryGetValue(f, out var cached)) return cached;
 
-            CampaignStory story = null;
+            CampaignStory story;
             switch (f)
             {
-                case Faction.Shu: story = ShuCampaign.Build(); break;
-                // TODO 魏（官渡→赤壁→汉中）、吴（赤壁→夷陵）后续按同样方式接入
+                case Faction.Wei: story = WeiCampaign.Build(); break;
+                case Faction.Wu: story = WuCampaign.Build(); break;
+                case Faction.Qun: story = QunCampaign.Build(); break;
+                default: story = ShuCampaign.Build(); break;
             }
 
             s_cache[f] = story;

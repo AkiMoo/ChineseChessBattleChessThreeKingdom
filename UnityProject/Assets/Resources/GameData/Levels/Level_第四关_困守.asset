@@ -14,29 +14,29 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   levelName: "\u7B2C\u56DB\u5173\xB7\u56F0\u5B88"
   description: 
-  boardCols: 14
-  boardRows: 14
+  boardCols: 9
+  boardRows: 12
   playerSlotLimit: 3
   terrainLayout: 2
   terrainMap: 
   riverRows: 
   forestCells: []
   mountainCells:
-  - col: 3
+  - col: 1
     row: 4
-  - col: 10
-    row: 4
-  - col: 3
-    row: 9
-  - col: 10
-    row: 9
-  - col: 6
-    row: 7
   - col: 7
+    row: 4
+  - col: 1
+    row: 9
+  - col: 7
+    row: 9
+  - col: 4
     row: 7
   - col: 5
+    row: 7
+  - col: 3
     row: 11
-  - col: 8
+  - col: 6
     row: 11
   wallCells: []
   victoryType: 3
@@ -49,32 +49,61 @@ MonoBehaviour:
   playerDeployRows: 
   enemyPieces:
   - archetype: 0
+    col: 1
+    row: 0
+    character: {fileID: 0}
+    isBoss: 0
+    star: 1
+    bonusHealth: 0
+    bonusAttack: 0
+  - archetype: 1
+    col: 2
+    row: 2
+    character: {fileID: 0}
+    isBoss: 0
+    star: 1
+    bonusHealth: 0
+    bonusAttack: 0
+  - archetype: 3
+    col: 3
+    row: 2
+    character: {fileID: 0}
+    isBoss: 0
+    star: 1
+    bonusHealth: 0
+    bonusAttack: 0
+  - archetype: 0
     col: 4
     row: 0
     character: {fileID: 0}
+    isBoss: 0
+    star: 1
+    bonusHealth: 0
+    bonusAttack: 0
   - archetype: 1
     col: 5
     row: 2
     character: {fileID: 0}
+    isBoss: 0
+    star: 1
+    bonusHealth: 0
+    bonusAttack: 0
   - archetype: 3
     col: 6
     row: 2
     character: {fileID: 0}
+    isBoss: 0
+    star: 1
+    bonusHealth: 0
+    bonusAttack: 0
   - archetype: 0
     col: 7
     row: 0
     character: {fileID: 0}
-  - archetype: 1
-    col: 8
-    row: 2
-    character: {fileID: 0}
-  - archetype: 3
-    col: 9
-    row: 2
-    character: {fileID: 0}
-  - archetype: 0
-    col: 10
-    row: 0
-    character: {fileID: 0}
+    isBoss: 0
+    star: 1
+    bonusHealth: 0
+    bonusAttack: 0
   rewardChoices: 3
+  rewardCharacters: []
   isFinalLevel: 0

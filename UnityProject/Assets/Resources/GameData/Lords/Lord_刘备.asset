@@ -19,6 +19,6 @@ MonoBehaviour:
   auraDescription: "\u56DE\u5408\u5F00\u59CB\u6700\u865A\u5F31\u53CB\u519B\u6062\u590D2\u6C14\u8840\u3002"
   auraLogic: {fileID: 11400000, guid: 899058440aa7b4a4d8a34d758f27c55f, type: 2}
   startingCharacters:
-  - {fileID: 11400000, guid: 1f1b2096bedf84e13bf06d810002450b, type: 2}
   - {fileID: 11400000, guid: eeaf9f39d6a2342088a5eb2cae087c5b, type: 2}
   - {fileID: 11400000, guid: 7b0fd737866df4957b5db73e493915ed, type: 2}
+  pieceDef: {fileID: 11400000, guid: 1f1b2096bedf84e13bf06d810002450b, type: 2}

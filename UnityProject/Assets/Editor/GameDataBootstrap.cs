@@ -28,16 +28,16 @@ public static class GameDataBootstrap
     [InitializeOnLoadMethod]
     static void AutoGenerateOnLoad()
     {
-        const string DoneKey = "WuxiaChess.GameDataGenerated.v2";
+        const string DoneKey = "WuxiaChess.GameDataGenerated.v3";
         if (SessionState.GetBool(DoneKey, false)) return;
         SessionState.SetBool(DoneKey, true);
         EditorApplication.delayCall += () =>
         {
-            // 黄盖缺失时说明是旧数据集，需要重新生成
+            // 王平缺失时说明是旧数据集（蜀汉 33 回新增了 9 名奖励角色），需要重新生成
             if (AssetDatabase.LoadAssetAtPath<CharacterDefinition>(
-                    CharDir + "/Character_黄盖.asset") == null)
+                    CharDir + "/Character_王平.asset") == null)
             {
-                Debug.Log("[武侠象棋] 检测到新增角色（黄盖），自动重新生成基础数据…");
+                Debug.Log("[武侠象棋] 检测到新增角色（蜀汉线扩充），自动重新生成基础数据…");
                 GenerateAll();
             }
         };
@@ -58,8 +58,11 @@ public static class GameDataBootstrap
             "汉室宗亲，仁德布于四海。", "仁德", "回合开始最虚弱友军恢复气血。", SkillType.Passive);
         var guanyu = MakeChar("关羽", Faction.Shu, Rarity.Epic, PieceArchetype.Ju,
             "武圣关云长，义薄云天。", "武圣", "击杀敌方后，本回合攻击范围+1。", SkillType.Passive);
-        var zhangfei = MakeChar("张飞", Faction.Shu, Rarity.Epic, PieceArchetype.Ju,
-            "燕人张翼德，万夫不当之勇。", "咆哮", "与刘备相邻时攻击力翻倍。", SkillType.Passive);
+        // 张飞 = 马：刘关张对应将/车/马三子。马基础攻击只有 2，他这里破例给 3（猛将）。
+        // 「咆哮」是位移技：攻击后把身边八格敌军震退，退路被堵者受伤——拆阵型，不靠友军。
+        var zhangfei = MakeChar("张飞", Faction.Shu, Rarity.Epic, PieceArchetype.Ma,
+            "燕人张翼德，万夫不当之勇。", "咆哮", "攻击后震退相邻八格的敌军，退路被堵者受 1 点伤害。", SkillType.Passive,
+            0, null, 3);
         var zhaoyun = MakeChar("赵云", Faction.Shu, Rarity.Rare, PieceArchetype.Ma,
             "常山赵子龙，一身是胆。", "龙胆", "移动后仍可攻击，且攻击力 +1。", SkillType.Passive);
         var kongming = MakeChar("孔明", Faction.Shu, Rarity.Epic, PieceArchetype.Xiang,
@@ -84,10 +87,112 @@ public static class GameDataBootstrap
             "治世之能臣，乱世之奸雄。", "奸雄", "友军击杀敌方后永久+1攻击范围。", SkillType.Passive);
 
         // ===== 群雄 =====
+        // 吕布 = 车，但起手攻击力故意压到 2（车常规是 4）：他的强度长在「方天画戟」上——
+        // 贯穿身后一整条线各 1 点，且每 2 回合 +1 攻（封顶 +4）。拖到第 8 回合就是 6 攻的车，
+        // 所以「斩首吕布」是限时题：要么趁他弱的时候拆掉门闩，要么被他越拖越强地一戟一个。
         var lvbu = MakeChar("吕布", Faction.Qun, Rarity.Legend, PieceArchetype.Ju,
-            "人中吕布，马中赤兔。", "无双", "全体攻击力+1，但每回合有概率失控。", SkillType.Passive);
+            "人中吕布，马中赤兔。", "方天画戟",
+            "攻击后戟势贯穿身后同一直线敌军，各受 1 点伤害；每 2 回合攻击力 +1（最多 +4）。",
+            SkillType.Passive, 0, null, 2);
         var chengong = MakeChar("陈宫", Faction.Qun, Rarity.Rare, PieceArchetype.Pao,
             "刚直烈性陈公台。", "谋断", "炮的攻击不受河界限制。", SkillType.Passive);
+
+        // ===== 扩充角色：四势力故事线的史实奖励池 =====
+        // 每关的奖励角色都在这里落地成资产（Resources 下，存档可回查）。
+        // 技能目前只做展示（skillLogic 为空），数值由 MakeChar 按稀有度/棋职统一给。
+
+        // —— 蜀 ——
+        MakeChar("孟获", Faction.Shu, Rarity.Rare, PieceArchetype.Ju,
+            "南中蛮王，象阵冲撞。", "蛮勇", "受到伤害后攻击力 +1（可叠加）。", SkillType.Passive);
+
+        // —— 蜀汉 33 回（好结局版）新增奖励角色 ——
+        // 见 Docs/蜀汉故事线-好结局-关卡剧情.md 第五节：不落地成资产，Reward() 会静默跳过。
+        MakeChar("糜竺", Faction.Shu, Rarity.Rare, PieceArchetype.Shi,
+            "东海糜子仲，散尽家财助先主。", "输粮", "每回合开始，相邻友军恢复 1 点气血。", SkillType.Passive);
+        MakeChar("孙乾", Faction.Shu, Rarity.Rare, PieceArchetype.Xiang,
+            "北海孙公祐，长于辞令。", "舌辩", "相邻敌军攻击力 -1。", SkillType.Passive);
+        MakeChar("周仓", Faction.Shu, Rarity.Rare, PieceArchetype.Ju,
+            "关羽帐下扛刀将，忠勇无双。", "扛刀", "与关羽相邻时攻击力 +2。", SkillType.Passive);
+        MakeChar("关平", Faction.Shu, Rarity.Rare, PieceArchetype.Ma,
+            "关羽义子，随父征战。", "随父", "与关羽相邻时移动力 +1。", SkillType.Passive);
+        MakeChar("马良", Faction.Shu, Rarity.Rare, PieceArchetype.Xiang,
+            "襄阳马季常，眉中有白毛，才学出众。", "白眉", "每回合可查看一名敌军的攻击范围。", SkillType.Active, 1);
+        MakeChar("严颜", Faction.Shu, Rarity.Rare, PieceArchetype.Ju,
+            "巴郡老将，宁死不降，张飞义释之。", "断后", "受到攻击时减免 1 点伤害。", SkillType.Passive);
+        MakeChar("马岱", Faction.Shu, Rarity.Rare, PieceArchetype.Ma,
+            "马超从弟，沉稳果决。", "斩逆", "对敌方主将伤害 +2。", SkillType.Passive);
+        MakeChar("廖化", Faction.Shu, Rarity.Rare, PieceArchetype.Bing,
+            "蜀中无大将，廖化作先锋。", "坚韧", "气血低于一半时攻击力 +1。", SkillType.Passive);
+        MakeChar("王平", Faction.Shu, Rarity.Rare, PieceArchetype.Shi,
+            "街亭谏马谡，谨慎持重。", "谨慎", "原地不动的回合防御 +2。", SkillType.Passive);
+
+        // 长沙收黄忠、魏延，落凤坡折庞统，定军山用法正，葭萌关降马超，七擒孟获，天水收姜维——
+        // 这七位是 33 回里绕不开的奖励人，缺了奖励池就会空。
+        // 每个角色只在这里定义一次（MakeChar 会覆盖同名资产，重复定义会让先写的那份失效）。
+        MakeChar("黄忠", Faction.Shu, Rarity.Epic, PieceArchetype.Ju,
+            "南阳黄汉升，年近六旬仍开二石弓。", "老当益壮", "气血越低，攻击力越高。", SkillType.Passive);
+        MakeChar("魏延", Faction.Shu, Rarity.Rare, PieceArchetype.Ju,
+            "义阳魏文长，勇猛过人。", "奇谋", "主动技能：与相邻友军交换位置。", SkillType.Active, 1);
+        MakeChar("庞统", Faction.Shu, Rarity.Epic, PieceArchetype.Xiang,
+            "襄阳凤雏，与卧龙齐名。", "连环", "主动技能：使一名敌军本回合无法移动。", SkillType.Active, 1);
+        MakeChar("法正", Faction.Shu, Rarity.Rare, PieceArchetype.Shi,
+            "扶风法孝直，善奇谋。", "奇画", "相邻友军攻击力 +1。", SkillType.Passive);
+        MakeChar("马超", Faction.Shu, Rarity.Epic, PieceArchetype.Ma,
+            "西凉锦马超，威震羌胡。", "西凉铁骑", "移动 3 格以上时攻击力 +2。", SkillType.Passive);
+        MakeChar("姜维", Faction.Shu, Rarity.Epic, PieceArchetype.Ma,
+            "天水姜伯约，继丞相之志。", "继志", "友军阵亡后攻击力 +1。", SkillType.Passive);
+
+        // —— 魏 ——
+        MakeChar("张辽", Faction.Wei, Rarity.Epic, PieceArchetype.Ma,
+            "雁门张文远，八百破十万，威震逍遥津。", "突袭", "移动后若与敌军相邻，立即追加一击。", SkillType.Active, 1);
+        MakeChar("许褚", Faction.Wei, Rarity.Rare, PieceArchetype.Ju,
+            "虎痴许仲康，裸衣斗马超。", "虎痴", "受到攻击时反弹 1 点伤害。", SkillType.Passive);
+        MakeChar("徐晃", Faction.Wei, Rarity.Rare, PieceArchetype.Ju,
+            "河东徐公明，长驱直入，治军如周亚夫。", "长驱", "沿同一方向连走两格。", SkillType.Active, 1);
+        MakeChar("曹仁", Faction.Wei, Rarity.Rare, PieceArchetype.Shi,
+            "曹子孝，守城如铁，江陵三月不下。", "据守", "原地不动的回合，防御 +1。", SkillType.Passive);
+        MakeChar("郭嘉", Faction.Wei, Rarity.Epic, PieceArchetype.Xiang,
+            "鬼才郭奉孝，十胜十败，算无遗策。", "遗计", "预知敌方下一步意图。", SkillType.Active, 1);
+        MakeChar("荀彧", Faction.Wei, Rarity.Rare, PieceArchetype.Shi,
+            "王佐之才荀文若，居中持重。", "驱虎", "使一名敌军本回合攻击另一名敌军。", SkillType.Active, 1);
+        MakeChar("张郃", Faction.Wei, Rarity.Rare, PieceArchetype.Ma,
+            "张儁乂，巧变无穷，料战势地形。", "巧变", "斜向移动也可吃子。", SkillType.Passive);
+        MakeChar("邓艾", Faction.Wei, Rarity.Epic, PieceArchetype.Bing,
+            "邓士载，阴平偷渡，裹毡推转而下。", "偷渡", "可穿过山地与森林。", SkillType.Active, 1);
+
+        // —— 吴 ——
+        MakeChar("孙策", Faction.Wu, Rarity.Epic, PieceArchetype.Ju,
+            "江东小霸王孙伯符，挟死一将，喝死一将。", "霸王", "击杀敌方后立刻再行动一次。", SkillType.Passive);
+        MakeChar("太史慈", Faction.Wu, Rarity.Rare, PieceArchetype.Ma,
+            "东莱太史子义，猿臂善射，弦不虚发。", "神射", "隔一格攻击直线上的敌军。", SkillType.Active, 1);
+        MakeChar("吕蒙", Faction.Wu, Rarity.Epic, PieceArchetype.Shi,
+            "吴下阿蒙，白衣渡江，士别三日。", "白衣", "伪装：敌方不会主动攻击本回合。", SkillType.Active, 1);
+        MakeChar("陆逊", Faction.Wu, Rarity.Epic, PieceArchetype.Xiang,
+            "陆伯言，火烧连营七百里。", "火烧", "点燃一格森林，伤害经过的敌军。", SkillType.Active, 2);
+        MakeChar("鲁肃", Faction.Wu, Rarity.Rare, PieceArchetype.Shi,
+            "鲁子敬，指囷相赠，力主孙刘之盟。", "缔盟", "相邻友军攻击力 +1。", SkillType.Passive);
+        MakeChar("周泰", Faction.Wu, Rarity.Rare, PieceArchetype.Ju,
+            "周幼平，身被十二创，肌肤如刻画。", "护主", "相邻友军受击时，由本将承受伤害。", SkillType.Passive);
+        MakeChar("诸葛恪", Faction.Wu, Rarity.Rare, PieceArchetype.Xiang,
+            "诸葛元逊，少有辩才，东兴筑堤破魏。", "刚愎", "攻击力随场上敌军数量提升。", SkillType.Passive);
+
+        // —— 群雄 ——
+        MakeChar("董卓", Faction.Qun, Rarity.Epic, PieceArchetype.Jiang,
+            "西凉董仲颖，废立天子，焚洛阳。", "暴虐", "击杀敌方后恢复 1 点气血。", SkillType.Passive);
+        MakeChar("张角", Faction.Qun, Rarity.Epic, PieceArchetype.Xiang,
+            "太平道人张角，苍天已死，黄天当立。", "太平", "治疗相邻友军 1 点气血。", SkillType.Active, 1);
+        MakeChar("华雄", Faction.Qun, Rarity.Rare, PieceArchetype.Ju,
+            "关西华雄，身长九尺，虎体狼腰。", "斩将", "对将/帅伤害翻倍。", SkillType.Passive);
+        MakeChar("袁绍", Faction.Qun, Rarity.Rare, PieceArchetype.Jiang,
+            "四世三公袁本初，门生故吏遍天下。", "名门", "开局额外获得 1 点行动力。", SkillType.Passive);
+        MakeChar("高顺", Faction.Qun, Rarity.Rare, PieceArchetype.Bing,
+            "陷阵营主将，铠甲斗具皆精练齐整，攻无不破。", "陷阵", "攻击后不后撤，原地固守。", SkillType.Passive);
+        MakeChar("貂蝉", Faction.Qun, Rarity.Rare, PieceArchetype.Shi,
+            "闭月之貌，一计连环，两雄反目。", "闭月", "使一名敌军本回合无法行动。", SkillType.Active, 1);
+        MakeChar("公孙瓒", Faction.Qun, Rarity.Rare, PieceArchetype.Ma,
+            "白马将军，尽骑白马，号为白马义从。", "白马", "移动力 +1，且不受蹩马腿限制。", SkillType.Passive);
+        MakeChar("颜良", Faction.Qun, Rarity.Rare, PieceArchetype.Ju,
+            "河北名将，与文丑并称勇冠三军。", "先锋", "本回合首个攻击伤害 +1。", SkillType.Passive);
 
         // ===== 主君光环实现 =====
         var rendeAura = MakeEffect<RendeAura>("Aura_仁德", a =>
@@ -231,8 +336,13 @@ public static class GameDataBootstrap
         return asset;
     }
 
+    /// <summary>
+    /// 生成/更新角色资产。
+    /// healthOverride / attackOverride 用于个别不走通例的角色（如张飞：马基础攻 2，但他是猛将给 3）。
+    /// </summary>
     static CharacterDefinition MakeChar(string name, Faction f, Rarity r, PieceArchetype a,
-        string desc, string skillName, string skillDesc, SkillType st, int cost = 0)
+        string desc, string skillName, string skillDesc, SkillType st, int cost = 0,
+        int? healthOverride = null, int? attackOverride = null)
     {
         string path = $"{CharDir}/Character_{name}.asset";
         var asset = AssetDatabase.LoadAssetAtPath<CharacterDefinition>(path);
@@ -249,24 +359,16 @@ public static class GameDataBootstrap
         asset.skillType = st;
         asset.skillCost = cost;
 
-        // 气血：按稀有度（传说最耐打）
-        asset.baseHealth = r == Rarity.Legend ? 4 : (r == Rarity.Epic ? 3 : 2);
+        // 数值两条轴，互不影响：
+        //   棋职基线（StatModel）决定"这个棋职是什么定位"；
+        //   稀有度偏移决定"同棋职里这个角色强多少"。
+        // 偏移规则与 Resources/GameData/Characters 里的存量资产保持一致：
+        //   史诗 +1 血，传说 +1 血 +1 攻。
+        int rarityHp = r >= Rarity.Epic ? 1 : 0;
+        int rarityAtk = r == Rarity.Legend ? 1 : 0;
 
-        // 攻击力：按棋职定位（车炮高攻、将帅均衡、马兵低攻）
-        int atk;
-        switch (a)
-        {
-            case PieceArchetype.Ju:  atk = 3; break;   // 车：重攻击
-            case PieceArchetype.Pao: atk = 3; break;   // 炮：重攻击
-            case PieceArchetype.Ma:  atk = 2; break;   // 马：中攻击
-            case PieceArchetype.Xiang: atk = 1; break; // 象：低攻高辅
-            case PieceArchetype.Shi: atk = 1; break;   // 士：低攻
-            case PieceArchetype.Bing: atk = 2; break;  // 兵：中攻击
-            default: atk = 2; break;                   // 将：均衡
-        }
-        // 传说角色额外 +1 攻击
-        if (r == Rarity.Legend) atk += 1;
-        asset.baseAttack = atk;
+        asset.baseHealth = healthOverride ?? (StatModel.ArchetypeHealth(a) + rarityHp);
+        asset.baseAttack = attackOverride ?? (StatModel.ArchetypeAttack(a) + rarityAtk);
 
         if (isNew) AssetDatabase.CreateAsset(asset, path);
         else EditorUtility.SetDirty(asset);

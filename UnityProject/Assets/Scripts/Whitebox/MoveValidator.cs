@@ -148,20 +148,21 @@ namespace WuxiaChess.Whitebox
         }
 
         // 兵：向前一格；过河后可横走；不可后退
+        /// <summary>
+        /// 兵/卒：十字方向各走一格（不再限制"只能前进、过河才能横走"）。
+        ///
+        /// 为什么放开：兵是编成体系里的填缝单位——便宜、每回合都能动（1 点行动力）。
+        /// 锁成只能前进的话，它连"回防据点"都做不到，玩家就永远没理由带它，
+        /// 又会退回"只上名将"的老问题。
+        /// 兵的输出不靠走法，靠移动后的十字溅射（见 GameManager.ResolveBingSplash）。
+        /// </summary>
         static List<MoveInfo> GetBingMoves(ChessPiece p, ChessBoard b)
         {
             var result = new List<MoveInfo>();
-            int forward = (p.camp == Camp.Player) ? -1 : 1; // 玩家在上行号减小方向前进
-            bool crossedRiver = (p.camp == Camp.Player) ? (p.coord.row < b.RiverRow)
-                                                        : (p.coord.row >= b.RiverRow);
-            // 向前
-            TryAdd(p, b, new Coord(p.coord.col, p.coord.row + forward), result);
-            // 过河后可横走
-            if (crossedRiver)
-            {
-                TryAdd(p, b, new Coord(p.coord.col + 1, p.coord.row), result);
-                TryAdd(p, b, new Coord(p.coord.col - 1, p.coord.row), result);
-            }
+            TryAdd(p, b, new Coord(p.coord.col, p.coord.row - 1), result);   // 上
+            TryAdd(p, b, new Coord(p.coord.col, p.coord.row + 1), result);   // 下
+            TryAdd(p, b, new Coord(p.coord.col - 1, p.coord.row), result);   // 左
+            TryAdd(p, b, new Coord(p.coord.col + 1, p.coord.row), result);   // 右
             return result;
         }
 

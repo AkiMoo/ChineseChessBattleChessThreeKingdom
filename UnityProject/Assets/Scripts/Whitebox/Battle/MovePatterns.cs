@@ -50,6 +50,13 @@ namespace WuxiaChess.Whitebox
         {
             new Coord(1, 1), new Coord(1, -1), new Coord(-1, 1), new Coord(-1, -1)
         };
+
+        /// <summary>八方向（正交 + 斜交）。将帅用它——没有九宫限制，但只走一格。</summary>
+        public static readonly Coord[] All =
+        {
+            new Coord(0, 1), new Coord(0, -1), new Coord(1, 0), new Coord(-1, 0),
+            new Coord(1, 1), new Coord(1, -1), new Coord(-1, 1), new Coord(-1, -1)
+        };
     }
 
     /// <summary>
@@ -206,22 +213,21 @@ namespace WuxiaChess.Whitebox
         }
     }
 
-    /// <summary>前向模式（兵）：向前 1 格；跨中线后可横走 1 格。</summary>
-    public class ForwardPattern : IMovePattern
+    /// <summary>
+    /// 十字模式（兵）：上下左右各 1 格，四向等价。
+    ///
+    /// 不用"象棋兵只能前进"：本作的移动力是火纹式 BFS，兵移动力 1，
+    /// 若只能前向，它就永远只能朝一个方向挪，退不回来、也堵不住侧翼。
+    /// 十字四向 + 移动力 1 = "贴脸最灵活、但一次只走一格"，这才是兵该有的手感。
+    /// </summary>
+    public class CrossPattern : IMovePattern
     {
         public IEnumerable<ReachableStep> Extend(Coord origin, BattleMap map, ChessBoard board, Camp moverCamp)
         {
-            int forward = moverCamp == Camp.Player ? -1 : 1;
-            var deltas = new List<Coord> { new Coord(0, forward) };
-
-            bool crossed = moverCamp == Camp.Player
-                ? origin.row < map.Rows / 2
-                : origin.row >= map.Rows / 2;
-            if (crossed)
+            var deltas = new List<Coord>
             {
-                deltas.Add(new Coord(1, 0));
-                deltas.Add(new Coord(-1, 0));
-            }
+                new Coord(0, 1), new Coord(0, -1), new Coord(1, 0), new Coord(-1, 0)
+            };
 
             foreach (var d in deltas)
             {
@@ -241,12 +247,15 @@ namespace WuxiaChess.Whitebox
         }
     }
 
-    /// <summary>正交单步模式（将）：上下左右 1 格。</summary>
+    /// <summary>
+    /// 八方向单步模式（将）：上下左右斜 1 格。
+    /// 将没有射程、没有机动，唯一能救的就是"每个方向都能挪"，否则贴不住人、绕不开墙。
+    /// </summary>
     public class StepPattern : IMovePattern
     {
         public IEnumerable<ReachableStep> Extend(Coord origin, BattleMap map, ChessBoard board, Camp moverCamp)
         {
-            foreach (var d in Dirs.Orthogonal)
+            foreach (var d in Dirs.All)
             {
                 Coord c = origin + d;
                 if (!map.IsValid(c)) continue;
@@ -272,7 +281,7 @@ namespace WuxiaChess.Whitebox
         static readonly IMovePattern Diagonal = new DiagonalPattern();
         static readonly IMovePattern DiagonalLine = new DiagonalLinePattern();
         static readonly IMovePattern Elephant = new ElephantPattern();
-        static readonly IMovePattern Forward = new ForwardPattern();
+        static readonly IMovePattern Cross = new CrossPattern();
         static readonly IMovePattern Step = new StepPattern();
 
         public static IMovePattern Get(PieceArchetype a)
@@ -283,9 +292,11 @@ namespace WuxiaChess.Whitebox
                 case PieceArchetype.Pao:   return Line;           // 炮移动同车
                 case PieceArchetype.Ma:    return Knight;
                 case PieceArchetype.Xiang: return Elephant;
-                case PieceArchetype.Shi:   return DiagonalLine;   // 士：主教走法（斜线延伸）
+                // 士不再走逐格推进：它的移动是"斜 1 格 / 锚定最近友军斜角"，
+                // 由 MovementCalculator.GetShiReachable 单独计算，这里不会被调用。
+                case PieceArchetype.Shi:   return DiagonalLine;
                 case PieceArchetype.Jiang: return Step;
-                case PieceArchetype.Bing:  return Forward;
+                case PieceArchetype.Bing:  return Cross;
                 default:                   return Step;
             }
         }

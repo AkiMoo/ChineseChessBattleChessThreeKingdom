@@ -24,6 +24,9 @@ namespace WuxiaChess.Whitebox
         [Tooltip("羁绊图标（可留空）")]
         public Sprite icon;
 
+        [Tooltip("所属势力：图鉴按势力分区显示。先只做蜀国线，魏吴群留空")]
+        public Faction faction = Faction.Shu;
+
         [Header("触发条件（菱形盘）")]
         [Tooltip("需要哪些角色同时在菱形盘上")]
         public List<CharacterDefinition> requiredCharacters = new List<CharacterDefinition>();

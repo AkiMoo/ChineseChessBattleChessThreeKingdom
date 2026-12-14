@@ -12,6 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4a510b3b620d14be982dc5878e8b86e6, type: 3}
   m_Name: "Effect_\u6843\u56ED\u7ED3\u4E49"
   m_EditorClassIdentifier: 
-  description: "\u4E09\u5144\u5F1F\u540C\u5FC3\uFF1A\u653B\u51FB+1\uFF0C\u79FB\u52A8\u529B+1"
+  description: "\u653B\u51FB +1"
   attackBonus: 1
-  moveRangeBonus: 1
+  moveRangeBonus: 0

@@ -21,3 +21,4 @@ MonoBehaviour:
   startingCharacters:
   - {fileID: 11400000, guid: 5078aa4c1562a42869149cf6333a4b58, type: 2}
   - {fileID: 11400000, guid: fcaaaca40fc144dd1973f26c575dcbd8, type: 2}
+  pieceDef: {fileID: 11400000, guid: eb5079afc55a34c0181f2fb4eb1c6d43, type: 2}

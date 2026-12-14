@@ -8,7 +8,7 @@ using WuxiaChess.Whitebox;
 
 /// <summary>
 /// 一键搭建完整游戏流程（单场景 + 界面切换）。
-/// 创建 GameFlowController + 选主君/布阵/战斗/奖励 四个面板，并自动关联数据。
+/// 创建 GameFlowController + 选主君/布阵/战斗/奖励/结局 五个面板，并自动关联数据。
 /// 菜单：工具/武侠象棋/搭建游戏流程
 /// </summary>
 public static class GameFlowBootstrap
@@ -40,7 +40,7 @@ public static class GameFlowBootstrap
         var root = new GameObject("GameFlow");
         var flow = root.AddComponent<GameFlowController>();
 
-        // 四个面板作为子物体
+        // 五个面板作为子物体
         var lordGo = new GameObject("LordSelectPanel");
         lordGo.transform.SetParent(root.transform, false);
         var lordUI = lordGo.AddComponent<LordSelectUI>();
@@ -54,6 +54,10 @@ public static class GameFlowBootstrap
         var rewardGo = new GameObject("RewardPanel");
         rewardGo.transform.SetParent(root.transform, false);
         rewardGo.AddComponent<RewardPanel>();
+
+        var endingGo = new GameObject("EndingPanel");
+        endingGo.transform.SetParent(root.transform, false);
+        endingGo.AddComponent<EndingPanel>();
 
         // 战斗面板：复用场景里的 GameManager + GameUI（若没有则创建）
         var battleGo = new GameObject("BattlePanel");
@@ -74,6 +78,7 @@ public static class GameFlowBootstrap
         flow.deployPanel = deployGo;
         flow.battlePanel = battleGo;
         flow.rewardPanel = rewardGo;
+        flow.endingPanel = endingGo;
         flow.availableLords = lords;
         flow.levelSequence = levels.OrderBy(l => l.isFinalLevel ? 1 : 0).ToList();
 

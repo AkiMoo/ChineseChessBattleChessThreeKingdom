@@ -129,14 +129,34 @@ namespace WuxiaChess.Whitebox
             score += terrain.defenseBonus * 1.2f;
             score += terrain.evadeBonus * 0.05f;
 
-            // 中央控制（col 越小越靠中）
-            float centrality = 3f - Mathf.Abs(at.col - 3);
-            score += centrality * 0.25f;
+            // 中央控制：按棋盘实际宽度取中列。
+            // 原来写死 col=3（9 列时代的残留），13~16 列的关卡里 AI 会一起向左挤，
+            // 侧翼全空，等于自废武功。
+            float centerCol = (map.Cols - 1) * 0.5f;
+            score += (3f - Mathf.Abs(at.col - centerCol)) * 0.25f;
 
             // AI 从顶部向下推进
             score += at.row * 0.2f;
 
+            // 逼近最近的我方单位：没有攻击目标时也要往人堆里压，
+            // 否则 AI 只在半场排成一条横线，玩家可以挨个点名。
+            score -= NearestFoeDistance(unit, at, board) * 0.18f;
+
             return score;
+        }
+
+        /// <summary>落点到最近敌对单位的曼哈顿距离（场上无敌对单位时算 0）。</summary>
+        static float NearestFoeDistance(ChessPiece unit, Coord at, ChessBoard board)
+        {
+            Camp foe = unit.camp == Camp.AI ? Camp.Player : Camp.AI;
+            int best = int.MaxValue;
+            foreach (var p in board.GetCamp(foe))
+            {
+                if (!p.IsAlive) continue;
+                int d = Mathf.Abs(p.coord.col - at.col) + Mathf.Abs(p.coord.row - at.row);
+                if (d < best) best = d;
+            }
+            return best == int.MaxValue ? 0f : best;
         }
 
         /// <summary>落点威胁评估：模拟落点后，估算会被多少敌方火力覆盖。</summary>

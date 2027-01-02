@@ -154,7 +154,7 @@ namespace WuxiaChess.Whitebox
         /// 为什么放开：兵是编成体系里的填缝单位——便宜、每回合都能动（1 点行动力）。
         /// 锁成只能前进的话，它连"回防据点"都做不到，玩家就永远没理由带它，
         /// 又会退回"只上名将"的老问题。
-        /// 兵的输出不靠走法，靠移动后的十字溅射（见 GameManager.ResolveBingSplash）。
+        /// 兵的十字四邻是可选目标范围，每次只打一个目标。
         /// </summary>
         static List<MoveInfo> GetBingMoves(ChessPiece p, ChessBoard b)
         {

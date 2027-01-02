@@ -146,6 +146,51 @@ namespace WuxiaChess.Whitebox
         /// <summary>本回合玩家已移动但尚未行动的单位（等待"攻击/待机"指令）。</summary>
         ChessPiece pendingActor;
 
+        public SoldierAura SoldierAuras { get; internal set; }
+        public ChessPiece PromotionCandidate { get; private set; }
+        public IReadOnlyList<PieceArchetype> PromotionOptions => promotionOptions;
+        readonly List<PieceArchetype> promotionOptions = new List<PieceArchetype>();
+        Action resumeAfterPromotion;
+        static readonly PieceArchetype[] promotionRoles = {
+            PieceArchetype.Ju, PieceArchetype.Ma, PieceArchetype.Pao,
+            PieceArchetype.Shi, PieceArchetype.Xiang
+        };
+
+        bool HasSoldierAura(ChessPiece unit, SoldierAura aura) =>
+            (SoldierAuras & aura) != 0 && unit != null && unit.camp == Camp.Player &&
+            unit.IsAlive && unit.archetype == PieceArchetype.Bing && !unit.promotedThisBattle;
+
+        // 行动结束、移交敌方前结算。抵线与夺职同时满足时只弹一次。
+        bool OfferPromotion(ChessPiece unit, PieceArchetype? captured, Action resume)
+        {
+            if (result != GameResult.None || PromotionCandidate != null) return false;
+            if (unit.reachedEnemyRank && HasSoldierAura(unit, SoldierAura.Breach))
+                promotionOptions.AddRange(promotionRoles);
+            else if (captured.HasValue && HasSoldierAura(unit, SoldierAura.Conquest)
+                     && Array.IndexOf(promotionRoles, captured.Value) >= 0)
+                promotionOptions.Add(captured.Value);
+            if (promotionOptions.Count == 0) return false;
+            unit.reachedEnemyRank = false;
+            PromotionCandidate = unit;
+            resumeAfterPromotion = resume;
+            OnBoardChanged?.Invoke();
+            return true;
+        }
+
+        public bool ResolvePromotion(PieceArchetype? choice)
+        {
+            var soldier = PromotionCandidate;
+            if (soldier == null || (choice.HasValue && !promotionOptions.Contains(choice.Value))) return false;
+            var resume = resumeAfterPromotion;
+            PromotionCandidate = null;
+            promotionOptions.Clear();
+            resumeAfterPromotion = null;
+            if (choice.HasValue) soldier.PromoteSoldier(choice.Value);
+            OnBoardChanged?.Invoke();
+            resume();
+            return true;
+        }
+
         /// <summary>
         /// 本次攻击是否由技能奖励了额外行动（武圣·连斩）。
         /// 置位后 PlayerAttack 不再把攻击者标记为「已行动」，而是回到「已移动」。
@@ -300,6 +345,10 @@ namespace WuxiaChess.Whitebox
         public void StartLevel()
         {
             var run = RunState.Instance;
+            SoldierAuras = run != null ? run.soldierAuras : SoldierAura.None;
+            PromotionCandidate = null;
+            promotionOptions.Clear();
+            resumeAfterPromotion = null;
             var lv = run != null ? run.CurrentLevel : null;
 
             // 关卡为空时，用兜底尺寸造一个纯草地关卡
@@ -798,7 +847,7 @@ namespace WuxiaChess.Whitebox
 
         public void SelectPiece(ChessPiece p)
         {
-            if (phase != TurnPhase.Player) return;
+            if (PromotionCandidate != null || phase != TurnPhase.Player) return;
             if (p == null || p.camp != Camp.Player) return;
             if (Turn != null && Turn.ActionsLeft(Camp.Player) <= 0) return;   // R1：步数用尽，不能再操作
             if (Turn != null && !Turn.CanBeSelected(p)) return;   // 已行动的单位不可选
@@ -894,7 +943,7 @@ namespace WuxiaChess.Whitebox
         /// </summary>
         public bool PlayerMoveTo(Coord target)
         {
-            if (phase != TurnPhase.Player || selectedPiece == null) return false;
+            if (PromotionCandidate != null || phase != TurnPhase.Player || selectedPiece == null) return false;
             if (!CanPieceMove(selectedPiece)) return false;
 
             var piece = selectedPiece;
@@ -915,11 +964,10 @@ namespace WuxiaChess.Whitebox
             if (!legal) return false;
 
             // 执行移动（不结算伤害：火纹式移动与攻击分离）
-            // 例外：兵/卒移动后会触发十字溅射，这是它的主要输出方式。
             var from = piece.coord;
             Board.Move(piece, target);
             Turn.MarkMoved(piece);
-            ResolveBingSplash(piece);
+            piece.reachedEnemyRank = from.row != 0 && target.row == 0 && HasSoldierAura(piece, SoldierAura.Breach);
 
             var move = new MoveInfo(from, target, MoveType.Move);
 
@@ -954,7 +1002,7 @@ namespace WuxiaChess.Whitebox
         /// </summary>
         public bool PlayerAttack(Coord target)
         {
-            if (phase != TurnPhase.Player) return false;
+            if (PromotionCandidate != null || phase != TurnPhase.Player) return false;
 
             var attacker = pendingActor != null ? pendingActor : selectedPiece;
             if (attacker == null || attacker.camp != Camp.Player) return false;
@@ -982,7 +1030,7 @@ namespace WuxiaChess.Whitebox
                 return true;
             }
 
-            FinishUnit(attacker);
+            FinishUnit(attacker, captured: victim.IsAlive ? (PieceArchetype?)null : victim.archetype);
             return true;
         }
 
@@ -997,7 +1045,7 @@ namespace WuxiaChess.Whitebox
         /// </summary>
         public bool PlayerDevour(Coord target)
         {
-            if (phase != TurnPhase.Player) return false;
+            if (PromotionCandidate != null || phase != TurnPhase.Player) return false;
 
             var attacker = pendingActor != null ? pendingActor : selectedPiece;
             if (attacker == null || attacker.camp != Camp.Player) return false;
@@ -1024,6 +1072,7 @@ namespace WuxiaChess.Whitebox
 
             // 占据目标格
             Board.Move(attacker, target);
+            attacker.reachedEnemyRank = from.row != 0 && target.row == 0 && HasSoldierAura(attacker, SoldierAura.Breach);
 
             if (attacker.camp == Camp.Player && Aura != null)
                 Aura.OnAllyCapture(attacker, victim, this);
@@ -1032,7 +1081,6 @@ namespace WuxiaChess.Whitebox
             DispatchSkillAttackResolved(attacker, victim);
 
             OnMove?.Invoke(attacker, new MoveInfo(from, target, MoveType.Move));
-            ResolveBingSplash(attacker);   // 兵吃子也是移动，照样触发十字溅射
 
             selectedPiece = null;
             pendingActor = null;
@@ -1050,14 +1098,14 @@ namespace WuxiaChess.Whitebox
                 return true;
             }
 
-            FinishUnit(attacker);
+            FinishUnit(attacker, captured: victim.archetype);
             return true;
         }
 
         /// <summary>玩家指令：该单位待机（结束本回合行动，但不消耗行动力）。</summary>
         public void PlayerWait()
         {
-            if (phase != TurnPhase.Player) return;
+            if (PromotionCandidate != null || phase != TurnPhase.Player) return;
             var unit = pendingActor != null ? pendingActor : selectedPiece;
             if (unit == null) return;
             FinishUnit(unit, spentAction: false);
@@ -1175,15 +1223,20 @@ namespace WuxiaChess.Whitebox
             int auraBonus = (p.camp == Camp.Player && Aura != null
                              && !MovementCalculator.IsJumpType(p.archetype))
                           ? Aura.BonusMoveRange(this) : 0;
-            if (auraBonus == 0)
-                return Battle.GetMoveTargets(p);
-
             int saved = p.moveRange;
             int baseRange = p.moveRange > 0 ? p.moveRange
                           : MovementCalculator.DefaultMoveRange(p.archetype);
-            p.moveRange = baseRange + auraBonus;
+            if (auraBonus != 0) p.moveRange = baseRange + auraBonus;
             var result = Battle.GetMoveTargets(p);
             p.moveRange = saved;
+            if (HasSoldierAura(p, SoldierAura.Advance) && p.coord.row >= 2)
+            {
+                var mid = new Coord(p.coord.col, p.coord.row - 1);
+                var dest = new Coord(p.coord.col, p.coord.row - 2);
+                if (Board.IsEmpty(mid) && Board.IsEmpty(dest) &&
+                    Map.IsPassable(mid, p.archetype) && Map.IsPassable(dest, p.archetype)
+                    && !result.Contains(dest)) result.Add(dest);
+            }
             return result;
         }
 
@@ -1192,7 +1245,7 @@ namespace WuxiaChess.Whitebox
         /// spentAction：真的做了事（移动/攻击）才扣行动力；"待机"是主动放弃，不扣——
         /// 否则玩家想攒大招也没法攒，行动力就又被压成"每回合一次"。
         /// </summary>
-        void FinishUnit(ChessPiece unit, bool spentAction = true)
+        void FinishUnit(ChessPiece unit, bool spentAction = true, PieceArchetype? captured = null)
         {
             if (unit == null) return;
             unit.wushengStrike = false;   // 行动结束，没用掉的余击作废（不跨回合留着）
@@ -1212,6 +1265,13 @@ namespace WuxiaChess.Whitebox
             CheckVictory();
             if (result != GameResult.None) return;
 
+            if (OfferPromotion(unit, captured, ContinueAfterUnit)) return;
+            ContinueAfterUnit();
+        }
+
+        void ContinueAfterUnit()
+        {
+            if (Turn.ActionsLeft(Camp.Player) == 0 && OfferUnfinishedBreach(ContinueAfterUnit)) return;
             if (Alternating)
             {
                 // 整回合交替：我方把手上的步数走完（或用完可动单位）才换敌方，
@@ -1249,13 +1309,22 @@ namespace WuxiaChess.Whitebox
             StartNewRound();
         }
 
+        bool OfferUnfinishedBreach(Action resume)
+        {
+            foreach (var p in Board.GetCamp(Camp.Player))
+                if (p.reachedEnemyRank && OfferPromotion(p, null, resume)) return true;
+            return false;
+        }
+
         /// <summary>
         /// 玩家主动结束回合。
         /// 交替模式下等于"我方剩下的人全部选择待机"，然后由敌方补足行动。
         /// </summary>
         public void EndPlayerPhase()
         {
-            if (phase != TurnPhase.Player || result != GameResult.None) return;
+            if (PromotionCandidate != null || phase != TurnPhase.Player || result != GameResult.None) return;
+
+            if (OfferUnfinishedBreach(EndPlayerPhase)) return;
 
             // 存活/防守类关卡：玩家把第 N 个回合打完就算撑过去了，就地判胜。
             // 不然要等下一个我方回合开始才判（中间还得看敌方行动一整轮），
@@ -1347,60 +1416,6 @@ namespace WuxiaChess.Whitebox
             DispatchSkillAttackResolved(attacker, victim);
 
             OnBoardChanged?.Invoke();
-            CheckVictory();
-        }
-
-        /// <summary>
-        /// 兵/卒的移动溅射：落到新格后，对十字相邻的敌人各造成 1 点伤害（友军不受伤）。
-        ///
-        /// 为什么给兵这个特性：
-        ///   兵的攻击力只有 1，直接打 2 血单位要两回合，在行动力体系里永远是车的下位替代。
-        ///   给它"移动即输出"的能力，兵才有独立价值——占位、清场、逼对方走位，
-        ///   而不是"便宜的、可以忽略的杂兵"。
-        /// 伤害取 baseAttack（基础 1，升星可到 2），别再叠光环，否则一堆兵靠溅射就能清场。
-        /// </summary>
-        void ResolveBingSplash(ChessPiece mover)
-        {
-            if (mover == null || !mover.IsAlive) return;
-            if (mover.archetype != PieceArchetype.Bing) return;
-
-            int dmg = Mathf.Max(1, mover.baseAttack);
-            var hits = new List<ChessPiece>();
-
-            // 十字四向（不含自身格）
-            for (int i = 0; i < 4; i++)
-            {
-                int dc = i == 0 ? -1 : (i == 1 ? 1 : 0);
-                int dr = i == 2 ? -1 : (i == 3 ? 1 : 0);
-                var at = new Coord(mover.coord.col + dc, mover.coord.row + dr);
-                if (!Board.IsValid(at)) continue;
-
-                var other = Board.GetAt(at);
-                if (other == null || !other.IsAlive) continue;
-                if (other.camp == mover.camp) continue;   // 友军不吃溅射
-                hits.Add(other);
-            }
-
-            if (hits.Count == 0) return;
-
-            foreach (var t in hits)
-            {
-                bool killed = t.TakeDamage(dmg);
-                Debug.Log($"[溅射] {mover.displayName} 移动后波及 {t.displayName}" +
-                          $"（{dmg} 伤 → {(killed ? "阵亡" : $"{t.currentHealth}/{t.maxHealth}")}）");
-
-                if (killed)
-                {
-                    Board.Remove(t.coord);
-                    OnPieceCaptured?.Invoke(t);
-
-                    if (mover.camp == Camp.Player && Aura != null)
-                        Aura.OnAllyCapture(mover, t, this);
-
-                    DispatchSkillCapture(mover, t);
-                }
-            }
-
             CheckVictory();
         }
 
@@ -1516,7 +1531,6 @@ namespace WuxiaChess.Whitebox
             if (!Board.IsValid(to) || !Board.IsEmpty(to)) return false;
 
             Board.Move(p, to);
-            ResolveBingSplash(p);
             OnBoardChanged?.Invoke();
             return true;
         }
@@ -1573,7 +1587,7 @@ namespace WuxiaChess.Whitebox
         /// </summary>
         public bool ActivateSkill(ChessPiece unit)
         {
-            if (phase != TurnPhase.Player || result != GameResult.None) return false;
+            if (PromotionCandidate != null || phase != TurnPhase.Player || result != GameResult.None) return false;
             if (unit == null || unit.camp != Camp.Player) return false;
             if (!CanPieceAttack(unit)) return false;   // 复用"本回合行动机会"
 
@@ -1688,7 +1702,6 @@ namespace WuxiaChess.Whitebox
             {
                 var from = unit.coord;
                 Board.Move(unit, plan.moveTo);
-                ResolveBingSplash(unit);   // 兵：移动即溅射（敌我同规则）
                 var move = new MoveInfo(from, plan.moveTo, MoveType.Move);
                 OnMove?.Invoke(unit, move);
                 DispatchSkillMove(unit, move);   // 角色技能：移动后

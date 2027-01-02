@@ -20,6 +20,23 @@ namespace WuxiaChess.Whitebox
 
         /// <summary>是否为敌方主将（斩首关的判定目标）。</summary>
         public bool isBoss;
+        public bool promotedThisBattle;
+        public bool reachedEnemyRank;
+
+        // 只改战场实例。按棋职基线差值换算，保留已有成长和已损失气血。
+        public void PromoteSoldier(PieceArchetype next)
+        {
+            if (archetype != PieceArchetype.Bing || promotedThisBattle || !IsAlive ||
+                next == PieceArchetype.Bing || next == PieceArchetype.Jiang) return;
+            int gain = DefaultHealth(next) - DefaultHealth(archetype);
+            baseAttack += DefaultAttack(next) - DefaultAttack(archetype);
+            maxHealth += gain;
+            currentHealth += gain;
+            archetype = next;
+            moveRange = 0;
+            promotedThisBattle = true;
+            if (characterDef == null) displayName = PieceInfo.ArchetypeName(next);
+        }
 
         /// <summary>
         /// 是否为我方主君本人（"亲自上阵"的那一枚）。

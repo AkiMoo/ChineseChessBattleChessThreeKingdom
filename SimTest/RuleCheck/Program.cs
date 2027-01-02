@@ -49,6 +49,8 @@ namespace WuxiaChess.RuleCheck
 
             Section("5. 升星 · 数值差量与消耗");
             TestUpgradeNumbersAndCost();
+            Section("6. 兵 · 单体、拱卒、升变");
+            TestSoldierAuras();
 
             Console.WriteLine("\n==============================================");
             Console.WriteLine($"  结果：通过 {passed} / 失败 {failed}");
@@ -277,6 +279,87 @@ namespace WuxiaChess.RuleCheck
             var piece = new ChessPiece(def, Camp.Player, new Coord(0, 0), 2);
             CheckEq("升星后的棋子血量与卡面一致", piece.maxHealth, Roster.Entry.HealthAt(def, 2));
             CheckEq("升星后的棋子攻击与卡面一致", piece.baseAttack, Roster.Entry.AttackAt(def, 2));
+        }
+
+        static void TestSoldierAuras()
+        {
+            var gm = NewBattle();
+            var def = MakeChar("廖化", PieceArchetype.Bing, 2, 4, "断后");
+            var soldier = NewPiece(1, def, Camp.Player, new Coord(3, 4));
+            soldier.TakeDamage(1);
+            var enemy = new ChessPiece(2, PieceArchetype.Ma, Camp.AI, new Coord(3, 1));
+            var other = new ChessPiece(3, PieceArchetype.Bing, Camp.AI, new Coord(4, 2));
+            gm.Board.Place(soldier);
+            gm.Board.Place(enemy);
+            gm.Board.Place(other);
+            gm.Board.Place(new ChessPiece(4, PieceArchetype.Ju, Camp.Player, new Coord(8, 7)));
+            var forward = new Coord(3, 2);
+            Check("无强化不能前进两格", !gm.GetMoveTargets(soldier).Contains(forward));
+            gm.SoldierAuras = SoldierAura.Advance | SoldierAura.Conquest;
+            gm.Board.Place(new ChessPiece(5, PieceArchetype.Ma, Camp.Player, new Coord(3, 3)));
+            Check("拱卒不可越子", !gm.GetMoveTargets(soldier).Contains(forward));
+            gm.Board.Remove(new Coord(3, 3));
+            gm.SelectPiece(soldier);
+            Check("拱卒可前进两格", gm.PlayerMoveTo(forward));
+            Check("兵移动无溅射", enemy.currentHealth == 2 && other.IsAlive);
+            Check("十字中只打一个目标", gm.PlayerAttack(enemy.coord) && !enemy.IsAlive && other.IsAlive);
+            Check("夺职仅提供被杀棋职", gm.PromotionCandidate == soldier && gm.PromotionOptions.Count == 1
+                && !gm.ResolvePromotion(PieceArchetype.Ju));
+            Check("夺职接受马", gm.ResolvePromotion(PieceArchetype.Ma));
+            Check("保留身份、成长和伤势", soldier.characterDef == def && soldier.displayName == "廖化"
+                && soldier.baseAttack == 3 && soldier.currentHealth == 4 && soldier.maxHealth == 5);
+            Check("同一行动不续步", !gm.CanPieceMove(soldier) && !gm.CanPieceAttack(soldier)
+                && gm.Turn.ActionsLeft(Camp.Player) == 2 && !gm.ResolvePromotion(null));
+            Check("新战斗原始角色不变", new ChessPiece(def, Camp.Player, forward).archetype == PieceArchetype.Bing);
+            gm = NewBattle();
+            gm.SoldierAuras = SoldierAura.Breach | SoldierAura.Conquest;
+            soldier = new ChessPiece(1, PieceArchetype.Bing, Camp.Player, new Coord(4, 1));
+            enemy = new ChessPiece(2, PieceArchetype.Pao, Camp.AI, new Coord(4, 0));
+            other = new ChessPiece(3, PieceArchetype.Bing, Camp.AI, new Coord(5, 0));
+            gm.Board.Place(soldier);
+            gm.Board.Place(enemy);
+            gm.Board.Place(other);
+            gm.SelectPiece(soldier);
+            Check("吃子抵线不伤旁人", gm.PlayerDevour(enemy.coord) && other.IsAlive);
+            Check("双触发只选一次且提供五职", gm.PromotionOptions.Count == 5
+                && !gm.ResolvePromotion(PieceArchetype.Jiang) && gm.ResolvePromotion(PieceArchetype.Xiang)
+                && gm.PromotionCandidate == null);
+            Check("敌方底线升象可向己方回撤", gm.GetMoveTargets(soldier).Contains(new Coord(2, 2)));
+            gm = NewBattle();
+            gm.SoldierAuras = SoldierAura.Breach;
+            soldier = new ChessPiece(1, PieceArchetype.Bing, Camp.Player, new Coord(4, 1));
+            gm.Board.Place(soldier);
+            gm.Board.Place(new ChessPiece(2, PieceArchetype.Pao, Camp.AI, new Coord(7, 0)));
+            gm.SelectPiece(soldier);
+            Check("无击杀抵线也能自选", gm.PlayerMoveTo(new Coord(4, 0)) && gm.PromotionOptions.Count == 5);
+            gm.EndPlayerPhase();
+            Check("选择期间暂停换方", gm.phase == TurnPhase.Player && gm.PromotionCandidate == soldier);
+            Check("普通兵转为士", gm.ResolvePromotion(PieceArchetype.Shi) && soldier.displayName == "士");
+            soldier.PromoteSoldier(PieceArchetype.Ma);
+            Check("已升变单位不能再次升变", soldier.archetype == PieceArchetype.Shi);
+            foreach (var role in new[] { PieceArchetype.Bing, PieceArchetype.Jiang, PieceArchetype.Ju })
+            {
+                gm = NewBattle();
+                gm.SoldierAuras = SoldierAura.Conquest;
+                soldier = new ChessPiece(1, PieceArchetype.Bing, Camp.Player, new Coord(4, 3));
+                soldier.baseAttack = 9;
+                gm.Board.Place(soldier);
+                gm.Board.Place(new ChessPiece(2, role, Camp.AI, new Coord(4, 2)));
+                gm.Board.Place(new ChessPiece(3, PieceArchetype.Bing, Camp.AI, new Coord(8, 0)));
+                gm.SelectPiece(soldier);
+                gm.PlayerAttack(new Coord(4, 2));
+                if (role == PieceArchetype.Ju)
+                    Check("可放弃升变", gm.ResolvePromotion(null) && !soldier.promotedThisBattle);
+                else Check("击杀不夺职 " + role, gm.PromotionCandidate == null);
+            }
+            gm = NewBattle();
+            gm.SoldierAuras = SoldierAura.Breach | SoldierAura.Conquest;
+            soldier = new ChessPiece(1, PieceArchetype.Bing, Camp.Player, new Coord(4, 1));
+            gm.Board.Place(soldier);
+            gm.Board.Place(new ChessPiece(2, PieceArchetype.Pao, Camp.AI, new Coord(4, 0)));
+            gm.SelectPiece(soldier);
+            Check("胜利优先于升变", gm.PlayerDevour(new Coord(4, 0))
+                && gm.result == GameResult.PlayerWin && gm.PromotionCandidate == null);
         }
 
         // ============ 辅助 ============

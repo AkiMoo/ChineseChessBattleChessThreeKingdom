@@ -44,6 +44,7 @@ namespace WuxiaChess.Whitebox
 
         /// <summary>奖励卡累计的全队攻击加成（旧档读作 0）。</summary>
         public int teamAttackBonus;
+        public SoldierAura soldierAuras;
     }
 
     /// <summary>角色池条目存档。</summary>

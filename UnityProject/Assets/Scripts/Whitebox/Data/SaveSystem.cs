@@ -43,6 +43,7 @@ namespace WuxiaChess.Whitebox
                 currentLevelIndex = run.currentLevelIndex,
                 renown = run.renown,
                 teamAttackBonus = run.teamAttackBonus,
+                soldierAuras = run.soldierAuras,
             };
 
             // 角色池
@@ -159,6 +160,7 @@ namespace WuxiaChess.Whitebox
             // 资源（旧档没有这两个字段，JsonUtility 会读成 0，等于从零开始攒）
             run.renown = Mathf.Max(0, data.renown);
             run.teamAttackBonus = Mathf.Max(0, data.teamAttackBonus);
+            run.soldierAuras = data.soldierAuras;
 
             // 菱形盘
             run.diamond.Clear();

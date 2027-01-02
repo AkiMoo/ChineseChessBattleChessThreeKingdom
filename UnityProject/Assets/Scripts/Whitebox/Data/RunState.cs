@@ -33,6 +33,7 @@ namespace WuxiaChess.Whitebox
         /// （旧版这类奖励发的是"行动点 +1"，而行动点模型早已废弃，选了根本不生效。）
         /// </summary>
         public int teamAttackBonus = 0;
+        public SoldierAura soldierAuras;
 
         /// <summary>本局走的势力故事线（为空则用场景里配置的关卡序列）。</summary>
         public CampaignStory campaign;
@@ -112,6 +113,7 @@ namespace WuxiaChess.Whitebox
             currentLevelIndex = 0;
             renown = 0;
             teamAttackBonus = 0;
+            soldierAuras = SoldierAura.None;
 
             // 菱形盘：中心放主君
             diamond.Clear();
@@ -175,6 +177,7 @@ namespace WuxiaChess.Whitebox
             currentDeployment = new List<CharacterDefinition>();
             renown = 0;
             teamAttackBonus = 0;
+            soldierAuras = SoldierAura.None;
             diamond.Clear();
             diamond.Lord = null;
             Debug.Log("[本局] 已重置");

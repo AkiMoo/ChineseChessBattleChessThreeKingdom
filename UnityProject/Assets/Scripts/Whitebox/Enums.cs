@@ -2,6 +2,16 @@ using UnityEngine;
 
 namespace WuxiaChess.Whitebox
 {
+    // 跨关奖励。零值兼容没有兵光环的旧存档。
+    [System.Flags]
+    public enum SoldierAura
+    {
+        None = 0,
+        Advance = 1,
+        Breach = 2,
+        Conquest = 4
+    }
+
     /// <summary>
     /// 棋子原型（走法模板）。
     /// </summary>

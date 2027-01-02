@@ -176,6 +176,40 @@ namespace WuxiaChess.Whitebox
 
             // 羁绊窗口（默认隐藏，覆盖全屏）
             BuildSynergyWindow();
+            promotionOverlay = UIStyles.MakeOverlay(new Color(0.02f, 0.03f, 0.06f, 0.84f));
+            promotionOverlay.RemoveFromClassList("fullscreen-overlay");
+            promotionOverlay.style.alignItems = Align.Center;
+            promotionOverlay.style.justifyContent = Justify.Center;
+            promotionOverlay.style.display = DisplayStyle.None;
+            root.Add(promotionOverlay);
+        }
+
+        VisualElement promotionOverlay;
+        ChessPiece displayedCandidate;
+
+        void UpdatePromotion(GameManager gm)
+        {
+            var soldier = gm.PromotionCandidate;
+            if (promotionOverlay == null) return;
+            promotionOverlay.style.display = soldier == null ? DisplayStyle.None : DisplayStyle.Flex;
+            if (soldier == null) { displayedCandidate = null; return; }
+            if (soldier == displayedCandidate && promotionOverlay.childCount > 0) return;
+            displayedCandidate = soldier;
+            promotionOverlay.Clear();
+            var box = UIStyles.MakePanel();
+            box.style.width = 440;
+            promotionOverlay.Add(box);
+            string title = gm.PromotionOptions.Count > 1 ? "小卒封将" : "战功夺职";
+            box.Add(UIStyles.MakeText(title + " · " + soldier.displayName, 24, UIStyles.AccentGold));
+            box.Add(UIStyles.MakeText("仅本战生效，保留技能与成长，不恢复行动。", 16));
+            foreach (var role in gm.PromotionOptions)
+            {
+                int atk = soldier.baseAttack + StatModel.ArchetypeAttack(role) - StatModel.ArchetypeAttack(PieceArchetype.Bing);
+                int gain = StatModel.ArchetypeHealth(role) - StatModel.ArchetypeHealth(PieceArchetype.Bing);
+                string caption = $"{PieceInfo.ArchetypeName(role)}　基础攻击 {atk}　气血 {soldier.currentHealth + gain}/{soldier.maxHealth + gain}";
+                box.Add(UIStyles.MakeButton(caption, () => gm.ResolvePromotion(role)));
+            }
+            box.Add(UIStyles.MakeButton("暂不升变", () => gm.ResolvePromotion(null), primary: false));
         }
 
         // ===== 羁绊窗口 =====
@@ -771,6 +805,8 @@ namespace WuxiaChess.Whitebox
             // 构建完成后会再调用一次 UpdateUI。
             if (lblTurn == null || endTurnBtn == null) return;
 
+            UpdatePromotion(gm);
+
             // 左栏：章回（有故事线时才显示）
             var chapter = RunState.Instance != null ? RunState.Instance.CurrentChapter : null;
             if (lblChapter != null)
@@ -847,6 +883,10 @@ namespace WuxiaChess.Whitebox
             {
                 lblLordAura.text = "（无主君）";
             }
+
+            if ((gm.SoldierAuras & SoldierAura.Advance) != 0) lblLordAura.text += "　拱卒";
+            if ((gm.SoldierAuras & SoldierAura.Breach) != 0) lblLordAura.text += "　小卒封将";
+            if ((gm.SoldierAuras & SoldierAura.Conquest) != 0) lblLordAura.text += "　战功夺职";
 
             // 右栏：布阵托盘 / 棋子列表 二选一
             if (deployBox != null)

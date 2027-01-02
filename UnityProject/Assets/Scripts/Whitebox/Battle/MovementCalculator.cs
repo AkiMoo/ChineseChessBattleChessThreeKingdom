@@ -133,8 +133,10 @@ namespace WuxiaChess.Whitebox
 
                 foreach (var step in pattern.Extend(cur, map, board, piece.camp))
                 {
-                    // 象不过河：落点必须留在己方前 5 行内（同象棋的"象不过河"）。
-                    if (piece.archetype == PieceArchetype.Xiang && !InOwnZone(piece.camp, step.coord, map))
+                    // 在敌境升变的象可以向己方退回。回到本方五行后重新遵守不过河限制。
+                    if (piece.archetype == PieceArchetype.Xiang && !InOwnZone(piece.camp, step.coord, map)
+                        && !(piece.promotedThisBattle && !InOwnZone(piece.camp, cur, map)
+                             && (piece.camp == Camp.Player ? step.coord.row > cur.row : step.coord.row < cur.row)))
                         continue;
 
                     var def = map.GetTerrainDef(step.coord);

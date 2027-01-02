@@ -26,6 +26,8 @@ namespace WuxiaChess.Whitebox
             public CharacterDefinition character;
             public string buffName;
             public int buffValue;
+            public SoldierAura soldierAura;
+            public string auraText;
         }
 
         // 记录"构建完成前收到过生成请求"，构建后补一次
@@ -157,6 +159,16 @@ namespace WuxiaChess.Whitebox
             if (upgradable.Count > 0)
                 fillers.Add(new RewardOption { type = RewardType.Upgrade, character = upgradable[0] });
             fillers.Add(new RewardOption { type = RewardType.Buff, buffName = buffs[0].Item1, buffValue = buffs[0].Item2 });
+            // 光环独立抽取，已拥有的不再出现。保持首张剧情招募的优先级。
+            void OfferAura(SoldierAura aura, string title, string description)
+            {
+                if ((run.soldierAuras & aura) == 0)
+                    fillers.Add(new RewardOption { type = RewardType.Buff, soldierAura = aura,
+                        buffName = title, auraText = description });
+            }
+            OfferAura(SoldierAura.Advance, "拱卒", "兵可向前直走两格，不能越子。");
+            OfferAura(SoldierAura.Breach, "小卒封将", "兵抵达敌方底线，可自选棋职升变至本战结束。");
+            OfferAura(SoldierAura.Conquest, "战功夺职", "兵击杀车、马、炮、士、象，可继承其棋职至本战结束。");
             for (int i = fillers.Count - 1; i > 0; i--)
             {
                 int j = Random.Range(0, i + 1);
@@ -296,10 +308,10 @@ namespace WuxiaChess.Whitebox
                         break;
                     }
                 default:
-                    typeLabel = "阵营增益";
+                    typeLabel = opt.soldierAura == SoldierAura.None ? "阵营增益" : "兵光环 · 本局生效";
                     accent = new Color(0.45f, 0.70f, 0.85f);
                     mainLabel = opt.buffName;
-                    subLabel = opt.buffName.Contains("军功")
+                    subLabel = opt.auraText != null ? opt.auraText : opt.buffName.Contains("军功")
                         ? $"当前军功 {RunState.Instance?.renown ?? 0} → 升星专用"
                         : "全队永久 +" + opt.buffValue + " 攻击（跨关生效）";
                     break;
@@ -358,7 +370,8 @@ namespace WuxiaChess.Whitebox
                         break;
                     }
                 case RewardType.Buff:
-                    if (opt.buffName.Contains("军功")) run.renown += opt.buffValue;
+                    if (opt.soldierAura != SoldierAura.None) run.soldierAuras |= opt.soldierAura;
+                    else if (opt.buffName.Contains("军功")) run.renown += opt.buffValue;
                     else if (opt.buffName.Contains("攻击")) run.teamAttackBonus += opt.buffValue;
                     Debug.Log($"[奖励] 获得增益：{opt.buffName}（军功 {run.renown}，全队攻击 +{run.teamAttackBonus}）");
                     break;
